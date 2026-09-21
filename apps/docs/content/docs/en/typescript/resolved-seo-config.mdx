@@ -1,0 +1,38 @@
+---
+title: 'ResolvedSeoConfig'
+description: 'Interface ResolvedSeoConfig.'
+order: 64
+tags:
+  - TypeScript
+  - 'Interface'
+---
+
+# ResolvedSeoConfig
+
+Interface ResolvedSeoConfig.
+
+**Interface** · `config`
+
+```ts twoslash
+export interface ResolvedSeoConfig {
+  readonly titleTemplate: string
+  readonly author: SeoEntityConfig
+  readonly publisher: SeoEntityConfig
+  readonly twitterSite?: string
+  readonly twitterCreator?: string
+  readonly robots: {
+    readonly enabled: boolean
+    readonly index: boolean
+    readonly follow: boolean
+  }
+  readonly contentSignals:
+    | false
+    | {
+        readonly search: boolean
+        readonly aiInput: boolean
+        readonly aiTrain: boolean
+      }
+  readonly agentReadability: boolean
+  readonly jsonLd: boolean
+}
+```

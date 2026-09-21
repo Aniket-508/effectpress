@@ -22,6 +22,7 @@
     { "path": "packages/search-trieve" },
     { "path": "packages/search-typesense" },
     { "path": "packages/sanity" },
+    { "path": "packages/tailwind" },
     { "path": "packages/typescript" },
     { "path": "packages/twoslash" },
     { "path": "packages/ui" },

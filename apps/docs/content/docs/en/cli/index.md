@@ -11,11 +11,16 @@ validates or customizes an existing site.
 
 ## Commands
 
-| Command               | Purpose                                       |
-| --------------------- | --------------------------------------------- |
-| `pnpm create foldocs` | Generate a new application                    |
-| `foldocs check`       | Compile content and validate local links      |
-| `foldocs customize`   | Copy stable project-owned customization files |
+| Command               | Purpose                                                    |
+| --------------------- | ---------------------------------------------------------- |
+| `pnpm create foldocs` | Generate a new application                                 |
+| `foldocs check`       | Compile content and validate local links                   |
+| `foldocs audit`       | Audit content, SEO, links, accessibility, and security     |
+| `foldocs eval`        | Run AI-backed documentation quality evaluations            |
+| `foldocs customize`   | Copy stable project-owned customization files              |
+| `foldocs add`         | Install editable component views                           |
+| `foldocs tree`        | Generate a Files component from a directory                |
+| `foldocs preview`     | Preview Markdown and deterministic MDX with live reloading |
 
 Commands return non-zero exit codes for invalid input, compiler failures, or
 validation errors, making them suitable for CI.

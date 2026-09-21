@@ -1,3 +1,10 @@
+## Unreleased
+
+### Add GitHub Releases content
+
+Add a typed `githubReleases` adapter that materializes release metadata and
+notes as deterministic changelog Markdown pages.
+
 ## @foldocs/content@0.1.1
 
 ### Complete the production documentation surface

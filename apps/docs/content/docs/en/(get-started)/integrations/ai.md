@@ -42,6 +42,29 @@ title, description, canonical URL, and extracted plain text. Use the optional
 `enrich` hook to add local search or vector-retrieved sources before calling the
 provider. Responses can include source links that render beneath the answer.
 
+## Agent-readable Markdown
+
+The same content is published as `.md` routes and through `Accept:
+text/markdown`. Foldocs preserves the meaning of built-in MDX components when
+it downlevels them for agents. Configure `ai.markdownComponents` when a custom
+component needs a project-specific plain-Markdown representation:
+
+```ts
+export default defineConfig({
+  site: { title: 'Acme Docs' },
+  ai: {
+    endpoint: '/api/ai',
+    markdownComponents: {
+      Plan: ({ attributes, children }) =>
+        `### ${attributes.name ?? 'Plan'}\n\n${children}`,
+    },
+  },
+})
+```
+
+Ask AI is optional; WebMCP, discovery manifests, Agent Skills, and content-use
+signals are documented under [Agent readability](/en/docs/core/agent-readability).
+
 ## Security
 
 Never configure provider credentials in the browser client. Apply normal rate

@@ -1,3 +1,11 @@
+## Unreleased
+
+### Expose audit and evaluation commands
+
+Wire the existing documentation audit and AI evaluation engines into the
+`foldocs audit` and `foldocs eval` command-line workflows with CI exit codes and
+machine-readable reports.
+
 ## @foldocs/cli@0.1.2
 
 ### Complete the production documentation surface

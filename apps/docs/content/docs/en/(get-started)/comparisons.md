@@ -6,6 +6,33 @@ icon: scale
 
 # Comparisons
 
+## Blume compatibility review
+
+Foldocs was audited against `haydenbleasel/blume` 1.3.1 at upstream commit
+`2e231bc89b117924175d2c57b3e42a63ccdc26fb`. The goal is feature parity at the
+published-document boundary while retaining Foldocs' Foldkit, Effect, and Vite
+architecture; configuration and component implementations are not drop-in
+Blume internals.
+
+| Blume surface                 | Foldocs equivalent                                             |
+| ----------------------------- | -------------------------------------------------------------- |
+| Raw Markdown and `llms.txt`   | `.md` routes, content negotiation, token header, LLM indexes   |
+| Agent readability             | Default manifest, homepage discovery links, content-use policy |
+| WebMCP                        | Read-only `search_docs`, `get_page`, and `list_pages` tools    |
+| Agent Skills                  | Discovery v0.2.0 index, deterministic archives, SHA-256        |
+| Web Bot Auth                  | Validated public JWK directory and registered media type       |
+| MCP discovery and API catalog | Discovery JSON, SEP-2127 card, and RFC 9727 catalog            |
+| GitHub Releases source        | `githubReleases` content adapter                               |
+| Redirect rules                | Typed custom rules plus locale redirects                       |
+| Audit and eval workflows      | `foldocs audit` and `foldocs eval` CLI commands                |
+| Rich MDX components           | Blume aliases and semantic agent-Markdown downleveling         |
+
+The normal workflows remain intentionally native: `pnpm create foldocs`
+creates owned Vite source, source adapters synchronize during builds, and
+`foldocs customize` exposes stable customization files. These cover the roles
+of Blume's init, sync, and eject workflows without emulating its Astro project
+generator.
+
 ## Shared documentation experience
 
 Foldocs shares the authoring experience people expect from Fumadocs: filesystem

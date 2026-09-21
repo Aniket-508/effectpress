@@ -89,4 +89,11 @@ export default defineConfig({
   og: true,
   prerender: true,
   search: { staticIndex: true },
+  ai: {
+    mcp: {
+      enabled: true,
+      name: 'Foldocs',
+      route: '/mcp',
+    },
+  },
 })

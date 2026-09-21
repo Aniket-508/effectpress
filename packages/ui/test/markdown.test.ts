@@ -130,8 +130,72 @@ describe('custom MDX components', () => {
     ]) {
       expect(Option.isSome(Scene.find(rendered, selector))).toBe(true)
     }
+    const calloutTitle = Scene.find(rendered, '.fd-callout-title')
+    expect(Option.isSome(calloutTitle)).toBe(true)
+    if (Option.isSome(calloutTitle)) expect(calloutTitle.value.sel).toBe('p')
+    const linkedCard = Scene.find(rendered, 'a.fd-card.not-fd-prose[data-card]')
+    expect(Option.isSome(linkedCard)).toBe(true)
     expect(Scene.textContent(rendered)).toContain('The build passed.')
     expect(Scene.textContent(rendered)).toContain('pnpm add')
+    expect(Scene.textContent(rendered)).toContain('index.mdx')
+  })
+
+  it('renders Blume component names without authoring rewrites', () => {
+    const paragraph = (value: string): Block => ({
+      _tag: 'Paragraph',
+      content: [{ _tag: 'Text', value }],
+    })
+    const component = (
+      name: string,
+      attributes: Readonly<Record<string, string>>,
+      blocks: ReadonlyArray<Block>,
+    ): Block => ({ _tag: 'BlockComponent', name, attributes, blocks })
+    const rendered = renderMarkdown(
+      {
+        blocks: [
+          component('CardGroup', { cols: '3' }, [
+            component('Card', { title: 'Parity' }, []),
+          ]),
+          component('Accordion', {}, [
+            component(
+              'AccordionItem',
+              { title: 'Details', description: 'More context' },
+              [paragraph('Expanded content.')],
+            ),
+          ]),
+          component('Tree', {}, [
+            component('TreeFolder', { name: 'docs', defaultOpen: 'true' }, [
+              component('TreeFile', { name: 'index.mdx' }, []),
+            ]),
+          ]),
+          component('CodeGroup', {}, [paragraph('Code variants')]),
+          component('Frame', { caption: 'Preview' }, [paragraph('Image')]),
+          component('Color', {}, [
+            component('ColorRow', { title: 'Brand' }, [
+              component('ColorItem', { name: 'Blue', color: '#00f' }, []),
+            ]),
+          ]),
+          component('Icon', { name: 'file', label: 'File' }, []),
+        ],
+      },
+      {},
+      h,
+    )
+
+    expect(rendered).not.toBeNull()
+    if (rendered === null) return
+    for (const selector of [
+      '.fd-cards',
+      '.fd-accordions',
+      '.fd-accordion-description',
+      '.fd-file-folder',
+      '.fd-code-group',
+      '.fd-frame-caption',
+      '.fd-color-row',
+      '.fd-inline-icon',
+    ])
+      expect(Option.isSome(Scene.find(rendered, selector))).toBe(true)
+    expect(Scene.textContent(rendered)).toContain('Expanded content.')
     expect(Scene.textContent(rendered)).toContain('index.mdx')
   })
 

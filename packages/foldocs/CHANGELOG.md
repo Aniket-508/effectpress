@@ -1,3 +1,21 @@
+## Unreleased
+
+### Reset document scroll on navigation
+
+Scroll new-path client-side navigations to the top while preserving same-page
+hash-link scrolling to the matching section.
+
+### Add browser page exports and default feedback
+
+Export the rendered page through the browser print flow or a generated EPUB 3
+download. Show local page feedback by default while preserving endpoint-backed
+submission when `feedback.endpoint` is configured.
+
+### Complete Blume-compatible publishing parity
+
+Expose the expanded agent-readable, content, configuration, and deterministic
+MDX capabilities through the main Foldocs package.
+
 ## foldocs@0.1.2
 
 ### Complete the production documentation surface

@@ -1351,10 +1351,53 @@ const compileDeterministicMdx = async (
   const blocks = await Promise.all(
     contentNodes.map(node => normalizeBlock(node, slugger, options)),
   )
+  const promoteStandaloneComponents = (
+    candidates: ReadonlyArray<Block>,
+  ): ReadonlyArray<Block> =>
+    candidates.flatMap((block): ReadonlyArray<Block> => {
+      if (block._tag === 'Paragraph') {
+        const meaningful = block.content.filter(
+          inline => inline._tag !== 'Text' || inline.value.trim().length > 0,
+        )
+        if (
+          meaningful.length > 0 &&
+          meaningful.every(inline => inline._tag === 'InlineComponent')
+        )
+          return meaningful.map(inline => ({
+            _tag: 'BlockComponent' as const,
+            name: inline.name,
+            attributes: inline.attributes,
+            blocks:
+              inline.content.length === 0
+                ? []
+                : [{ _tag: 'Paragraph' as const, content: inline.content }],
+          }))
+        return [block]
+      }
+      if (block._tag === 'BlockComponent' || block._tag === 'Blockquote')
+        return [
+          {
+            ...block,
+            blocks: promoteStandaloneComponents(block.blocks),
+          },
+        ]
+      if (block._tag === 'List')
+        return [
+          {
+            ...block,
+            items: block.items.map(item => ({
+              ...item,
+              blocks: promoteStandaloneComponents(item.blocks),
+            })),
+          },
+        ]
+      return [block]
+    })
+  const promoted = promoteStandaloneComponents(blocks)
   return finishCompiledPage(
     source,
     await Promise.all(
-      blocks.map(block => enrichBlockImages(block, options.filePath)),
+      promoted.map(block => enrichBlockImages(block, options.filePath)),
     ),
     frontmatterFromRoot(root, options.filePath),
     options.filePath,

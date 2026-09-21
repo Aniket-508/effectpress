@@ -1,3 +1,17 @@
+## Unreleased
+
+### Make page feedback visible by default
+
+Allow feedback without a network endpoint and add `feedback: false` as an
+explicit site-wide opt-out. Add localized labels for the title action, chat,
+MCP connection, and export menus.
+
+### Add Blume-compatible agent and deployment configuration
+
+Add Content-Signal policy, default agent-readability discovery, structured
+`llms` settings, custom redirects, Agent Skills, Web Bot Auth, WebMCP, MCP
+discovery, and agent-Markdown serializer configuration.
+
 ## foldocs-core@0.1.2
 
 ### Complete the production documentation surface

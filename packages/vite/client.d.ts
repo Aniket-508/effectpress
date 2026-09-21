@@ -22,7 +22,7 @@ declare module 'virtual:foldocs' {
   export const layout: import('foldocs-core').ResolvedFoldocsConfig['layout']
   export const landing: import('foldocs-core').ResolvedLandingConfig
   export const banner: import('foldocs-core').BannerConfig | undefined
-  export const feedback: import('foldocs-core').FeedbackConfig | undefined
+  export const feedback: false | import('foldocs-core').FeedbackConfig
   export const markdown: boolean
   export const ai: import('foldocs-core').ResolvedFoldocsConfig['ai']
   export const searchIndexUrls: Readonly<Record<string, string>>

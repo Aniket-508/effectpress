@@ -16,9 +16,21 @@ import { defineConfig } from 'vite'
 import { foldocs } from '@foldocs/vite'
 
 export default defineConfig({
-  plugins: [foldocs({ site: { title: 'My docs' } })],
+  plugins: [
+    foldocs({
+      site: { title: 'My docs', baseUrl: 'https://docs.example.com' },
+      ai: {
+        skills: './skills',
+        webmcp: true,
+      },
+    }),
+  ],
 })
 ```
+
+The plugin emits Markdown mirrors, `llms.txt`, agent discovery metadata,
+Content-Signal policy, optional Agent Skills and Web Bot Auth keys, search
+indices, redirects, SEO assets, and deterministic static routes.
 
 ## Documentation
 

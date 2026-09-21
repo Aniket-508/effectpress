@@ -25,3 +25,9 @@ pages can be expanded or collapsed independently.
 
 Folders with `root: true` appear in the package selector. Only the active root's
 sidebar tree and pager sequence are displayed.
+
+## Scroll behavior
+
+Navigating to a different pathname starts the new document at the top instead
+of carrying over the previous document's scroll offset. Same-page hash links
+remain separate: they scroll directly to the matching heading.

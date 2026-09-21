@@ -6,9 +6,9 @@
       "project": ["e2e/**/*.ts", "scripts/**/*.{ts,mts}"]
     },
     "apps/docs": {
-      "entry": ["foldocs.config.ts", "reference.ts"],
+      "entry": ["foldocs.config.ts"],
       "ignore": ["public/**"],
-      "ignoreDependencies": ["@foldocs/tailwind"]
+      "ignoreDependencies": ["foldocs-ui", "foldocs-core"]
     },
     "packages/*": {
       "entry": ["src/index.ts"]
@@ -43,7 +43,12 @@
       "ignore": ["template/**"]
     },
     "packages/tailwind": {
-      "entry": [],
+      "entry": ["src/index.ts", "src/typography/index.ts"],
+      "ignoreIssues": {
+        "src/typography/index.ts": ["duplicates"]
+      }
+    },
+    "packages/ui": {
       "ignoreDependencies": [
         "@fontsource-variable/inter",
         "@fontsource-variable/jetbrains-mono",

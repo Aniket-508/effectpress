@@ -9,21 +9,26 @@ import {
 import type { CompiledPage } from 'foldocs-mdx'
 import { describe, expect, it } from 'vitest'
 
-import { Dialog } from '@foldkit/ui'
+import { Dialog, Menu } from '@foldkit/ui'
 
 import {
   docsLayout,
   githubDocumentUrl,
   initAiDialog,
+  initDocsMenu,
   initLandingCopyTooltip,
   initLanguageMenu,
   initSearchDialog,
   initSidebarDialog,
   landingLayout,
+  pageOpenMenuId,
 } from '../src/layout.js'
+
+const TestPageOpenMenu = Menu.create<string>()
 
 const renderLayout = <Message>(
   toView: (h: HtmlBuilder<Message>) => Html,
+  resolvePageMenu = false,
 ): Html => {
   let rendered: Html = null
   Scene.scene(
@@ -32,6 +37,14 @@ const renderLayout = <Message>(
       view: (_model: null, h: HtmlBuilder<Message>) => toView(h),
     },
     Scene.given(null),
+    ...(resolvePageMenu
+      ? [
+          Scene.Mount.resolveAll(
+            [Menu.PortalMenuBackdrop, Menu.CompletedPortalMenuBackdrop()],
+            [Menu.AnchorMenu, Menu.CompletedAnchorMenu()],
+          ),
+        ]
+      : []),
     Scene.tap(simulation => {
       rendered = simulation.html
     }),
@@ -190,116 +203,134 @@ describe('documentation layout', () => {
         frontmatter: { title },
         load: async () => ({ default: page }),
       }) satisfies PageManifestEntry<CompiledPage>
-    const rendered = renderLayout<string>(h =>
-      docsLayout<string>(
-        {
-          site: {
-            title: 'Example',
-            baseUrl: 'https://example.com',
-            githubUrl: 'https://github.com/example/docs',
-            icons: {
-              package:
-                '<svg viewBox="0 0 24 24" data-custom-icon="true"></svg>',
+    const rendered = renderLayout<string>(
+      h =>
+        docsLayout<string>(
+          {
+            site: {
+              title: 'Example',
+              baseUrl: 'https://example.com',
+              githubUrl: 'https://github.com/example/docs',
+              icons: {
+                package:
+                  '<svg viewBox="0 0 24 24" data-custom-icon="true"></svg>',
+              },
             },
-          },
-          navigation,
-          tabs: [],
-          currentUrl: metadata.url,
-          page,
-          previous: adjacent('Overview', '/docs'),
-          next: adjacent('Install with npm', '/docs/manual-installation/npm'),
-          sidebarOpen: false,
-          sidebarDialog: initSidebarDialog(),
-          collapsedSidebarGroups: [],
-          activeTocId: '',
-          mobileTocOpen: false,
-          narrowViewport: false,
-          theme: 'light',
-          themePreference: 'system',
-          docsUrl: '/docs',
-          homeUrl: '/',
-          locales: [
-            {
-              locale: 'en',
-              name: 'English',
-              dir: 'ltr',
-              href: '/',
-              current: true,
-            },
-          ],
-          currentLocale: 'en',
-          headerLanguageMenu: initLanguageMenu('test-header-language'),
-          sidebarLanguageMenu: initLanguageMenu('test-sidebar-language'),
-          markdownUrl: '/docs/manual-installation/pnpm.md',
-          markdownEnabled: true,
-          ai: {
-            open: true,
-            input: 'How do I install it?',
-            loading: false,
-            error: '',
-            messages: [
+            navigation,
+            tabs: [],
+            currentUrl: metadata.url,
+            page,
+            lastModified: '2026-08-09T00:00:00.000Z',
+            next: adjacent('Install with npm', '/docs/manual-installation/npm'),
+            sidebarOpen: false,
+            sidebarDialog: initSidebarDialog(),
+            collapsedSidebarGroups: [],
+            activeTocId: '',
+            mobileTocOpen: false,
+            narrowViewport: false,
+            theme: 'light',
+            themePreference: 'system',
+            docsUrl: '/docs',
+            homeUrl: '/',
+            locales: [
               {
-                role: 'assistant',
-                content: 'Use pnpm add.',
-                sources: [
-                  {
-                    title: 'Installation',
-                    url: '/docs/manual-installation/pnpm',
-                  },
-                ],
+                locale: 'en',
+                name: 'English',
+                dir: 'ltr',
+                href: '/',
+                current: true,
               },
             ],
+            currentLocale: 'en',
+            headerLanguageMenu: initLanguageMenu('test-header-language'),
+            sidebarLanguageMenu: initLanguageMenu('test-sidebar-language'),
+            pageOpenMenu: TestPageOpenMenu.open(
+              initDocsMenu(pageOpenMenuId),
+            )[0],
+            pageActionSubmenu: 'chat',
+            markdownUrl: '/docs/manual-installation/pnpm.md',
+            markdownEnabled: true,
+            ai: {
+              open: true,
+              input: 'How do I install it?',
+              loading: false,
+              error: '',
+              messages: [
+                {
+                  role: 'assistant',
+                  content: 'Use pnpm add.',
+                  sources: [
+                    {
+                      title: 'Installation',
+                      url: '/docs/manual-installation/pnpm',
+                    },
+                  ],
+                },
+              ],
+            },
+            aiDialog: Dialog.open(initAiDialog())[0],
+            footer: {
+              author: 'Aniket',
+              copyright: '© 2026 Tarkaworks',
+              twitterUrl: 'https://x.com/tarkaworks',
+            },
+            copyMarkdownStatus: 'idle',
+            copiedText: '',
+            bannerDismissed: false,
+            feedbackStatus: 'idle',
+            feedbackOpinion: 'positive',
+            feedbackMessage: 'The example was clear.',
+            feedbackSubmissionUrl: '',
+            searchOpen: false,
+            searchDialog: initSearchDialog(),
+            searchQuery: '',
+            searchResults: [],
+            searchLoading: false,
+            searchError: '',
+            activeSearchResultIndex: -1,
+            availableSearchTags: [],
+            selectedSearchTags: [],
+            translations: defaultUiTranslations,
+            actions: {
+              toggleSidebar: 'toggle-sidebar',
+              closeSidebar: 'close-sidebar',
+              toggleSidebarGroup: () => 'toggle-group',
+              setMobileTocOpen: () => 'toggle-toc',
+              selectToc: () => 'select-toc',
+              selectTheme: () => 'select-theme',
+              copyMarkdown: 'copy-markdown',
+              copyText: () => 'copy-text',
+              exportPdf: 'export-pdf',
+              exportEpub: 'export-epub',
+              dismissBanner: 'dismiss-banner',
+              openImage: () => 'open-image',
+              closeImage: 'close-image',
+              selectFeedback: () => 'select-feedback',
+              updateFeedbackMessage: () => 'update-feedback-message',
+              submitFeedback: 'submit-feedback',
+              resetFeedback: 'reset-feedback',
+              openAi: 'open-ai',
+              closeAi: 'close-ai',
+              updateAiInput: () => 'update-ai-input',
+              submitAi: 'submit-ai',
+              gotAiDialogMessage: () => 'ai-dialog',
+              toggleSearch: 'toggle-search',
+              closeSearch: 'close-search',
+              updateSearch: () => 'update-search',
+              searchKeyDown: () => 'search-key',
+              selectSearchResult: () => 'select-result',
+              toggleSearchTag: () => 'toggle-tag',
+              gotSearchDialogMessage: () => 'search-dialog',
+              gotSidebarDialogMessage: () => 'sidebar-dialog',
+              gotHeaderLanguageMenuMessage: () => 'header-language-menu',
+              gotSidebarLanguageMenuMessage: () => 'sidebar-language-menu',
+              gotPageOpenMenuMessage: () => 'page-open-menu',
+              setPageActionSubmenu: () => 'page-action-submenu',
+            },
           },
-          aiDialog: Dialog.open(initAiDialog())[0],
-          footer: {
-            author: 'Aniket',
-            copyright: '© 2026 Tarkaworks',
-            twitterUrl: 'https://x.com/tarkaworks',
-          },
-          copyMarkdownStatus: 'idle',
-          bannerDismissed: false,
-          feedbackStatus: 'idle',
-          searchOpen: false,
-          searchDialog: initSearchDialog(),
-          searchQuery: '',
-          searchResults: [],
-          searchLoading: false,
-          searchError: '',
-          activeSearchResultIndex: -1,
-          availableSearchTags: [],
-          selectedSearchTags: [],
-          translations: defaultUiTranslations,
-          actions: {
-            toggleSidebar: 'toggle-sidebar',
-            closeSidebar: 'close-sidebar',
-            toggleSidebarGroup: () => 'toggle-group',
-            setMobileTocOpen: () => 'toggle-toc',
-            selectToc: () => 'select-toc',
-            selectTheme: () => 'select-theme',
-            copyMarkdown: 'copy-markdown',
-            dismissBanner: 'dismiss-banner',
-            openImage: () => 'open-image',
-            closeImage: 'close-image',
-            submitFeedback: () => 'submit-feedback',
-            openAi: 'open-ai',
-            closeAi: 'close-ai',
-            updateAiInput: () => 'update-ai-input',
-            submitAi: 'submit-ai',
-            gotAiDialogMessage: () => 'ai-dialog',
-            toggleSearch: 'toggle-search',
-            closeSearch: 'close-search',
-            updateSearch: () => 'update-search',
-            searchKeyDown: () => 'search-key',
-            selectSearchResult: () => 'select-result',
-            toggleSearchTag: () => 'toggle-tag',
-            gotSearchDialogMessage: () => 'search-dialog',
-            gotSidebarDialogMessage: () => 'sidebar-dialog',
-            gotHeaderLanguageMenuMessage: () => 'header-language-menu',
-            gotSidebarLanguageMenuMessage: () => 'sidebar-language-menu',
-          },
-        },
-        h,
-      ),
+          h,
+        ),
+      true,
     )
     if (rendered === null)
       throw new Error('Documentation layout was not rendered.')
@@ -308,13 +339,46 @@ describe('documentation layout', () => {
 
     expect(text).toContain('Introduction')
     expect(text).toContain('Manual installation')
-    expect(text).toContain('Copy Markdown')
-    expect(text).toContain('Open')
-    expect(text).toContain('Ask AI')
+    expect(text).toContain('Copy page')
+    expect(text).toContain('View as Markdown')
+    expect(text).toContain('Open in Chat')
+    expect(text).toContain('Open in v0')
+    expect(text).toContain('Export')
+    const pageMenu = Option.getOrThrow(
+      Scene.find(rendered, '.fd-page-open-menu'),
+    )
+    const pageMenuText = Scene.textContent(pageMenu)
+    expect(pageMenuText.startsWith('View as Markdown')).toBe(true)
+    expect(pageMenuText).not.toContain('Copy page')
+    expect(pageMenuText).not.toContain('Ask AI')
+    expect(pageMenuText).not.toContain('Export to EPUB')
+    expect(Option.isNone(Scene.find(pageMenu, '.fd-page-menu-separator'))).toBe(
+      true,
+    )
+    expect(Option.isNone(Scene.find(pageMenu, '.fd-page-open-external'))).toBe(
+      true,
+    )
     expect(text).toContain('Use pnpm add.')
     expect(Option.isSome(Scene.find(rendered, '.fd-ai-dialog'))).toBe(true)
-    expect(text).toContain('Previous')
-    expect(text).toContain('Next')
+    expect(Option.isSome(Scene.find(rendered, '.fd-page-nav'))).toBe(true)
+    expect(Scene.findAll(rendered, '.fd-page-nav-button')).toHaveLength(1)
+    expect(
+      Option.isNone(Scene.find(rendered, '.fd-page-nav-placeholder')),
+    ).toBe(true)
+    expect(Option.isSome(Scene.find(rendered, '.fd-page-copy-group'))).toBe(
+      true,
+    )
+    expect(Option.isSome(Scene.find(rendered, '.fd-pager'))).toBe(true)
+    expect(Option.isSome(Scene.find(rendered, '.fd-feedback'))).toBe(true)
+    expect(Option.isSome(Scene.find(rendered, '.fd-feedback-form'))).toBe(true)
+    const feedbackOffset = text.indexOf('How is this guide?')
+    const lastUpdatedOffset = text.indexOf('Last updated')
+    const footerPagerOffset = text.lastIndexOf('Next')
+    const siteFooterOffset = text.indexOf('Built by')
+    expect(feedbackOffset).toBeGreaterThan(-1)
+    expect(lastUpdatedOffset).toBeGreaterThan(feedbackOffset)
+    expect(footerPagerOffset).toBeGreaterThan(lastUpdatedOffset)
+    expect(siteFooterOffset).toBeGreaterThan(footerPagerOffset)
     expect(Option.isSome(Scene.find(rendered, '.fd-sidebar-section'))).toBe(
       true,
     )

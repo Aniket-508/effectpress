@@ -28,6 +28,8 @@ import {
 
 import type { PageMetadata } from '@foldocs/content'
 
+import { markdownAssetPath } from './markdown.js'
+
 export interface PrerenderPage {
   readonly metadata: PageMetadata
   readonly compiled: CompiledPage
@@ -344,8 +346,13 @@ const renderRouteBody = (
           : { footer: config.landing.footer }),
         ...(config.banner === undefined ? {} : { banner: config.banner }),
         bannerDismissed: false,
-        ...(config.feedback === undefined ? {} : { feedback: config.feedback }),
+        feedback: config.feedback,
         feedbackStatus: 'idle',
+        feedbackOpinion: 'none',
+        feedbackMessage: '',
+        feedbackSubmissionUrl: '',
+        copiedText: '',
+        mcp: config.ai.mcp,
         ...(config.ai.enabled
           ? {
               ai: {
@@ -369,10 +376,16 @@ const renderRouteBody = (
           selectToc: () => staticMessage,
           selectTheme: () => staticMessage,
           copyMarkdown: staticMessage,
+          copyText: () => staticMessage,
+          exportPdf: staticMessage,
+          exportEpub: staticMessage,
           dismissBanner: staticMessage,
           openImage: () => staticMessage,
           closeImage: staticMessage,
-          submitFeedback: () => staticMessage,
+          selectFeedback: () => staticMessage,
+          updateFeedbackMessage: () => staticMessage,
+          submitFeedback: staticMessage,
+          resetFeedback: staticMessage,
           ...(config.ai.enabled
             ? {
                 openAi: staticMessage,
@@ -617,6 +630,18 @@ export const prerenderRouteHtml = (
           ),
           `<link rel="alternate" hreflang="x-default" href="${escapeAttribute(absoluteUrl(config.site.baseUrl!, localeLinks.find(link => link.locale === config.i18n.defaultLocale)?.href ?? contentPath))}" data-foldocs-i18n="true">`,
         ]),
+    ...(config.markdown
+      ? [
+          `<link rel="alternate" type="text/markdown" href="${escapeAttribute(
+            config.site.baseUrl === undefined
+              ? `/${markdownAssetPath(contentPath)}`
+              : absoluteUrl(
+                  config.site.baseUrl,
+                  `/${markdownAssetPath(contentPath)}`,
+                ),
+          )}">`,
+        ]
+      : []),
     ...(config.rss.enabled && config.site.baseUrl !== undefined
       ? [
           `<link rel="alternate" type="application/rss+xml" title="${escapeAttribute(config.rss.title)}" href="${escapeAttribute(absoluteUrl(config.site.baseUrl, `/${config.i18n.enabled && route.locale !== config.i18n.defaultLocale ? `${route.locale}/` : ''}${config.rss.path}`))}">`,

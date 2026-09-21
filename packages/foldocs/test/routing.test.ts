@@ -141,7 +141,8 @@ describe('generated homepage routing', () => {
     expect(home.page._tag).toBe('PageHome')
     expect(transitioning.pathname).toBe('/en/docs')
     expect(transitioning.page._tag).toBe('PageHome')
-    expect(commands).toHaveLength(2)
+    expect(commands.map(command => command.name)).toContain('ScrollToTop')
+    expect(commands).toHaveLength(4)
   })
 
   it('keeps the current document visible while the next route chunk loads', async () => {
@@ -181,6 +182,7 @@ describe('generated homepage routing', () => {
     expect(transitioning.page._tag).toBe('PageReady')
     if (transitioning.page._tag === 'PageReady')
       expect(transitioning.page.page.frontmatter.title).toBe('Introduction')
-    expect(commands).toHaveLength(2)
+    expect(commands.map(command => command.name)).toContain('ScrollToTop')
+    expect(commands).toHaveLength(4)
   })
 })

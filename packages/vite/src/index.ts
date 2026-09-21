@@ -13,6 +13,7 @@ import {
   openGraphLocale,
   resolveConfig,
   robotsContent,
+  robotsTxt,
 } from 'foldocs-core'
 import {
   type CodeHighlighter,
@@ -25,6 +26,7 @@ import {
 } from 'foldocs-mdx'
 import type { MarkdownIslands, MdxComponents } from 'foldocs-ui'
 import { execFile as execFileCallback } from 'node:child_process'
+import { readFileSync as readFileSyncFs } from 'node:fs'
 import { promises as fs } from 'node:fs'
 import type { IncomingMessage, ServerResponse } from 'node:http'
 import path from 'node:path'
@@ -39,6 +41,27 @@ import {
 import { generateTypeTable, transpileTypeScript } from '@foldocs/typescript'
 
 import {
+  agentSkillsDirectory,
+  agentSkillsIndexPath,
+  apiCatalogPath,
+  apiCatalogType,
+  collectAgentSkills,
+  makeAgentReadability,
+  makeAgentSkillsIndex,
+  makeApiCatalog,
+  makeHomeLinkHeader,
+  makeMcpDiscovery,
+  makeMcpServerCard,
+  makeSignaturesDirectory,
+  makeWebMcpScript,
+  markdownTokenCount,
+  mcpDiscoveryPath,
+  mcpServerCardPath,
+  signaturesDirectoryPath,
+  signaturesDirectoryType,
+} from './agents.js'
+import {
+  type PageMarkdownOptions,
   isMarkdownPreferred,
   makeLandingMarkdown,
   makePageMarkdown,
@@ -53,12 +76,33 @@ import {
 } from './prerender.js'
 
 export {
+  type PageMarkdownOptions,
   isMarkdownPreferred,
   makeLandingMarkdown,
   makePageMarkdown,
   markdownAssetPath,
   pageUrlFromMarkdownPath,
 } from './markdown.js'
+export {
+  apiCatalogPath,
+  apiCatalogType,
+  agentSkillsDirectory,
+  agentSkillsIndexPath,
+  collectAgentSkills,
+  makeApiCatalog,
+  makeAgentReadability,
+  makeAgentSkillsIndex,
+  makeHomeLinkHeader,
+  makeMcpDiscovery,
+  makeMcpServerCard,
+  makeSignaturesDirectory,
+  makeWebMcpScript,
+  mcpDiscoveryPath,
+  mcpServerCardPath,
+  markdownTokenCount,
+  signaturesDirectoryPath,
+  signaturesDirectoryType,
+} from './agents.js'
 export { defaultOgImageTemplate, renderOgImage } from './og.js'
 export {
   prerenderRouteHtml,
@@ -760,6 +804,21 @@ gtag('config', '${config.analytics.measurementId ?? ''}');`,
           },
         ]
       : []),
+    ...(config.ai.webmcp
+      ? [
+          {
+            tag: 'script',
+            children: makeWebMcpScript({
+              searchIndex: `/${searchIndexAssetPath(
+                config.i18n.enabled,
+                config.i18n.defaultLocale,
+              )}`,
+              llms: '/llms.txt',
+            }),
+            injectTo: 'body' as const,
+          },
+        ]
+      : []),
     {
       tag: 'script',
       children: `(function(){
@@ -869,58 +928,196 @@ const prepareIndexHtml = (
   return `${result.slice(0, insertAt)}\n    ${cleaned.join('\n    ')}${result.slice(insertAt)}`
 }
 
-const makeLlmsIndex = (
+/** Resolves the provenance options (see issue #5) for one page's `.md` export. */
+const markdownOptionsFor = (
+  config: ResolvedFoldocsConfig,
+  navigation: ReadonlyArray<NavigationNode>,
+  metadata: PageMetadata,
+  version: string | undefined,
+): PageMarkdownOptions => {
+  const breadcrumbs = navigationContextForUrl(navigation, metadata.url)
+  return {
+    components: config.ai.markdownComponents,
+    frontmatter: config.llmsFrontmatter,
+    ...(breadcrumbs === undefined ? {} : { breadcrumbs }),
+    ...(version === undefined ? {} : { version }),
+  }
+}
+
+/** A `.md`-first link line for one navigation-ordered llms.txt entry. */
+const llmsPageLink = (
+  config: ResolvedFoldocsConfig,
+  metadata: PageMetadata,
+): string => {
+  const mdHref = `/${markdownAssetPath(metadata.url)}`
+  const href =
+    config.site.baseUrl === undefined
+      ? mdHref
+      : absoluteUrl(config.site.baseUrl, mdHref)
+  const description = metadata.frontmatter.description
+  return `- [${metadata.frontmatter.title}](${href})${
+    description === undefined ? '' : `: ${description}`
+  }`
+}
+
+interface LlmsSection {
+  readonly title: string
+  readonly pages: ReadonlyArray<PageMetadata>
+}
+
+/** Groups pages into navigation-ordered sections, mirroring the site's own sidebar: see issue #6. */
+const llmsSections = (
+  navigation: ReadonlyArray<NavigationNode>,
+  fallbackTitle: string,
+): ReadonlyArray<LlmsSection> => {
+  const collectPages = (node: NavigationNode): ReadonlyArray<PageMetadata> =>
+    node._tag === 'Page'
+      ? [node.page]
+      : node._tag === 'Folder'
+        ? [
+            ...(node.index?._tag === 'Page' ? [node.index.page] : []),
+            ...node.children.flatMap(collectPages),
+          ]
+        : []
+  const sections: Array<{ readonly title: string; pages: PageMetadata[] }> = []
+  let current: { readonly title: string; pages: PageMetadata[] } | undefined
+  const bucket = (
+    title: string,
+  ): { readonly title: string; pages: PageMetadata[] } => {
+    if (current === undefined || current.title !== title) {
+      current = { title, pages: [] }
+      sections.push(current)
+    }
+    return current
+  }
+  for (const node of navigation) {
+    if (node._tag === 'Separator') {
+      current = undefined
+      continue
+    }
+    if (node._tag === 'Link') continue
+    if (node._tag === 'Folder') {
+      bucket(node.label).pages.push(...collectPages(node))
+      continue
+    }
+    bucket(fallbackTitle).pages.push(node.page)
+  }
+  return sections.filter(section => section.pages.length > 0)
+}
+
+export const makeLlmsIndex = (
   config: ResolvedFoldocsConfig,
   pages: ReadonlyArray<DiscoveredPage>,
+  navigation: ReadonlyArray<NavigationNode>,
+  version: string | undefined,
   locale = config.i18n.defaultLocale,
 ): string => {
   const fullPath = config.i18n.enabled
     ? `/${locale}/llms-full.txt`
     : '/llms-full.txt'
+  const generated = new Date().toISOString().slice(0, 10)
   const header = [
     `# ${config.site.title}`,
     config.site.description === undefined
       ? undefined
       : `> ${config.site.description}`,
+    config.llmsFrontmatter
+      ? [
+          `Generated ${generated}.`,
+          version === undefined ? undefined : `Version ${version}.`,
+        ]
+          .filter((value): value is string => value !== undefined)
+          .join(' ')
+      : undefined,
     `Every documentation page is available as Markdown by appending \`.md\` to its URL. A single-file concatenation is available at ${
       config.site.baseUrl === undefined
         ? fullPath
         : absoluteUrl(config.site.baseUrl, fullPath)
     }.`,
-    '## Documentation',
   ].filter((line): line is string => line !== undefined)
-  const links = pages.map(({ metadata }) => {
-    const href =
-      config.site.baseUrl === undefined
-        ? metadata.url
-        : absoluteUrl(config.site.baseUrl, metadata.url)
-    const description = metadata.frontmatter.description
-    return `- [${metadata.frontmatter.title}](${href})${
-      description === undefined ? '' : `: ${description}`
-    }`
-  })
-  return `${[...header, ...links].join('\n\n')}\n`
+  const knownUrls = new Set(pages.map(({ metadata }) => metadata.url))
+  const sections = llmsSections(navigation, 'Documentation').map(section => ({
+    title: section.title,
+    pages: section.pages.filter(page => knownUrls.has(page.url)),
+  }))
+  const orderedUrls = new Set(
+    sections.flatMap(section => section.pages.map(page => page.url)),
+  )
+  const remaining = pages
+    .map(({ metadata }) => metadata)
+    .filter(page => !orderedUrls.has(page.url))
+  const allSections =
+    remaining.length === 0
+      ? sections
+      : sections.some(section => section.title === 'Documentation')
+        ? sections.map(section =>
+            section.title === 'Documentation'
+              ? {
+                  title: section.title,
+                  pages: [...section.pages, ...remaining],
+                }
+              : section,
+          )
+        : [...sections, { title: 'Documentation', pages: remaining }]
+  const required = allSections
+    .map(section => ({
+      title: section.title,
+      pages: section.pages.filter(page => page.frontmatter.llms !== 'optional'),
+    }))
+    .filter(section => section.pages.length > 0)
+  const optional = allSections
+    .flatMap(section => section.pages)
+    .filter(page => page.frontmatter.llms === 'optional')
+  const body = [
+    ...required.flatMap(section => [
+      `## ${section.title}`,
+      section.pages.map(page => llmsPageLink(config, page)).join('\n\n'),
+    ]),
+    ...(optional.length === 0
+      ? []
+      : [
+          '## Optional',
+          optional.map(page => llmsPageLink(config, page)).join('\n\n'),
+        ]),
+  ]
+  return `${[...header, ...body].join('\n\n')}\n`
 }
 
-const makeLlmsFull = (
+export const makeLlmsFull = (
   config: ResolvedFoldocsConfig,
   pages: ReadonlyArray<DiscoveredPage>,
-): string =>
-  `${[
+  navigation: ReadonlyArray<NavigationNode>,
+  version: string | undefined,
+): string => {
+  const generated = new Date().toISOString().slice(0, 10)
+  return `${[
     `# ${config.site.title}`,
     config.site.description === undefined
       ? undefined
       : `> ${config.site.description}`,
+    config.llmsFrontmatter
+      ? [
+          `Generated ${generated}.`,
+          version === undefined ? undefined : `Version ${version}.`,
+        ]
+          .filter((value): value is string => value !== undefined)
+          .join(' ')
+      : undefined,
     ...pages.map(page => {
       const source =
         config.site.baseUrl === undefined
           ? page.metadata.url
           : absoluteUrl(config.site.baseUrl, page.metadata.url)
-      return `Source: ${source}\n\n${makePageMarkdown(config.site, page).trim()}`
+      return `Source: ${source}\n\n${makePageMarkdown(
+        config.site,
+        page,
+        markdownOptionsFor(config, navigation, page.metadata, version),
+      ).trim()}`
     }),
   ]
     .filter((value): value is string => value !== undefined)
     .join('\n\n')}\n`
+}
 
 /**
  * Turns a directory of Markdown and deterministic MDX into typed Foldkit page
@@ -945,6 +1142,7 @@ export const foldocs = (options: FoldocsPluginOptions): Plugin => {
   )
   let viteConfig: ResolvedConfig
   let contentRoot = ''
+  let resolvedLlmsVersion = config.llmsVersion
   const compiledCache = new Map<string, Promise<CompiledPage>>()
   const lastModifiedCache = new Map<string, Promise<string | undefined>>()
   const remoteModuleCache = new Map<
@@ -1390,19 +1588,39 @@ export const foldocs = (options: FoldocsPluginOptions): Plugin => {
             )
           : page === undefined
             ? undefined
-            : makePageMarkdown(config.site, page)
+            : makePageMarkdown(
+                config.site,
+                page,
+                markdownOptionsFor(
+                  config,
+                  (await discoverNavigationData(pages)).navigations[
+                    page.metadata.locale ?? ''
+                  ] ?? [],
+                  page.metadata,
+                  resolvedLlmsVersion,
+                ),
+              )
       if (markdown === undefined) {
         next()
         return
       }
       response.statusCode = 200
       response.setHeader('Content-Type', 'text/markdown; charset=utf-8')
+      response.setHeader('Vary', 'Accept')
       response.setHeader(
         'Content-Language',
         page?.metadata.sourceLocale ??
           landingLocale ??
           config.i18n.defaultLocale,
       )
+      response.setHeader(
+        'X-Markdown-Tokens',
+        String(markdownTokenCount(markdown)),
+      )
+      if (pageUrl === '/') {
+        const link = makeHomeLinkHeader(config)
+        if (link.length > 0) response.setHeader('Link', link)
+      }
       response.setHeader('X-Content-Type-Options', 'nosniff')
       response.setHeader('Content-Length', String(Buffer.byteLength(markdown)))
       response.end(request.method === 'HEAD' ? undefined : markdown)
@@ -1551,6 +1769,11 @@ export const foldocs = (options: FoldocsPluginOptions): Plugin => {
       }
       response.statusCode = 200
       response.setHeader('Content-Type', 'text/html; charset=utf-8')
+      response.setHeader('Vary', 'Accept')
+      if (pathname === '/') {
+        const link = makeHomeLinkHeader(config)
+        if (link.length > 0) response.setHeader('Link', link)
+      }
       response.setHeader('X-Content-Type-Options', 'nosniff')
       response.setHeader('Content-Length', String(source.byteLength))
       response.end(request.method === 'HEAD' ? undefined : source)
@@ -1565,10 +1788,27 @@ export const foldocs = (options: FoldocsPluginOptions): Plugin => {
     configResolved(resolved) {
       viteConfig = resolved
       contentRoot = path.resolve(resolved.root, config.content.dir)
+      if (resolvedLlmsVersion === undefined) {
+        try {
+          const packageJson = JSON.parse(
+            readFileSyncFs(path.resolve(resolved.root, 'package.json'), 'utf8'),
+          ) as { readonly version?: string }
+          resolvedLlmsVersion = packageJson.version
+        } catch {
+          resolvedLlmsVersion = undefined
+        }
+      }
     },
     configureServer(server) {
       server.watcher.add(contentRoot)
       server.middlewares.use((request, response, next) => {
+        const pathname = new URL(request.url ?? '/', 'http://foldocs.local')
+          .pathname
+        if (path.extname(pathname) === '') response.setHeader('Vary', 'Accept')
+        if (pathname === '/') {
+          const link = makeHomeLinkHeader(config)
+          if (link.length > 0) response.setHeader('Link', link)
+        }
         void serveContentAsset(request, response, assetError => {
           if (assetError !== undefined) {
             next(assetError)
@@ -1807,7 +2047,16 @@ export const foldocs = (options: FoldocsPluginOptions): Plugin => {
           this.emitFile({
             type: 'asset',
             fileName: markdownAssetPath(page.metadata.url),
-            source: makePageMarkdown(config.site, page),
+            source: makePageMarkdown(
+              config.site,
+              page,
+              markdownOptionsFor(
+                config,
+                navigations[page.metadata.locale ?? ''] ?? [],
+                page.metadata,
+                resolvedLlmsVersion,
+              ),
+            ),
           })
         }
         const landingLocales = config.i18n.enabled
@@ -1853,37 +2102,107 @@ export const foldocs = (options: FoldocsPluginOptions): Plugin => {
           const localizedPages = pages.filter(
             ({ metadata }) => metadata.locale === locale,
           )
+          const navigation = navigations[locale] ?? []
           const directory = config.i18n.enabled ? `${locale}/` : ''
           this.emitFile({
             type: 'asset',
             fileName: `${directory}llms.txt`,
-            source: makeLlmsIndex(config, localizedPages, locale),
+            source: makeLlmsIndex(
+              config,
+              localizedPages,
+              navigation,
+              resolvedLlmsVersion,
+              locale,
+            ),
           })
           this.emitFile({
             type: 'asset',
             fileName: `${directory}llms-full.txt`,
-            source: makeLlmsFull(config, localizedPages),
+            source: makeLlmsFull(
+              config,
+              localizedPages,
+              navigation,
+              resolvedLlmsVersion,
+            ),
           })
         }
         if (config.i18n.enabled) {
           const defaultPages = pages.filter(
             ({ metadata }) => metadata.locale === config.i18n.defaultLocale,
           )
+          const defaultNavigation = navigations[config.i18n.defaultLocale] ?? []
           this.emitFile({
             type: 'asset',
             fileName: 'llms.txt',
             source: makeLlmsIndex(
               config,
               defaultPages,
+              defaultNavigation,
+              resolvedLlmsVersion,
               config.i18n.defaultLocale,
             ),
           })
           this.emitFile({
             type: 'asset',
             fileName: 'llms-full.txt',
-            source: makeLlmsFull(config, defaultPages),
+            source: makeLlmsFull(
+              config,
+              defaultPages,
+              defaultNavigation,
+              resolvedLlmsVersion,
+            ),
           })
         }
+      }
+      if (config.ai.skills !== undefined) {
+        const collected = await collectAgentSkills(
+          path.resolve(viteConfig.root, config.ai.skills),
+        )
+        for (const warning of collected.warnings) this.warn(warning)
+        for (const skill of collected.skills) {
+          this.emitFile({
+            type: 'asset',
+            fileName: `${agentSkillsDirectory}/${skill.path}`,
+            source: skill.content,
+          })
+        }
+        this.emitFile({
+          type: 'asset',
+          fileName: agentSkillsIndexPath,
+          source: makeAgentSkillsIndex(collected.skills),
+        })
+      }
+      const signaturesDirectory = makeSignaturesDirectory(config)
+      if (signaturesDirectory !== undefined) {
+        this.emitFile({
+          type: 'asset',
+          fileName: signaturesDirectoryPath,
+          source: signaturesDirectory,
+        })
+      }
+      const mcpDiscovery = makeMcpDiscovery(config)
+      const mcpServerCard = makeMcpServerCard(config)
+      const apiCatalog = makeApiCatalog(config)
+      if (mcpDiscovery !== undefined) {
+        this.emitFile({
+          type: 'asset',
+          fileName: mcpDiscoveryPath,
+          source: mcpDiscovery,
+        })
+      }
+      if (mcpServerCard !== undefined) {
+        this.emitFile({
+          type: 'asset',
+          fileName: mcpServerCardPath,
+          source: mcpServerCard,
+        })
+      }
+      if (apiCatalog !== undefined) {
+        this.emitFile({
+          type: 'asset',
+          fileName: apiCatalogPath,
+          source: apiCatalog,
+        })
       }
       if (config.rss.enabled) {
         if (config.site.baseUrl === undefined) {
@@ -2025,14 +2344,31 @@ export const foldocs = (options: FoldocsPluginOptions): Plugin => {
             fileName: 'sitemap.xml',
             source: `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n${urls}\n</urlset>\n`,
           })
-          this.emitFile({
-            type: 'asset',
-            fileName: 'robots.txt',
-            source: `User-agent: *\nAllow: /\n\nSitemap: ${absoluteUrl(config.site.baseUrl, '/sitemap.xml')}\n`,
-          })
         }
       }
-      if (config.headers) {
+      if (config.seo.robots.enabled) {
+        this.emitFile({
+          type: 'asset',
+          fileName: 'robots.txt',
+          source: robotsTxt(
+            config.seo,
+            config.sitemap && config.site.baseUrl !== undefined
+              ? absoluteUrl(config.site.baseUrl, '/sitemap.xml')
+              : undefined,
+            config.llms && config.site.baseUrl !== undefined
+              ? absoluteUrl(config.site.baseUrl, '/llms.txt')
+              : undefined,
+          ),
+        })
+      }
+      const homeLinkHeader = makeHomeLinkHeader(config)
+      if (
+        config.headers ||
+        homeLinkHeader.length > 0 ||
+        config.ai.skills !== undefined ||
+        signaturesDirectory !== undefined ||
+        mcpDiscovery !== undefined
+      ) {
         this.emitFile({
           type: 'asset',
           fileName: '_headers',
@@ -2043,6 +2379,9 @@ export const foldocs = (options: FoldocsPluginOptions): Plugin => {
             '  Referrer-Policy: strict-origin-when-cross-origin',
             '  Permissions-Policy: camera=(), microphone=(), geolocation=()',
             '',
+            ...(homeLinkHeader.length === 0
+              ? []
+              : ['/', `  Link: ${homeLinkHeader}`, '  Vary: Accept', '']),
             '/assets/*',
             '  Cache-Control: public, max-age=31536000, immutable',
             '',
@@ -2060,11 +2399,44 @@ export const foldocs = (options: FoldocsPluginOptions): Plugin => {
             '/llms-full.txt',
             '  Cache-Control: public, max-age=3600',
             '  X-Robots-Tag: index',
+            '',
+            '/*.md',
+            '  Content-Type: text/markdown; charset=utf-8',
+            '  Vary: Accept',
+            ...(config.ai.skills === undefined
+              ? []
+              : [
+                  '',
+                  `/${agentSkillsDirectory}/*.tar.gz`,
+                  '  Content-Type: application/gzip',
+                  `/${agentSkillsDirectory}/*/SKILL.md`,
+                  '  Content-Type: text/markdown; charset=utf-8',
+                ]),
+            ...(signaturesDirectory === undefined
+              ? []
+              : [
+                  '',
+                  `/${signaturesDirectoryPath}`,
+                  `  Content-Type: ${signaturesDirectoryType}`,
+                ]),
+            ...(mcpDiscovery === undefined
+              ? []
+              : [
+                  '',
+                  `/${mcpDiscoveryPath}`,
+                  '  Content-Type: application/json; charset=utf-8',
+                  `/${mcpServerCardPath}`,
+                  '  Content-Type: application/json; charset=utf-8',
+                  `/${apiCatalogPath}`,
+                  `  Content-Type: ${apiCatalogType}`,
+                ]),
           ].join('\n'),
         })
       }
-      if (config.redirects) {
-        const lines: string[] = []
+      if (config.redirects.enabled) {
+        const lines: string[] = config.redirects.rules.map(
+          rule => `${rule.from}  ${rule.to}  ${String(rule.status)}`,
+        )
         if (config.i18n.enabled) {
           for (const { locale } of config.i18n.locales) {
             if (locale === config.i18n.defaultLocale) continue
@@ -2081,38 +2453,25 @@ export const foldocs = (options: FoldocsPluginOptions): Plugin => {
         }
       }
       if (config.agentManifest) {
-        const baseUrl = config.site.baseUrl ?? ''
-        const manifest = {
-          name: config.site.title,
-          description: config.site.description,
-          url: baseUrl,
-          api: config.ai?.enabled === true ? config.ai.endpoint : undefined,
-          docs: pages.map(page => ({
-            title: page.metadata.frontmatter.title,
-            description: page.metadata.frontmatter.description,
-            url: joinUrl(baseUrl, page.metadata.url),
-            lastModified: page.metadata.lastModified,
-          })),
-          navigation: pages.map(page => ({
-            title: page.metadata.frontmatter.title,
-            url: joinUrl(baseUrl, page.metadata.url),
-          })),
-          tools: [
-            ...(config.ai?.enabled === true
-              ? [
-                  {
-                    name: 'ask_ai',
-                    description: 'Ask an AI assistant about the documentation',
-                    endpoint: config.ai.endpoint,
-                  },
-                ]
-              : []),
-          ],
-        }
         this.emitFile({
           type: 'asset',
           fileName: 'agent-readability.json',
-          source: JSON.stringify(manifest, null, 2),
+          source: makeAgentReadability(
+            config,
+            pages.map(page => ({
+              title: page.metadata.frontmatter.title,
+              ...(page.metadata.frontmatter.description === undefined
+                ? {}
+                : {
+                    description: page.metadata.frontmatter.description,
+                  }),
+              url: page.metadata.url,
+              ...(page.metadata.lastModified === undefined
+                ? {}
+                : { lastModified: page.metadata.lastModified }),
+            })),
+            searchIndexUrls,
+          ),
         })
       }
     },

@@ -1,3 +1,11 @@
+## Unreleased
+
+### Preserve component meaning in agent Markdown
+
+Downlevel tabs, steps, accordions, type tables, media, visibility, trees, and
+Blume-authored components, and support custom component serializers with page
+frontmatter.
+
 ## foldocs-mdx@0.1.1
 
 ### Complete the production documentation surface

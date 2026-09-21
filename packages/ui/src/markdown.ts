@@ -195,6 +195,32 @@ export const renderMarkdown = <Message>(
           const variant = inline.attributes.variant ?? 'default'
           return h.span([h.Class(`fd-badge fd-badge-${variant}`)], content)
         }
+        if (inline.name === 'Icon') {
+          const name = inline.attributes.name ?? inline.attributes.icon
+          const icon =
+            name === undefined
+              ? undefined
+              : navigationIconSvg(name, options.icons)
+          if (icon === undefined) return h.empty
+          const size = inline.attributes.size ?? '16'
+          return h.span(
+            [
+              h.Class('fd-icon fd-inline-icon'),
+              h.InnerHTML(icon),
+              h.Style({
+                width: `${size}px`,
+                height: `${size}px`,
+                ...(inline.attributes.color === undefined
+                  ? {}
+                  : { color: inline.attributes.color }),
+              }),
+              ...(inline.attributes.label === undefined
+                ? [h.AriaHidden(true)]
+                : [h.Role('img'), h.AriaLabel(inline.attributes.label)]),
+            ],
+            [],
+          )
+        }
         return h.span(
           [
             h.Class('fd-inline-component'),
@@ -495,6 +521,36 @@ export const renderMarkdown = <Message>(
         const component = options.components?.block?.[block.name]
         if (component !== undefined) return component(block, content)
         if (block.name === 'MdxModule') return h.empty
+        if (block.name === 'Icon') {
+          const name = block.attributes.name ?? block.attributes.icon
+          const icon =
+            name === undefined
+              ? undefined
+              : navigationIconSvg(name, options.icons)
+          if (icon === undefined) return h.empty
+          const size = block.attributes.size ?? '16'
+          return h.span(
+            [
+              h.Class('fd-icon fd-inline-icon'),
+              h.InnerHTML(icon),
+              h.Style({
+                width: `${size}px`,
+                height: `${size}px`,
+                ...(block.attributes.color === undefined
+                  ? {}
+                  : { color: block.attributes.color }),
+              }),
+              ...(block.attributes.label === undefined
+                ? [h.AriaHidden(true)]
+                : [h.Role('img'), h.AriaLabel(block.attributes.label)]),
+            ],
+            [],
+          )
+        }
+        if (block.name === 'Badge') {
+          const variant = block.attributes.variant ?? 'default'
+          return h.span([h.Class(`fd-badge fd-badge-${variant}`)], content)
+        }
         if (block.name === 'Callout' || block.name === 'Note') {
           const inputType = block.attributes.type ?? 'info'
           const type =
@@ -534,7 +590,7 @@ export const renderMarkdown = <Message>(
                   ...(block.attributes.title === undefined
                     ? []
                     : [
-                        h.strong(
+                        h.p(
                           [h.Class('fd-callout-title')],
                           [block.attributes.title],
                         ),
@@ -545,7 +601,7 @@ export const renderMarkdown = <Message>(
             ],
           )
         }
-        if (block.name === 'Cards') {
+        if (block.name === 'Cards' || block.name === 'CardGroup') {
           return h.div([h.Class('fd-cards')], content)
         }
         if (block.name === 'InlineTOC') {
@@ -973,8 +1029,15 @@ export const renderMarkdown = <Message>(
             ],
           )
           return href === undefined
-            ? h.div([h.Class('fd-card')], [inner])
-            : h.a([h.Class('fd-card'), h.Href(href)], [inner])
+            ? h.div([h.Class('fd-card not-fd-prose')], [inner])
+            : h.a(
+                [
+                  h.Class('fd-card not-fd-prose'),
+                  h.DataAttribute('card', ''),
+                  h.Href(href),
+                ],
+                [inner],
+              )
         }
         if (block.name === 'ApiCards') {
           return h.div([h.Class('fd-api-cards')], content)
@@ -1041,6 +1104,25 @@ export const renderMarkdown = <Message>(
         }
         if (block.name === 'Column') {
           return h.div([h.Class('fd-column')], content)
+        }
+        if (block.name === 'CodeGroup') {
+          return h.div([h.Class('fd-code-group')], content)
+        }
+        if (block.name === 'Frame') {
+          return h.figure(
+            [h.Class('fd-frame')],
+            [
+              h.div([h.Class('fd-frame-content')], content),
+              ...(block.attributes.caption === undefined
+                ? []
+                : [
+                    h.figcaption(
+                      [h.Class('fd-frame-caption')],
+                      [block.attributes.caption],
+                    ),
+                  ]),
+            ],
+          )
         }
         if (block.name === 'Tooltip') {
           const tip = block.attributes.tip ?? ''
@@ -1192,7 +1274,7 @@ export const renderMarkdown = <Message>(
         if (block.name === 'AutoTypeTable') {
           return h.div([h.Class('fd-auto-type-table')], content)
         }
-        if (block.name === 'ColorSwatch') {
+        if (block.name === 'ColorSwatch' || block.name === 'ColorItem') {
           const color = block.attributes.color ?? '#000000'
           const name = block.attributes.name
           const value = block.attributes.value
@@ -1221,8 +1303,24 @@ export const renderMarkdown = <Message>(
             ],
           )
         }
-        if (block.name === 'ColorSwatches') {
+        if (block.name === 'ColorSwatches' || block.name === 'Color') {
           return h.div([h.Class('fd-color-swatches')], content)
+        }
+        if (block.name === 'ColorRow') {
+          return h.div(
+            [h.Class('fd-color-row')],
+            [
+              ...(block.attributes.title === undefined
+                ? []
+                : [
+                    h.p(
+                      [h.Class('fd-color-row-title')],
+                      [block.attributes.title],
+                    ),
+                  ]),
+              h.div([h.Class('fd-color-row-items')], content),
+            ],
+          )
         }
         if (block.name === 'CodeBlock') {
           const lang = block.attributes.lang ?? ''
@@ -1298,19 +1396,6 @@ export const renderMarkdown = <Message>(
                 ],
                 [],
               ),
-            ],
-          )
-        }
-        if (block.name === 'Callout') {
-          const type = block.attributes.type ?? 'info'
-          const title = block.attributes.title
-          return h.aside(
-            [h.Class(`fd-callout fd-callout-${type}`)],
-            [
-              ...(title !== undefined
-                ? [h.div([h.Class('fd-callout-title')], [title])]
-                : []),
-              h.div([h.Class('fd-callout-content')], content),
             ],
           )
         }
@@ -1623,10 +1708,18 @@ export const renderMarkdown = <Message>(
             ],
           )
         }
-        if (block.name === 'Accordions') {
+        if (
+          block.name === 'Accordions' ||
+          (block.name === 'Accordion' &&
+            block.blocks.some(
+              candidate =>
+                candidate._tag === 'BlockComponent' &&
+                candidate.name === 'AccordionItem',
+            ))
+        ) {
           return h.div([h.Class('fd-accordions')], content)
         }
-        if (block.name === 'Accordion') {
+        if (block.name === 'Accordion' || block.name === 'AccordionItem') {
           const title = block.attributes.title ?? 'Details'
           return h.details(
             [
@@ -1640,7 +1733,20 @@ export const renderMarkdown = <Message>(
               h.summary(
                 [h.Class('fd-accordion-trigger')],
                 [
-                  h.span([], [title]),
+                  h.span(
+                    [h.Class('fd-accordion-label')],
+                    [
+                      h.span([], [title]),
+                      ...(block.attributes.description === undefined
+                        ? []
+                        : [
+                            h.span(
+                              [h.Class('fd-accordion-description')],
+                              [block.attributes.description],
+                            ),
+                          ]),
+                    ],
+                  ),
                   h.span(
                     [
                       h.Class('fd-accordion-chevron fd-icon'),
@@ -1655,10 +1761,14 @@ export const renderMarkdown = <Message>(
             ],
           )
         }
-        if (block.name === 'Files') {
+        if (
+          block.name === 'Files' ||
+          block.name === 'FileTree' ||
+          block.name === 'Tree'
+        ) {
           return h.div([h.Class('fd-files')], content)
         }
-        if (block.name === 'File') {
+        if (block.name === 'File' || block.name === 'TreeFile') {
           return h.div(
             [h.Class('fd-file')],
             [
@@ -1680,7 +1790,7 @@ export const renderMarkdown = <Message>(
             ],
           )
         }
-        if (block.name === 'Folder') {
+        if (block.name === 'Folder' || block.name === 'TreeFolder') {
           return h.details(
             [
               h.Class('fd-file-folder'),

@@ -1,3 +1,12 @@
+## Unreleased
+
+### Ship a first-class Tailwind typography package
+
+Add the `@foldocs/tailwind/typography` Tailwind CSS v4 plugin with configurable
+class names, element variants, compact prose, opt-outs, and table modes. Match
+the upstream Fumadocs plugin implementation and keep prebuilt CSS in
+`foldocs-ui`, where component styling belongs.
+
 ## @foldocs/tailwind@0.1.2
 
 ### Complete the production documentation surface

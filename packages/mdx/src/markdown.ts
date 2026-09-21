@@ -9,6 +9,18 @@ import type {
 export interface MarkdownSerializeOptions {
   /** Production origin used to make root-relative links agent-friendly. */
   readonly baseUrl?: string
+  /** Custom MDX component serializers for agent-facing Markdown. */
+  readonly components?: Readonly<
+    Record<
+      string,
+      (input: {
+        readonly attributes: Readonly<Record<string, string>>
+        readonly children: string
+        readonly frontmatter: Readonly<Record<string, unknown>>
+      }) => string | null
+    >
+  >
+  readonly frontmatter?: Readonly<Record<string, unknown>>
 }
 
 const resolveUrl = (value: string, baseUrl?: string): string => {
@@ -60,12 +72,24 @@ const renderInline = (
     }
     case 'InlineComponent': {
       const content = renderInlines(inline.content, options)
+      const custom = options.components?.[inline.name]?.({
+        attributes: inline.attributes,
+        children: content,
+        frontmatter: options.frontmatter ?? {},
+      })
+      if (custom !== undefined && custom !== null) return custom
+      if (inline.name === 'Visibility') {
+        const audience = inline.attributes.for ?? 'web'
+        return ['agent', 'agents', 'ai', 'llm', 'all'].includes(audience)
+          ? content
+          : ''
+      }
       if (content.length > 0) return content
       return (
         inline.attributes.label ??
         inline.attributes.title ??
         inline.attributes.value ??
-        ''
+        `<!-- ${inline.name}: no static content available for Markdown export -->`
       )
     }
   }
@@ -97,6 +121,12 @@ const renderComponent = (
 ): string => {
   const body = renderBlocks(component.blocks, options)
   const title = component.attributes.title
+  const custom = options.components?.[component.name]?.({
+    attributes: component.attributes,
+    children: body,
+    frontmatter: options.frontmatter ?? {},
+  })
+  if (custom !== undefined && custom !== null) return custom
 
   if (component.name === 'Callout' || component.name === 'Note') {
     const kind = (component.attributes.type ?? 'NOTE').toUpperCase()
@@ -113,9 +143,125 @@ const renderComponent = (
     return body.length === 0 ? heading : `${heading}\n\n${body}`
   }
 
-  if (title !== undefined && body.length > 0) return `**${title}**\n\n${body}`
+  if (component.name === 'Steps') {
+    return component.blocks
+      .flatMap(block =>
+        block._tag === 'BlockComponent' && block.name === 'Step'
+          ? [renderBlocks(block.blocks, options)]
+          : [],
+      )
+      .map((step, index) => {
+        const [first = '', ...rest] = step.split('\n')
+        return `${String(index + 1)}. ${first}${
+          rest.length === 0 ? '' : `\n${indent(rest.join('\n'), '   ')}`
+        }`
+      })
+      .join('\n')
+  }
+
+  if (component.name === 'Tabs') {
+    return component.blocks
+      .flatMap(block =>
+        block._tag === 'BlockComponent' && block.name === 'Tab'
+          ? [
+              {
+                title:
+                  block.attributes.title ?? block.attributes.value ?? 'Tab',
+                body: renderBlocks(block.blocks, options),
+              },
+            ]
+          : [],
+      )
+      .map(
+        tab =>
+          `**${tab.title}**${tab.body.length === 0 ? '' : `\n\n${tab.body}`}`,
+      )
+      .join('\n\n')
+  }
+
+  if (component.name === 'Accordion') {
+    const items = component.blocks.flatMap(block =>
+      block._tag === 'BlockComponent' && block.name === 'AccordionItem'
+        ? [renderComponent(block, options)]
+        : [],
+    )
+    if (items.length > 0) return items.join('\n\n')
+  }
+
+  if (component.name === 'YouTube') {
+    const id = component.attributes.id
+    const href =
+      id === undefined
+        ? component.attributes.url
+        : `https://www.youtube.com/watch?v=${encodeURIComponent(id)}`
+    const label = component.attributes.caption ?? title ?? 'YouTube video'
+    return href === undefined ? label : `[${label}](${href})`
+  }
+
+  if (component.name === 'TypeTable') {
+    const rows = component.blocks.flatMap(block =>
+      block._tag === 'BlockComponent' && block.name === 'TypeTableItem'
+        ? [
+            [
+              block.attributes.name ?? block.attributes.property ?? '',
+              block.attributes.type ?? '',
+              block.attributes.default ?? '—',
+              block.attributes.description ??
+                renderBlocks(block.blocks, options).replaceAll('\n', ' '),
+            ],
+          ]
+        : [],
+    )
+    if (rows.length > 0)
+      return [
+        '| Property | Type | Default | Description |',
+        '| --- | --- | --- | --- |',
+        ...rows.map(
+          row =>
+            `| ${row.map(value => value.replaceAll('|', '\\|')).join(' | ')} |`,
+        ),
+      ].join('\n')
+  }
+
+  if (component.name === 'Visibility') {
+    const audience = component.attributes.for ?? 'web'
+    return ['agent', 'agents', 'ai', 'llm', 'all'].includes(audience)
+      ? body
+      : ''
+  }
+
+  if (component.name === 'Icon')
+    return (
+      component.attributes.label ??
+      component.attributes.name ??
+      component.attributes.icon ??
+      ''
+    )
+
+  if (
+    component.name === 'TreeFile' ||
+    component.name === 'File' ||
+    component.name === 'ColorItem' ||
+    component.name === 'ColorSwatch'
+  )
+    return (
+      component.attributes.name ??
+      component.attributes.label ??
+      component.attributes.color ??
+      body
+    )
+
+  if (component.name === 'MdxModule') return ''
+
+  if (body.length > 0)
+    return title === undefined ? body : `**${title}**\n\n${body}`
   if (title !== undefined) return `**${title}**`
-  return body
+  const fallback =
+    component.attributes.label ??
+    component.attributes.value ??
+    component.attributes.caption
+  if (fallback !== undefined) return fallback
+  return `<!-- ${component.name}: no static content available for Markdown export -->`
 }
 
 const renderBlock = (

@@ -1,3 +1,11 @@
+## Unreleased
+
+### Publish the complete agent-readable build surface
+
+Emit Agent Skills, Web Bot Auth, MCP discovery, an API catalog, discovery
+headers, Markdown token counts, Content-Signal robots policy, custom redirects,
+WebMCP registration, and custom agent-Markdown component output.
+
 ## @foldocs/vite@0.1.2
 
 ### Complete the production documentation surface

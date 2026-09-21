@@ -16,6 +16,7 @@ extracts headings, and builds search documents.
 - **Remote MDX** loads a trusted repository or content endpoint at build time.
 - **Sanity and BaseHub** map CMS records through `@foldocs/content`.
 - **Obsidian** converts wiki links, embeds, and vault assets into portable files.
+- **GitHub Releases** materialize repository releases as changelog Markdown.
 
 ## Adapter contract
 

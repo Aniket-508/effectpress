@@ -42,6 +42,10 @@ export const headerLanguageMenuId = 'foldocs-header-language'
 export const sidebarLanguageMenuId = 'foldocs-sidebar-language'
 export const layoutTabsMenuId = 'foldocs-layout-tabs'
 export const pageOpenMenuId = 'foldocs-page-open'
+export const pageActionSubmenuPrefix = 'foldocs-submenu:'
+export const pageActionSameTabPrefix = 'foldocs-same-tab:'
+export const pageActionNewTabPrefix = 'foldocs-new-tab:'
+export type PageActionSubmenu = 'none' | 'chat' | 'mcp' | 'export'
 export const landingCopyTooltipId = 'foldocs-landing-copy'
 export const initLandingCopyTooltip = (): Tooltip.Model =>
   Tooltip.init({ id: landingCopyTooltipId, showDelay: 300 })
@@ -133,6 +137,12 @@ export interface DocsAiState {
   readonly messages: ReadonlyArray<DocsAiMessage>
 }
 
+export interface DocsMcpConfig {
+  readonly enabled: boolean
+  readonly name: string
+  readonly route: string
+}
+
 export interface DocsLayoutActions<Message> extends SearchActions<Message> {
   readonly toggleSidebar: Message
   readonly closeSidebar: Message
@@ -141,10 +151,16 @@ export interface DocsLayoutActions<Message> extends SearchActions<Message> {
   readonly selectToc: (id: string) => Message
   readonly selectTheme: (preference: ThemePreference) => Message
   readonly copyMarkdown: Message
+  readonly copyText: (value: string) => Message
+  readonly exportPdf: Message
+  readonly exportEpub: Message
   readonly dismissBanner: Message
   readonly openImage: (url: string, alt: string) => Message
   readonly closeImage: Message
-  readonly submitFeedback: (rating: 'positive' | 'negative') => Message
+  readonly selectFeedback: (rating: 'positive' | 'negative') => Message
+  readonly updateFeedbackMessage: (value: string) => Message
+  readonly submitFeedback: Message
+  readonly resetFeedback: Message
   readonly openAi?: Message
   readonly closeAi?: Message
   readonly updateAiInput?: (value: string) => Message
@@ -159,6 +175,7 @@ export interface DocsLayoutActions<Message> extends SearchActions<Message> {
   ) => Message
   readonly gotLayoutTabsMenuMessage?: (message: DocsMenuMessage) => Message
   readonly gotPageOpenMenuMessage?: (message: DocsMenuMessage) => Message
+  readonly setPageActionSubmenu?: (submenu: PageActionSubmenu) => Message
 }
 
 export interface DocsLayoutOptions<Message> extends SearchOptions<Message> {
@@ -187,16 +204,22 @@ export interface DocsLayoutOptions<Message> extends SearchOptions<Message> {
   readonly sidebarLanguageMenu?: LanguageMenuModel
   readonly layoutTabsMenu?: DocsMenuModel
   readonly pageOpenMenu?: DocsMenuModel
+  readonly pageActionSubmenu?: PageActionSubmenu
   readonly markdownUrl: string
   readonly markdownEnabled: boolean
   readonly footer?: LandingFooterConfig
   readonly banner?: BannerConfig
   readonly bannerDismissed: boolean
-  readonly feedback?: FeedbackConfig
+  readonly feedback?: false | FeedbackConfig
   readonly feedbackStatus: 'idle' | 'submitting' | 'submitted' | 'error'
+  readonly feedbackOpinion: 'none' | 'positive' | 'negative'
+  readonly feedbackMessage: string
+  readonly feedbackSubmissionUrl: string
   readonly imagePreview?: { readonly url: string; readonly alt: string }
   readonly ai?: DocsAiState
+  readonly mcp?: DocsMcpConfig
   readonly aiDialog?: FoldocsDialogModel
+  readonly copiedText: string
   readonly copyMarkdownStatus: 'idle' | 'loading' | 'copied' | 'error'
   readonly actions: DocsLayoutActions<Message>
   readonly markdown?: MarkdownViewOptions<Message>
@@ -1403,7 +1426,6 @@ const pageActionsView = <Message>(
   h: HtmlBuilder<Message>,
 ): Html => {
   const t = options.translations
-  if (!options.markdownEnabled && options.ai === undefined) return h.empty
   const sourceUrl = markdownDocumentUrl(options.site, options.markdownUrl)
   const prompt = interpolateTranslation(t.askAiAboutPage, { url: sourceUrl })
   const githubUrl = githubDocumentUrl(
@@ -1411,37 +1433,15 @@ const pageActionsView = <Message>(
     options.navigation,
     options.currentUrl,
   )
-  const markdownItem = {
-    label: t.viewAsMarkdown,
-    href: options.markdownUrl,
-    icon: 'text',
-  } as const
-  const openItems: ReadonlyArray<{
+  const chatItems: ReadonlyArray<{
     readonly label: string
     readonly href: string
     readonly icon: IconName
   }> = [
-    ...(githubUrl === undefined
-      ? []
-      : [{ label: t.openInGitHub, href: githubUrl, icon: 'github' as const }]),
-    markdownItem,
     {
-      label: t.openInSciraAi,
-      href: `https://scira.ai/?${new URLSearchParams({ q: prompt })}`,
-      icon: 'scira',
-    },
-    {
-      label: t.openInChatGPT,
-      href: `https://chatgpt.com/?${new URLSearchParams({
-        prompt,
-        hints: 'search',
-      })}`,
-      icon: 'openai',
-    },
-    {
-      label: t.openInClaude,
-      href: `https://claude.ai/new?${new URLSearchParams({ q: prompt })}`,
-      icon: 'anthropic',
+      label: t.openInV0,
+      href: `https://v0.app?${new URLSearchParams({ q: prompt })}`,
+      icon: 'v0',
     },
     {
       label: t.openInCursor,
@@ -1450,9 +1450,40 @@ const pageActionsView = <Message>(
       })}`,
       icon: 'cursor',
     },
+    {
+      label: t.openInChatGPT,
+      href: `https://chatgpt.com/?${new URLSearchParams({
+        prompt,
+        hints: 'search',
+      })}`,
+      icon: 'chatgpt',
+    },
+    {
+      label: t.openInClaude,
+      href: `https://claude.ai/new?${new URLSearchParams({ q: prompt })}`,
+      icon: 'claude',
+    },
+    {
+      label: t.openInPerplexity,
+      href: `https://www.perplexity.ai/search?${new URLSearchParams({ q: prompt })}`,
+      icon: 'perplexity',
+    },
+    {
+      label: t.openInGemini,
+      href: `https://gemini.google.com/app?${new URLSearchParams({ q: prompt })}`,
+      icon: 'gemini',
+    },
+    {
+      label: t.openInGrok,
+      href: `https://grok.com/?${new URLSearchParams({ q: prompt })}`,
+      icon: 'grok',
+    },
+    {
+      label: t.openInSciraAi,
+      href: `https://scira.ai/?${new URLSearchParams({ q: prompt })}`,
+      icon: 'scira',
+    },
   ]
-  const itemForHref = (href: string) =>
-    openItems.find(item => item.href === href) ?? markdownItem
   const copyAriaLabel =
     options.copyMarkdownStatus === 'copied'
       ? t.copiedMarkdown
@@ -1461,11 +1492,206 @@ const pageActionsView = <Message>(
         : options.copyMarkdownStatus === 'error'
           ? t.tryCopyAgain
           : t.copyPageMarkdown
-  const openButtonContent = h.span(
-    [h.Class('fd-page-open-trigger-content')],
-    [t.openPage, icon('chevron', h, 'fd-page-open-chevron')],
-  )
-  const openMenu =
+  const menuLabel = (label: string): Html =>
+    h.span([h.Class('fd-page-open-label')], [label])
+  const externalLink = (item: (typeof chatItems)[number]): Html =>
+    h.a(
+      [
+        h.Href(item.href),
+        h.Class('fd-page-menu-item'),
+        h.Role('menuitem'),
+        h.Attribute('target', '_blank'),
+        h.Attribute('rel', 'noreferrer'),
+      ],
+      [icon(item.icon, h, 'fd-page-open-provider'), menuLabel(item.label)],
+    )
+  const activeSubmenu = options.pageActionSubmenu ?? 'none'
+  const submenu = (
+    key: Exclude<PageActionSubmenu, 'none'>,
+    label: string,
+    itemIcon: IconName,
+    content: Html[],
+  ): Html => {
+    const open = activeSubmenu === key
+    return h.div(
+      [
+        h.Class('fd-page-open-item-content fd-page-submenu'),
+        h.AriaHasPopup('menu'),
+        h.AriaExpanded(open),
+        ...(options.actions.setPageActionSubmenu === undefined
+          ? []
+          : [h.OnMouseEnter(options.actions.setPageActionSubmenu(key))]),
+      ],
+      [
+        icon(itemIcon, h, 'fd-page-open-provider'),
+        menuLabel(label),
+        icon('chevronRight', h, 'fd-page-submenu-chevron'),
+        ...(open
+          ? [
+              h.div(
+                [
+                  h.Class('fd-page-submenu-panel'),
+                  h.Role('menu'),
+                  h.AriaLabel(label),
+                ],
+                content,
+              ),
+            ]
+          : []),
+      ],
+    )
+  }
+  const copiedLabel = (value: string, label: string): string =>
+    options.copiedText === value ? t.copied : label
+  const mcp = options.mcp?.enabled === true ? options.mcp : undefined
+  const mcpUrl =
+    mcp === undefined ? undefined : markdownDocumentUrl(options.site, mcp.route)
+  const mcpId =
+    mcp?.name
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/gu, '-')
+      .replace(/^-+|-+$/gu, '') || 'docs'
+  const mcpItems: Html[] =
+    mcpUrl === undefined
+      ? []
+      : (() => {
+          const claudeCommand = `claude mcp add --transport http ${mcpId} ${mcpUrl}`
+          const codexCommand = `codex mcp add ${mcpId} --url ${mcpUrl}`
+          const cursorConfig = globalThis.btoa?.(
+            JSON.stringify({ url: mcpUrl }),
+          )
+          const cursorUrl = `cursor://anysphere.cursor-deeplink/mcp/install?name=${encodeURIComponent(mcpId)}&config=${encodeURIComponent(cursorConfig ?? '')}`
+          const vscodeUrl = `vscode:mcp/install?${encodeURIComponent(
+            JSON.stringify({ name: mcpId, type: 'http', url: mcpUrl }),
+          )}`
+          const copyItem = (
+            value: string,
+            label: string,
+            itemIcon: IconName,
+          ): Html =>
+            h.button(
+              [
+                h.Type('button'),
+                h.Class('fd-page-menu-item'),
+                h.Role('menuitem'),
+                h.OnClick(options.actions.copyText(value)),
+              ],
+              [
+                icon(
+                  options.copiedText === value ? 'check' : itemIcon,
+                  h,
+                  'fd-page-open-provider',
+                ),
+                h.span(
+                  [h.Class('fd-page-open-label')],
+                  [copiedLabel(value, label)],
+                ),
+              ],
+            )
+          return [
+            copyItem(mcpUrl, t.copyMcpServerUrl, 'link'),
+            copyItem(claudeCommand, t.copyClaudeCodeCommand, 'anthropic'),
+            copyItem(codexCommand, t.copyCodexCommand, 'openai'),
+            externalLink({
+              label: t.addToCursor,
+              href: cursorUrl,
+              icon: 'cursor',
+            }),
+            externalLink({
+              label: t.addToVsCode,
+              href: vscodeUrl,
+              icon: 'text',
+            }),
+          ]
+        })()
+  const exportItems = [
+    h.button(
+      [
+        h.Type('button'),
+        h.Class('fd-page-menu-item'),
+        h.Role('menuitem'),
+        h.OnClick(options.actions.exportPdf),
+      ],
+      [
+        icon('printer', h, 'fd-page-open-provider'),
+        h.span([h.Class('fd-page-open-label')], [t.exportToPdf]),
+      ],
+    ),
+    h.button(
+      [
+        h.Type('button'),
+        h.Class('fd-page-menu-item'),
+        h.Role('menuitem'),
+        h.OnClick(options.actions.exportEpub),
+      ],
+      [
+        icon('download', h, 'fd-page-open-provider'),
+        h.span([h.Class('fd-page-open-label')], [t.exportToEpub]),
+      ],
+    ),
+  ]
+  type RootMenuItem = Readonly<{
+    value: string
+    label: string
+    icon: IconName
+    submenu?: Exclude<PageActionSubmenu, 'none'>
+  }>
+  const rootMenuItems: ReadonlyArray<RootMenuItem> = [
+    ...(options.markdownEnabled
+      ? [
+          {
+            value: `${pageActionSameTabPrefix}${options.markdownUrl}`,
+            label: t.viewAsMarkdown,
+            icon: 'markdownDoc' as const,
+          },
+        ]
+      : []),
+    ...(githubUrl === undefined
+      ? []
+      : [
+          {
+            value: `${pageActionNewTabPrefix}${githubUrl}`,
+            label: t.editOnGitHub,
+            icon: 'github' as const,
+          },
+        ]),
+    {
+      value: `${pageActionSubmenuPrefix}chat`,
+      label: t.openInChat,
+      icon: 'chatgpt',
+      submenu: 'chat',
+    },
+    ...(mcpItems.length === 0
+      ? []
+      : [
+          {
+            value: `${pageActionSubmenuPrefix}mcp`,
+            label: t.connectToMcp,
+            icon: 'plug' as const,
+            submenu: 'mcp' as const,
+          },
+        ]),
+    {
+      value: `${pageActionSubmenuPrefix}export`,
+      label: t.exportPage,
+      icon: 'download',
+      submenu: 'export',
+    },
+  ]
+  const rootMenuItemFor = (value: string): RootMenuItem =>
+    rootMenuItems.find(item => item.value === value) ?? rootMenuItems[0]!
+  const submenuItems = (key: Exclude<PageActionSubmenu, 'none'>): Html[] => {
+    switch (key) {
+      case 'chat':
+        return chatItems.map(item => externalLink(item))
+      case 'mcp':
+        return mcpItems
+      case 'export':
+        return exportItems
+    }
+  }
+  const menuButtonContent = icon('chevron', h, 'fd-page-menu-trigger-chevron')
+  const rootMenu =
     options.pageOpenMenu === undefined ||
     options.actions.gotPageOpenMenuMessage === undefined
       ? h.div(
@@ -1475,16 +1701,14 @@ const pageActionsView = <Message>(
               [
                 h.Id(Menu.buttonId(pageOpenMenuId)),
                 h.Type('button'),
+                h.Class('fd-control fd-page-action fd-page-menu-trigger'),
                 h.AriaHasPopup('menu'),
                 h.AriaExpanded(false),
                 h.AriaControls(`${pageOpenMenuId}-items`),
                 h.AriaLabel(t.openPageMenu),
                 h.Title(t.openPageMenu),
-                h.Class(
-                  'fd-control fd-control-outline fd-control-sm fd-page-action',
-                ),
               ],
-              [openButtonContent],
+              [menuButtonContent],
             ),
           ],
         )
@@ -1493,31 +1717,53 @@ const pageActionsView = <Message>(
           model: options.pageOpenMenu,
           view: PageOpenMenu.view,
           viewInputs: {
-            items: openItems.map(item => item.href),
-            itemToSearchText: href => itemForHref(href).label,
-            itemToConfig: (href, { isActive }) => {
-              const item = itemForHref(href)
+            items: rootMenuItems.map(item => item.value),
+            itemToSearchText: value => rootMenuItemFor(value).label,
+            itemToConfig: value => {
+              const item = rootMenuItemFor(value)
+              const content =
+                item.submenu === undefined
+                  ? h.span(
+                      [
+                        h.Class('fd-page-open-item-content'),
+                        ...(options.actions.setPageActionSubmenu === undefined
+                          ? []
+                          : [
+                              h.OnMouseEnter(
+                                options.actions.setPageActionSubmenu('none'),
+                              ),
+                            ]),
+                      ],
+                      [
+                        icon(item.icon, h, 'fd-page-open-provider'),
+                        menuLabel(item.label),
+                      ],
+                    )
+                  : submenu(
+                      item.submenu,
+                      item.label,
+                      item.icon,
+                      submenuItems(item.submenu),
+                    )
               return {
-                className: `fd-page-open-item${isActive ? ' fd-page-open-item-active' : ''}`,
-                content: h.span(
-                  [h.Class('fd-page-open-item-content')],
-                  [
-                    icon(item.icon, h, 'fd-page-open-provider'),
-                    h.span([h.Class('fd-page-open-label')], [item.label]),
-                    icon('externalLink', h, 'fd-page-open-external'),
-                  ],
-                ),
+                className: [
+                  'fd-page-menu-item',
+                  ...(item.submenu === activeSubmenu
+                    ? ['fd-page-submenu-open']
+                    : []),
+                ].join(' '),
+                content,
               }
             },
-            buttonContent: openButtonContent,
-            buttonClassName:
-              'fd-control fd-control-outline fd-control-sm fd-page-action',
+            buttonContent: menuButtonContent,
+            buttonClassName: 'fd-control fd-page-action fd-page-menu-trigger',
+            buttonAttributes: childAttributes([h.Title(t.openPageMenu)]),
             itemsClassName: 'fd-page-open-menu',
             backdropClassName: 'fd-page-open-backdrop',
             className: 'fd-page-open',
             ariaLabel: t.openPageMenu,
             anchor: {
-              placement: 'bottom-start',
+              placement: 'bottom-end',
               gap: 6,
               padding: 8,
               isPlacementLocked: true,
@@ -1526,62 +1772,272 @@ const pageActionsView = <Message>(
           toParentMessage: options.actions.gotPageOpenMenuMessage,
         })
 
+  const pageNavigation = [
+    ...(options.previous === undefined
+      ? []
+      : [
+          h.a(
+            [
+              h.Href(options.previous.url),
+              h.Class('fd-control fd-page-nav-button'),
+              h.AriaLabel(
+                `${t.previousPage}: ${options.previous.frontmatter.title}`,
+              ),
+              h.Title(
+                `${t.previousPage}: ${options.previous.frontmatter.title}`,
+              ),
+            ],
+            [icon('arrowLeft', h)],
+          ),
+        ]),
+    ...(options.next === undefined
+      ? []
+      : [
+          h.a(
+            [
+              h.Href(options.next.url),
+              h.Class('fd-control fd-page-nav-button'),
+              h.AriaLabel(`${t.nextPage}: ${options.next.frontmatter.title}`),
+              h.Title(`${t.nextPage}: ${options.next.frontmatter.title}`),
+            ],
+            [icon('arrowRight', h)],
+          ),
+        ]),
+  ]
+
   return h.div(
     [h.Class('fd-page-actions')],
     [
-      ...(options.ai === undefined || options.actions.openAi === undefined
+      h.div(
+        [h.Class('fd-page-copy-group')],
+        [
+          ...(options.markdownEnabled
+            ? [
+                Button.view(
+                  {
+                    onClick: options.actions.copyMarkdown,
+                    toView: ({ button }) =>
+                      h.button(
+                        [
+                          ...button,
+                          h.Disabled(options.copyMarkdownStatus === 'loading'),
+                          h.AriaLabel(copyAriaLabel),
+                          h.Class(
+                            'fd-control fd-page-action fd-page-copy-button',
+                          ),
+                        ],
+                        [
+                          icon(
+                            options.copyMarkdownStatus === 'copied'
+                              ? 'check'
+                              : 'copy',
+                            h,
+                          ),
+                          t.copyPage,
+                        ],
+                      ),
+                  },
+                  h,
+                ),
+              ]
+            : []),
+          rootMenu,
+        ],
+      ),
+      ...(pageNavigation.length === 0
         ? []
         : [
-            Button.view(
-              {
-                onClick: options.actions.openAi,
-                toView: ({ button }) =>
-                  h.button(
-                    [
-                      ...button,
-                      h.Class(
-                        'fd-control fd-control-outline fd-control-sm fd-page-action',
-                      ),
-                    ],
-                    [icon('sparkles', h), t.askAi],
-                  ),
-              },
-              h,
+            h.nav(
+              [h.Class('fd-page-nav'), h.AriaLabel(t.pagination)],
+              pageNavigation,
             ),
           ]),
-      ...(options.markdownEnabled
-        ? [
-            Button.view(
-              {
-                onClick: options.actions.copyMarkdown,
-                toView: ({ button }) =>
-                  h.button(
-                    [
-                      ...button,
-                      h.Disabled(options.copyMarkdownStatus === 'loading'),
-                      h.AriaLabel(copyAriaLabel),
-                      h.Class(
-                        'fd-control fd-control-outline fd-control-sm fd-page-action',
-                      ),
-                    ],
-                    [
-                      icon(
-                        options.copyMarkdownStatus === 'copied'
-                          ? 'check'
-                          : 'copy',
-                        h,
-                      ),
-                      t.copyMarkdown,
-                    ],
-                  ),
-              },
-              h,
-            ),
-            openMenu,
-          ]
-        : []),
     ],
   )
+}
+
+const pageFeedbackView = <Message>(
+  options: DocsLayoutOptions<Message>,
+  h: HtmlBuilder<Message>,
+): Html => {
+  const t = options.translations
+  const submitted = options.feedbackStatus === 'submitted'
+  const selected = options.feedbackOpinion
+  return h.section(
+    [h.Class('fd-feedback'), h.AriaLive('polite')],
+    submitted
+      ? [
+          h.div(
+            [h.Class('fd-feedback-result')],
+            [
+              h.p([], [t.feedbackThanks]),
+              h.div(
+                [h.Class('fd-feedback-result-actions')],
+                [
+                  ...(options.feedbackSubmissionUrl.length === 0
+                    ? []
+                    : [
+                        h.a(
+                          [
+                            h.Href(options.feedbackSubmissionUrl),
+                            h.Attribute('target', '_blank'),
+                            h.Attribute('rel', 'noreferrer noopener'),
+                          ],
+                          [t.feedbackViewOnGitHub],
+                        ),
+                      ]),
+                  h.button(
+                    [
+                      h.Type('button'),
+                      h.OnClick(options.actions.resetFeedback),
+                    ],
+                    [t.feedbackSubmitAgain],
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ]
+      : [
+          h.div(
+            [h.Class('fd-feedback-header')],
+            [
+              h.p(
+                [h.Class('fd-feedback-prompt')],
+                [
+                  (options.feedback === false
+                    ? undefined
+                    : options.feedback?.prompt) ?? t.wasThisHelpful,
+                ],
+              ),
+              h.div(
+                [h.Class('fd-feedback-actions')],
+                [
+                  h.button(
+                    [
+                      h.Type('button'),
+                      h.Disabled(options.feedbackStatus === 'submitting'),
+                      h.Class(
+                        selected === 'positive'
+                          ? 'fd-feedback-rating-active'
+                          : '',
+                      ),
+                      h.Attribute(
+                        'aria-pressed',
+                        String(selected === 'positive'),
+                      ),
+                      h.OnClick(options.actions.selectFeedback('positive')),
+                    ],
+                    [icon('thumbsUp', h, 'fd-feedback-icon'), t.helpful],
+                  ),
+                  h.button(
+                    [
+                      h.Type('button'),
+                      h.Disabled(options.feedbackStatus === 'submitting'),
+                      h.Class(
+                        selected === 'negative'
+                          ? 'fd-feedback-rating-active'
+                          : '',
+                      ),
+                      h.Attribute(
+                        'aria-pressed',
+                        String(selected === 'negative'),
+                      ),
+                      h.OnClick(options.actions.selectFeedback('negative')),
+                    ],
+                    [icon('thumbsDown', h, 'fd-feedback-icon'), t.notHelpful],
+                  ),
+                ],
+              ),
+            ],
+          ),
+          ...(selected === 'none'
+            ? []
+            : [
+                h.div(
+                  [h.Class('fd-feedback-form')],
+                  [
+                    h.textarea(
+                      [
+                        h.Value(options.feedbackMessage),
+                        h.OnInput(options.actions.updateFeedbackMessage),
+                        h.Placeholder(t.feedbackPlaceholder),
+                        h.AriaLabel(t.feedbackPlaceholder),
+                        h.Attribute('rows', '3'),
+                        h.Attribute('required', ''),
+                        h.Disabled(options.feedbackStatus === 'submitting'),
+                      ],
+                      [],
+                    ),
+                    h.button(
+                      [
+                        h.Type('button'),
+                        h.OnClick(options.actions.submitFeedback),
+                        h.Disabled(
+                          options.feedbackStatus === 'submitting' ||
+                            options.feedbackMessage.trim().length === 0,
+                        ),
+                      ],
+                      [t.feedbackSubmit],
+                    ),
+                  ],
+                ),
+              ]),
+          ...(options.feedbackStatus === 'error'
+            ? [h.p([h.Class('fd-feedback-error')], [t.feedbackFailed])]
+            : []),
+        ],
+  )
+}
+
+const pagePagerView = <Message>(
+  options: DocsLayoutOptions<Message>,
+  h: HtmlBuilder<Message>,
+): Html[] => {
+  if (options.previous === undefined && options.next === undefined) return []
+  const t = options.translations
+  const pagerLink = (
+    entry: PageManifestEntry<CompiledPage>,
+    direction: 'previous' | 'next',
+  ): Html =>
+    h.a(
+      [
+        h.Href(entry.url),
+        h.Class(
+          direction === 'next'
+            ? 'fd-pager-link fd-pager-link-next'
+            : 'fd-pager-link',
+        ),
+      ],
+      [
+        h.span(
+          [h.Class('fd-pager-direction')],
+          [direction === 'previous' ? t.previousPage : t.nextPage],
+        ),
+        h.span(
+          [h.Class('fd-pager-title')],
+          direction === 'previous'
+            ? [icon('arrowLeft', h, 'fd-pager-arrow'), entry.frontmatter.title]
+            : [
+                entry.frontmatter.title,
+                icon('arrowRight', h, 'fd-pager-arrow'),
+              ],
+        ),
+      ],
+    )
+  return [
+    h.nav(
+      [h.Class('fd-pager'), h.AriaLabel(t.pagination)],
+      [
+        options.previous === undefined
+          ? h.span([h.AriaHidden(true)], [])
+          : pagerLink(options.previous, 'previous'),
+        options.next === undefined
+          ? h.span([h.AriaHidden(true)], [])
+          : pagerLink(options.next, 'next'),
+      ],
+    ),
+  ]
 }
 
 const aiDialogView = <Message>(
@@ -2004,9 +2460,15 @@ export const docsLayout = <Message>(
                                   ]),
                                 ),
                               ]),
-                          h.h1(
-                            [h.Class('fd-page-title')],
-                            [options.page.frontmatter.title],
+                          h.div(
+                            [h.Class('fd-page-title-row')],
+                            [
+                              h.h1(
+                                [h.Class('fd-page-title')],
+                                [options.page.frontmatter.title],
+                              ),
+                              pageActionsView(options, h),
+                            ],
                           ),
                           ...(options.page.frontmatter.description === undefined
                             ? []
@@ -2016,7 +2478,6 @@ export const docsLayout = <Message>(
                                   [options.page.frontmatter.description],
                                 ),
                               ]),
-                          pageActionsView(options, h),
                           renderMarkdown(
                             {
                               blocks:
@@ -2037,6 +2498,9 @@ export const docsLayout = <Message>(
                             },
                             h,
                           ),
+                          ...(options.feedback === false
+                            ? []
+                            : [pageFeedbackView(options, h)]),
                           ...(options.lastModified === undefined
                             ? []
                             : [
@@ -2060,138 +2524,7 @@ export const docsLayout = <Message>(
                                   ],
                                 ),
                               ]),
-                          ...(options.feedback === undefined
-                            ? []
-                            : [
-                                h.section(
-                                  [
-                                    h.Class('fd-feedback'),
-                                    h.AriaLive('polite'),
-                                  ],
-                                  options.feedbackStatus === 'submitted'
-                                    ? [t.feedbackThanks]
-                                    : [
-                                        h.span(
-                                          [h.Class('fd-feedback-prompt')],
-                                          [
-                                            options.feedback.prompt ??
-                                              t.wasThisHelpful,
-                                          ],
-                                        ),
-                                        h.div(
-                                          [h.Class('fd-feedback-actions')],
-                                          [
-                                            h.button(
-                                              [
-                                                h.Type('button'),
-                                                h.Disabled(
-                                                  options.feedbackStatus ===
-                                                    'submitting',
-                                                ),
-                                                h.OnClick(
-                                                  options.actions.submitFeedback(
-                                                    'positive',
-                                                  ),
-                                                ),
-                                              ],
-                                              [t.helpful],
-                                            ),
-                                            h.button(
-                                              [
-                                                h.Type('button'),
-                                                h.Disabled(
-                                                  options.feedbackStatus ===
-                                                    'submitting',
-                                                ),
-                                                h.OnClick(
-                                                  options.actions.submitFeedback(
-                                                    'negative',
-                                                  ),
-                                                ),
-                                              ],
-                                              [t.notHelpful],
-                                            ),
-                                          ],
-                                        ),
-                                        ...(options.feedbackStatus === 'error'
-                                          ? [
-                                              h.span(
-                                                [h.Class('fd-feedback-error')],
-                                                [t.feedbackFailed],
-                                              ),
-                                            ]
-                                          : []),
-                                      ],
-                                ),
-                              ]),
-                          h.nav(
-                            [h.Class('fd-pager'), h.AriaLabel(t.pagination)],
-                            [
-                              options.previous === undefined
-                                ? h.span([], [])
-                                : h.a(
-                                    [
-                                      h.Href(options.previous.url),
-                                      h.Class(
-                                        'fd-pager-link fd-pager-link-previous',
-                                      ),
-                                    ],
-                                    [
-                                      h.span(
-                                        [h.Class('fd-pager-direction')],
-                                        [t.previousPage],
-                                      ),
-                                      h.span(
-                                        [h.Class('fd-pager-title')],
-                                        [
-                                          icon(
-                                            'chevronLeft',
-                                            h,
-                                            'fd-pager-arrow',
-                                          ),
-                                          h.span(
-                                            [],
-                                            [
-                                              options.previous.frontmatter
-                                                .title,
-                                            ],
-                                          ),
-                                        ],
-                                      ),
-                                    ],
-                                  ),
-                              options.next === undefined
-                                ? h.span([], [])
-                                : h.a(
-                                    [
-                                      h.Href(options.next.url),
-                                      h.Class(
-                                        'fd-pager-link fd-pager-link-next',
-                                      ),
-                                    ],
-                                    [
-                                      h.span(
-                                        [h.Class('fd-pager-direction')],
-                                        [t.nextPage],
-                                      ),
-                                      h.span(
-                                        [h.Class('fd-pager-title')],
-                                        [
-                                          h.span(
-                                            [],
-                                            [options.next.frontmatter.title],
-                                          ),
-                                          icon(
-                                            'chevronRight',
-                                            h,
-                                            'fd-pager-arrow',
-                                          ),
-                                        ],
-                                      ),
-                                    ],
-                                  ),
-                            ],
-                          ),
+                          ...pagePagerView(options, h),
                         ],
                       ),
                     ],

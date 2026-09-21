@@ -1,0 +1,66 @@
+---
+title: 'SeoConfig'
+description: 'Variable SeoConfig.'
+order: 70
+tags:
+  - TypeScript
+  - 'Variable'
+---
+
+# SeoConfig
+
+Variable SeoConfig.
+
+**Variable** · `config`
+
+```ts twoslash
+export declare const SeoConfig: S.Struct<{
+  /** Page title format. `%s` is replaced with the page title. */
+  readonly titleTemplate: S.optionalKey<S.String>
+  readonly author: S.optionalKey<
+    S.Struct<{
+      readonly type: S.optionalKey<
+        S.Literals<readonly ['Organization', 'Person']>
+      >
+      readonly name: S.String
+      readonly url: S.optionalKey<S.String>
+      readonly logo: S.optionalKey<S.String>
+    }>
+  >
+  readonly publisher: S.optionalKey<
+    S.Struct<{
+      readonly type: S.optionalKey<
+        S.Literals<readonly ['Organization', 'Person']>
+      >
+      readonly name: S.String
+      readonly url: S.optionalKey<S.String>
+      readonly logo: S.optionalKey<S.String>
+    }>
+  >
+  readonly twitterSite: S.optionalKey<S.String>
+  readonly twitterCreator: S.optionalKey<S.String>
+  readonly robots: S.optionalKey<
+    S.Struct<{
+      readonly enabled: S.optionalKey<S.Boolean>
+      readonly index: S.optionalKey<S.Boolean>
+      readonly follow: S.optionalKey<S.Boolean>
+    }>
+  >
+  /** robots.txt Content-Signal declarations for search, inference, and training. */
+  readonly contentSignals: S.optionalKey<
+    S.Union<
+      readonly [
+        S.Boolean,
+        S.Struct<{
+          readonly search: S.optionalKey<S.Boolean>
+          readonly aiInput: S.optionalKey<S.Boolean>
+          readonly aiTrain: S.optionalKey<S.Boolean>
+        }>,
+      ]
+    >
+  >
+  /** Emit agent-readability.json. Enabled by default. */
+  readonly agentReadability: S.optionalKey<S.Boolean>
+  readonly jsonLd: S.optionalKey<S.Boolean>
+}>
+```

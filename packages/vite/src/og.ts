@@ -33,19 +33,25 @@ const titleSize = (title: string): number => {
   return 42
 }
 
-const monochromeLogo = (
+const socialLogo = (
   source: string,
   size: number,
   fill: string,
+  background: string,
   style = '',
 ): string => {
-  const svg = source
+  const isFoldocsGradient = source.includes('foldocs-icon-gradient')
+  const normalized = source
     .replace(/<\?xml[^>]*>/giu, '')
-    .replace(/\sfill=(?:"[^"]*"|'[^']*')/giu, '')
     .replace(/\s(?:width|height|style)=(?:"[^"]*"|'[^']*')/giu, '')
+  const svg = isFoldocsGradient
+    ? normalized
+        .replaceAll('var(--fd-background, #f8f7fb)', background)
+        .replaceAll('var(--fd-primary, #82b536)', fill)
+    : normalized.replace(/\sfill=(?:"[^"]*"|'[^']*')/giu, '')
   return svg.replace(
     /<svg\b/iu,
-    `<svg width="${String(size)}" height="${String(size)}" fill="${fill}" style="display:block;${style}"`,
+    `<svg width="${String(size)}" height="${String(size)}"${isFoldocsGradient ? '' : ` fill="${fill}"`} style="display:block;${style}"`,
   )
 }
 
@@ -56,7 +62,12 @@ export const defaultOgImageTemplate: OgImageTemplate = context => {
     context.description === undefined
       ? undefined
       : escapeHtml(truncate(context.description, 170))
-  const logo = monochromeLogo(context.logoSvg, 600, colors.primary)
+  const logo = socialLogo(
+    context.logoSvg,
+    600,
+    colors.primary,
+    colors.background,
+  )
 
   return `<div style="width:100%;height:100%;display:flex;position:relative;overflow:hidden;background:${colors.background};color:${colors.foreground};font-family:Inter,sans-serif;">
   <div style="position:absolute;right:-74px;bottom:-150px;display:flex;">${logo}</div>

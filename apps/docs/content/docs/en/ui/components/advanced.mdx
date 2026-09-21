@@ -1,0 +1,123 @@
+---
+title: Advanced components
+description: Build richer documentation pages with layout, media, status, and developer-focused components.
+---
+
+# Advanced components
+
+Foldocs includes deterministic components for common documentation patterns.
+They render as static HTML, so they work in prerendered pages and do not
+require a React runtime.
+
+The renderer accepts the corresponding Blume component vocabulary where it
+improves migration compatibility. These names are aliases, not a React or Astro
+runtime dependency. They always render with the same Fumadocs-compatible
+Foldocs markup and theme as the canonical component names; Foldocs does not load
+or layer a separate Blume stylesheet:
+
+| Blume-authored name              | Foldocs rendering                          |
+| -------------------------------- | ------------------------------------------ |
+| `CardGroup`                      | `Cards` grid                               |
+| `Accordion` + `AccordionItem`    | Accessible grouped native disclosures      |
+| `Tree`, `TreeFile`, `TreeFolder` | `Files`, `File`, `Folder` tree             |
+| `Color`, `ColorRow`, `ColorItem` | Color swatches and labeled rows            |
+| `CodeGroup`                      | Visually grouped code blocks               |
+| `Frame`                          | Bordered figure with an optional caption   |
+| `Icon`, `Badge`                  | Inline or block icon and status primitives |
+
+Agent-facing Markdown retains the useful content of these components instead
+of leaking raw MDX tags.
+
+## Layout and emphasis
+
+Use `Expandable` for optional detail, `Panel` for titled supporting content,
+and `Columns` with `Column` for responsive groups.
+
+```mdx
+<Expandable title="Show the optional configuration">
+  This content is available through native disclosure controls.
+</Expandable>
+
+<Panel title="Important">
+  Keep this setup step before the deployment step.
+</Panel>
+
+<Columns cols="2">
+  <Column>Local development instructions.</Column>
+  <Column>Production deployment instructions.</Column>
+</Columns>
+```
+
+`Tooltip` adds a hover definition and optional link. `Tile` creates a compact
+linked card, while `Prompt` renders copyable text for commands or prompts.
+`Visibility` can scope content to a target such as `web`.
+
+## API and code content
+
+`ApiCards` groups `ApiCard` entries into a grid. Set `method`, `title`,
+`description`, and an optional `href`.
+
+```mdx
+<ApiCards>
+  <ApiCard
+    method="GET"
+    title="List projects"
+    description="Return projects visible to the caller."
+    href="/api/projects"
+  />
+  <ApiCard
+    method="POST"
+    title="Create project"
+    description="Create a new project."
+    href="/api/projects/create"
+  />
+</ApiCards>
+```
+
+`CodeBlock` and `Diff` provide titled code surfaces. A diff is composed from
+`DiffLine` blocks with `type="add"`, `type="remove"`, or `type="context"`.
+`ColorSwatches` groups `ColorSwatch` entries for design-token references.
+
+```mdx
+<CodeGroup>
+  <CodeBlock lang="ts">const stable = true</CodeBlock>
+  <CodeBlock lang="js">const stable = true</CodeBlock>
+</CodeGroup>
+
+<Frame caption="The generated application shell">
+  ![Application shell](/assets/application-shell.png)
+</Frame>
+```
+
+## Media and embeds
+
+`YouTube` uses the privacy-friendly `youtube-nocookie.com` embed host:
+
+```mdx
+<YouTube id="dQw4w9WgXcQ" start="30" caption="Product walkthrough" />
+```
+
+`Mermaid` renders a diagram source, and `CodeSandbox` or `Stackblitz` embeds a
+remote interactive example. Only embed trusted sources and provide a useful
+`title` for accessibility.
+
+## Notices and history
+
+Use `Callout` for general guidance, `BetaNotice` for experimental features, and
+`DeprecationNotice` when a feature has a replacement. `Changelog` groups
+`ChangelogEntry` blocks with a version and optional date.
+
+```mdx
+<BetaNotice>This API may change before its stable release.</BetaNotice>
+
+<DeprecationNotice
+  version="2.0"
+  replacement={{ url: '/new-api', label: 'the new API' }}
+>
+  This endpoint remains available during the migration window.
+</DeprecationNotice>
+```
+
+`Breadcrumb` and `BreadcrumbItem` provide an explicit accessible breadcrumb
+trail when a page needs one outside the default layout. `FootnoteDefinition`
+and `Footnotes` provide a structured footnote section.
