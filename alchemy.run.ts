@@ -3,7 +3,7 @@ import { Website } from 'alchemy/cloudflare'
 import { CloudflareStateStore } from 'alchemy/state'
 
 const app = await alchemy(
-  'foldocs-docs',
+  'effectpress-docs',
   process.env.ALCHEMY_STATE_TOKEN
     ? {
         stateStore: scope => new CloudflareStateStore(scope),
@@ -12,9 +12,9 @@ const app = await alchemy(
 )
 
 export const website = await Website('website', {
-  name: 'foldocs-docs',
-  build: 'pnpm --filter foldocs-docs build',
-  dev: 'pnpm --filter foldocs-docs dev',
+  name: 'effectpress-docs',
+  build: 'pnpm --filter effectpress-docs build',
+  dev: 'pnpm --filter effectpress-docs dev',
   assets: {
     directory: './apps/docs/dist',
     html_handling: 'auto-trailing-slash',

@@ -4,7 +4,7 @@ import {
   type CompiledPage,
   type Inline,
   compile,
-} from 'foldocs-mdx'
+} from 'effectpress-mdx'
 import { promises as fs } from 'node:fs'
 import { type Server, createServer } from 'node:http'
 import path from 'node:path'
@@ -115,7 +115,7 @@ export const addComponents = (
       const root = path.resolve(options.root ?? process.cwd())
       const target = path.resolve(
         root,
-        options.output ?? 'src/foldocs/installed-components.ts',
+        options.output ?? 'src/effectpress/installed-components.ts',
       )
       const selected = [...new Set(options.components)]
       if (selected.length === 0)
@@ -135,10 +135,10 @@ export const addComponents = (
       }
       const entries = selected.flatMap(name => registryNames[name])
       const source = [
-        "import type { MdxComponents } from 'foldocs';",
+        "import type { MdxComponents } from 'effectpress';",
         "import { inertHtml as h } from 'foldkit/html';",
         '',
-        '/** Project-owned component views installed by `foldocs add`. */',
+        '/** Project-owned component views installed by `effectpress add`. */',
         'export const installedMdxComponents: MdxComponents = {',
         '  block: {',
         ...entries.map(
@@ -228,7 +228,7 @@ const treeAst = (
     blocks: entry.directory ? treeAst(entry.children) : [],
   }))
 
-/** Generate a Foldocs Files component from a real directory tree. */
+/** Generate a Effectpress Files component from a real directory tree. */
 export const generateTree = (
   options: TreeOptions,
 ): Effect.Effect<TreeResult, Error> =>
@@ -243,7 +243,7 @@ export const generateTree = (
       const source =
         format === 'tsx'
           ? [
-              "import type { BlockComponent } from 'foldocs-mdx';",
+              "import type { BlockComponent } from 'effectpress-mdx';",
               '',
               'export default {',
               "  _tag: 'BlockComponent',",
@@ -385,7 +385,7 @@ export const preview = async (
   const server: Server = createServer((request, response) => {
     const pathname = new URL(
       request.url ?? '/',
-      'http://foldocs.local',
+      'http://effectpress.local',
     ).pathname.replace(/\/$/u, '')
     const file = routes.get(pathname) ?? (pathname === '' ? first : undefined)
     if (file === undefined) {
@@ -424,7 +424,7 @@ export const preview = async (
 }
 
 const customizationTemplates: Readonly<Record<Customization, string>> = {
-  theme: `/* Project-owned Foldocs theme overrides. */
+  theme: `/* Project-owned Effectpress theme overrides. */
 :root {
   --fd-primary: #163a2d;
   --fd-accent-700: #247c5b;
@@ -447,7 +447,7 @@ const customizationTemplates: Readonly<Record<Customization, string>> = {
   background: var(--fd-muted);
 }
 `,
-  'mdx-components': `import type { MdxComponents } from "foldocs";
+  'mdx-components': `import type { MdxComponents } from "effectpress";
 import { inertHtml as h } from "foldkit/html";
 
 /** Merge these project-owned renderers into the registry passed to createDocsProgram. */
@@ -473,7 +473,7 @@ export const customize = (
   Effect.tryPromise({
     try: async () => {
       const root = path.resolve(options.root ?? process.cwd())
-      const output = path.resolve(root, options.outputDir ?? 'src/foldocs')
+      const output = path.resolve(root, options.outputDir ?? 'src/effectpress')
       const components = options.components ?? ['theme', 'layout']
       const unique = [...new Set(components)]
       if (unique.length === 0) throw new TypeError('Select a customization.')
@@ -643,7 +643,7 @@ const targetFor = (
   fromUrl: string,
 ): { pathname: string; hash: string } | undefined => {
   if (/^(?:[a-z][a-z0-9+.-]*:|\/\/)/iu.test(href)) return undefined
-  const target = new URL(href, `https://foldocs.local${fromUrl}`)
+  const target = new URL(href, `https://effectpress.local${fromUrl}`)
   let pathname = target.pathname.replace(documentPattern, '')
   if (pathname.endsWith('/index')) pathname = pathname.slice(0, -6) || '/'
   if (pathname.length > 1) pathname = pathname.replace(/\/+$/u, '')

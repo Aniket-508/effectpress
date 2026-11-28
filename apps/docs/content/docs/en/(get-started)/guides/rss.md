@@ -8,7 +8,7 @@ tags:
 
 # RSS feed
 
-Foldocs can generate RSS 2.0 feeds during the static build. Feed entries come
+Effectpress can generate RSS 2.0 feeds during the static build. Feed entries come
 from the typed page manifest, so titles, descriptions, canonical URLs, locales,
 and last-modified dates stay aligned with the rendered documentation.
 
@@ -16,8 +16,8 @@ and last-modified dates stay aligned with the rendered documentation.
 
 Configure a public site URL and enable `rss`:
 
-```ts title="foldocs.config.ts"
-import { defineConfig } from 'foldocs'
+```ts title="effectpress.config.ts"
+import { defineConfig } from 'effectpress'
 
 export default defineConfig({
   site: {
@@ -28,12 +28,12 @@ export default defineConfig({
 })
 ```
 
-`site.baseUrl` is required because RSS entries need absolute links. Foldocs emits
+`site.baseUrl` is required because RSS entries need absolute links. Effectpress emits
 a build warning and skips the feed when it is missing.
 
 ## Customize the feed
 
-```ts title="foldocs.config.ts"
+```ts title="effectpress.config.ts"
 rss: {
   path: 'updates.xml',
   title: 'Acme documentation updates',

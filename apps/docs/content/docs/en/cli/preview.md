@@ -6,15 +6,15 @@ description: Read Markdown and deterministic MDX without creating an application
 # Preview Markdown
 
 ```bash
-pnpm foldocs preview ./notes
+pnpm effectpress preview ./notes
 ```
 
 The dependency-free preview server compiles every `.md` and `.mdx` file using
-the same Foldocs compiler, builds a small navigation list, and rereads the file
+the same Effectpress compiler, builds a small navigation list, and rereads the file
 on every refresh.
 
 ```bash
-pnpm foldocs preview ./SKILL.md --host 127.0.0.1 --port 4174
+pnpm effectpress preview ./SKILL.md --host 127.0.0.1 --port 4174
 ```
 
 Use the full generated application when you need production navigation, search,

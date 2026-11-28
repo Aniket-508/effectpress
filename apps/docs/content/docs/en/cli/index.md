@@ -1,21 +1,21 @@
 ---
-title: Foldocs CLI
+title: Effectpress CLI
 description: Scaffold applications, validate content, and generate owned customization files.
 ---
 
-# Foldocs CLI
+# Effectpress CLI
 
-The Foldocs command-line tools cover two stages of the documentation lifecycle:
-`create-foldocs` scaffolds a complete Foldkit application, and `foldocs`
+The Effectpress command-line tools cover two stages of the documentation lifecycle:
+`create-effectpress` scaffolds a complete Foldkit application, and `effectpress`
 validates or customizes an existing site.
 
 ## Commands
 
-| Command               | Purpose                                       |
-| --------------------- | --------------------------------------------- |
-| `pnpm create foldocs` | Generate a new application                    |
-| `foldocs check`       | Compile content and validate local links      |
-| `foldocs customize`   | Copy stable project-owned customization files |
+| Command                   | Purpose                                       |
+| ------------------------- | --------------------------------------------- |
+| `pnpm create effectpress` | Generate a new application                    |
+| `effectpress check`       | Compile content and validate local links      |
+| `effectpress customize`   | Copy stable project-owned customization files |
 
 Commands return non-zero exit codes for invalid input, compiler failures, or
 validation errors, making them suitable for CI.

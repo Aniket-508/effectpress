@@ -6,11 +6,11 @@ const [
   input,
   output,
   title = 'Documentation',
-  identifier = 'urn:foldocs:documentation',
+  identifier = 'urn:effectpress:documentation',
 ] = process.argv.slice(2)
 if (input === undefined || output === undefined) {
   process.stderr.write(
-    'Usage: foldocs-epub <content-directory> <output.epub> [title] [identifier]\n',
+    'Usage: effectpress-epub <content-directory> <output.epub> [title] [identifier]\n',
   )
   process.exit(1)
 }

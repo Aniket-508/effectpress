@@ -1,25 +1,25 @@
 <p align="center">
-  <img src="./apps/docs/public/favicon.svg" alt="Foldocs" width="96" height="96">
+  <img src="./apps/docs/public/favicon.svg" alt="Effectpress" width="96" height="96">
 </p>
 
-<h1 align="center">Foldocs</h1>
+<h1 align="center">Effectpress</h1>
 
 <p align="center">
-  <a href="https://github.com/Aniket-508/foldocs/actions/workflows/ci.yml"><img alt="CI status" src="https://shieldcn.dev/github/ci/Aniket-508/foldocs.svg?workflow=ci.yml&amp;branch=main&amp;size=xs&amp;variant=outline&amp;mode=light"></a>
-  <a href="https://www.npmjs.com/package/foldocs"><img alt="npm version" src="https://shieldcn.dev/npm/foldocs.svg?variant=outline&amp;size=xs&amp;mode=light"></a>
-  <a href="https://github.com/Aniket-508/foldocs/stargazers"><img alt="GitHub stars" src="https://shieldcn.dev/github/stars/Aniket-508/foldocs.svg?variant=outline&amp;size=xs&amp;mode=light"></a>
+  <a href="https://github.com/Aniket-508/effectpress/actions/workflows/ci.yml"><img alt="CI status" src="https://shieldcn.dev/github/ci/Aniket-508/effectpress.svg?workflow=ci.yml&amp;branch=main&amp;size=xs&amp;variant=outline&amp;mode=light"></a>
+  <a href="https://www.npmjs.com/package/effectpress"><img alt="npm version" src="https://shieldcn.dev/npm/effectpress.svg?variant=outline&amp;size=xs&amp;mode=light"></a>
+  <a href="https://github.com/Aniket-508/effectpress/stargazers"><img alt="GitHub stars" src="https://shieldcn.dev/github/stars/Aniket-508/effectpress.svg?variant=outline&amp;size=xs&amp;mode=light"></a>
   <a href="https://x.com/intent/follow?screen_name=alaymanguy"><img src="https://www.shieldcn.dev/x/follow/alaymanguy.svg?variant=outline&amp;size=xs&amp;mode=light" alt="X Follow" /></a>
 </p>
 
-[Foldocs](https://foldocs.vercel.app/) is a framework for building documentation
+[Effectpress](https://effectpress.vercel.app/) is a framework for building documentation
 websites with [Foldkit](https://foldkit.dev/) and
 [Effect](https://effect.website/).
 
 ## Community
 
-The Foldocs community lives on
-[GitHub](https://github.com/tarkaworks/foldocs), where you can
-[report bugs, request features, and share ideas](https://github.com/tarkaworks/foldocs/issues).
+The Effectpress community lives on
+[GitHub](https://github.com/Aniket-508/effectpress), where you can
+[report bugs, request features, and share ideas](https://github.com/Aniket-508/effectpress/issues).
 
 ## Contributing
 

@@ -1,6 +1,6 @@
 ---
 title: Search UI
-description: Connect any Foldocs search provider to the accessible search dialog.
+description: Connect any Effectpress search provider to the accessible search dialog.
 ---
 
 # Search UI

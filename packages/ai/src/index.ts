@@ -67,7 +67,7 @@ const responseFromUnknown = (value: unknown): AiChatResponse => {
   }
 }
 
-/** Browser client for a server-side Foldocs AI endpoint. */
+/** Browser client for a server-side Effectpress AI endpoint. */
 export const createAiClient = (options: AiClientOptions): AiClient => ({
   chat: request =>
     Effect.tryPromise({

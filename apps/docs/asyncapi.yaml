@@ -1,8 +1,8 @@
 asyncapi: 2.6.0
 info:
-  title: Foldocs Events
+  title: Effectpress Events
   version: 1.0.0
-  description: Example event reference rendered by @foldocs/asyncapi.
+  description: Example event reference rendered by @effectpress/asyncapi.
 channels:
   docs/{locale}/published:
     publish:

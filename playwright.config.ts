@@ -15,7 +15,7 @@ export default defineConfig({
   projects: [{ name: 'chromium', use: { browserName: 'chromium' } }],
   webServer: {
     command:
-      'pnpm --filter foldocs-docs exec vite preview --host 127.0.0.1 --port 4173',
+      'pnpm --filter effectpress-docs exec vite preview --host 127.0.0.1 --port 4173',
     url: 'http://127.0.0.1:4173/en',
     reuseExistingServer: !process.env.CI,
     timeout: 120_000,

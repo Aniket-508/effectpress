@@ -1,11 +1,11 @@
-# Foldocs BaseHub
+# Effectpress BaseHub
 
-Build-time BaseHub content source adapter for Foldocs.
+Build-time BaseHub content source adapter for Effectpress.
 
 ## Installation
 
 ```bash
-pnpm add @foldocs/basehub @foldocs/content
+pnpm add @effectpress/basehub @effectpress/content
 ```
 
 ## Usage
@@ -14,8 +14,8 @@ Use `createBaseHubContentSource()` to map a generated BaseHub query result into 
 
 ## Documentation
 
-[Read the Foldocs documentation](https://foldocs.vercel.app/en/docs/integrations/content/basehub).
+[Read the Effectpress documentation](https://effectpress.vercel.app/en/docs/integrations/content/basehub).
 
 ## License
 
-[MIT](https://github.com/tarkaworks/foldocs/blob/main/LICENSE)
+[MIT](https://github.com/Aniket-508/effectpress/blob/main/LICENSE)

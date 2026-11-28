@@ -1,11 +1,11 @@
-# Foldocs Search Mixedbread
+# Effectpress Search Mixedbread
 
-Mixedbread semantic search and ingestion adapter for Foldocs.
+Mixedbread semantic search and ingestion adapter for Effectpress.
 
 ## Installation
 
 ```bash
-pnpm add @foldocs/search-mixedbread @foldocs/search effect
+pnpm add @effectpress/search-mixedbread @effectpress/search effect
 ```
 
 ## Usage
@@ -14,8 +14,8 @@ Exports `createMixedbreadSearchClient()`, `createMixedbreadSearchIndexer()`, and
 
 ## Documentation
 
-[Read the Foldocs documentation](https://foldocs.vercel.app/en/docs/search/mixedbread).
+[Read the Effectpress documentation](https://effectpress.vercel.app/en/docs/search/mixedbread).
 
 ## License
 
-[MIT](https://github.com/tarkaworks/foldocs/blob/main/LICENSE)
+[MIT](https://github.com/Aniket-508/effectpress/blob/main/LICENSE)

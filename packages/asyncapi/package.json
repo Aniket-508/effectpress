@@ -1,11 +1,11 @@
 {
-  "name": "@foldocs/asyncapi",
-  "version": "0.1.0",
-  "description": "Generate deterministic Foldocs reference pages from AsyncAPI documents.",
+  "name": "@effectpress/asyncapi",
+  "version": "0.0.0",
+  "description": "Generate deterministic Effectpress reference pages from AsyncAPI documents.",
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "https://github.com/tarkaworks/foldocs",
+    "url": "https://github.com/Aniket-508/effectpress",
     "directory": "packages/asyncapi"
   },
   "type": "module",
@@ -14,7 +14,7 @@
     "dist"
   ],
   "bin": {
-    "foldocs-asyncapi": "./dist/bin.js"
+    "effectpress-asyncapi": "./dist/bin.js"
   },
   "exports": {
     ".": {
@@ -31,7 +31,7 @@
     "yaml": "^2.9.0"
   },
   "devDependencies": {
-    "foldocs-mdx": "workspace:*"
+    "effectpress-mdx": "workspace:*"
   },
   "publishConfig": {
     "access": "public"

@@ -1,11 +1,11 @@
-# Foldocs Search
+# Effectpress Search
 
-Provider-neutral Effect interfaces and synchronization utilities for Foldocs search.
+Provider-neutral Effect interfaces and synchronization utilities for Effectpress search.
 
 ## Installation
 
 ```bash
-pnpm add @foldocs/search effect
+pnpm add @effectpress/search effect
 ```
 
 ## Usage
@@ -14,8 +14,8 @@ Implement the `SearchClient` contract for browser queries and the optional `Sear
 
 ## Documentation
 
-[Read the Foldocs documentation](https://foldocs.vercel.app/en/docs/search).
+[Read the Effectpress documentation](https://effectpress.vercel.app/en/docs/search).
 
 ## License
 
-[MIT](https://github.com/tarkaworks/foldocs/blob/main/LICENSE)
+[MIT](https://github.com/Aniket-508/effectpress/blob/main/LICENSE)

@@ -5,7 +5,7 @@ description: Include Markdown, MDX, code files, regions, sections, and headings 
 
 # Reuse content
 
-Foldocs expands includes at build time, records the dependency in the compiler
+Effectpress expands includes at build time, records the dependency in the compiler
 pipeline, and rejects recursive include cycles.
 
 ## Include a document

@@ -1,5 +1,5 @@
+import type { MdxComponents } from 'effectpress'
 import { inertHtml as h } from 'foldkit/html'
-import type { MdxComponents } from 'foldocs'
 
 /** Project-owned renderers for deterministic MDX elements. */
 export const mdxComponents: MdxComponents = {

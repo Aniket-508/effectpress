@@ -1,6 +1,6 @@
 ;(function () {
   try {
-    var stored = localStorage.getItem('foldocs-theme')
+    var stored = localStorage.getItem('effectpress-theme')
     var dark =
       stored === 'dark' ||
       (stored !== 'light' &&

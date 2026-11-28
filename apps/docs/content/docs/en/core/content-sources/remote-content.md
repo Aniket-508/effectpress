@@ -11,13 +11,13 @@ rather than provider-specific page objects.
 
 ## Included adapters
 
-Foldocs includes packages for Notion, BaseHub, Sanity, Obsidian imports, and
+Effectpress includes packages for Notion, BaseHub, Sanity, Obsidian imports, and
 remote MDX. OpenAPI, AsyncAPI, TypeScript, and Python generators can also emit
 virtual documentation files.
 
 ## Revalidation model
 
-Foldocs produces static output. A deployment rebuild, webhook, or scheduled job
+Effectpress produces static output. A deployment rebuild, webhook, or scheduled job
 refreshes remote content. The runtime does not fetch a mutable page tree after
 hydration, which keeps routes and search indexes consistent.
 

@@ -1,6 +1,6 @@
 ---
 title: Custom search provider
-description: Implement a provider without coupling Foldocs UI to an SDK.
+description: Implement a provider without coupling Effectpress UI to an SDK.
 ---
 
 # Custom search provider
@@ -9,7 +9,7 @@ Implement `SearchClient` when an existing provider package does not fit the
 deployment.
 
 ```ts
-import type { SearchClient } from '@foldocs/search'
+import type { SearchClient } from '@effectpress/search'
 
 export const search: SearchClient = {
   provider: 'custom',

@@ -6,14 +6,14 @@ index: true
 
 # AsyncAPI
 
-`@foldocs/asyncapi` parses an AsyncAPI contract and emits deterministic pages for
+`@effectpress/asyncapi` parses an AsyncAPI contract and emits deterministic pages for
 channels, messages, and operations. The output is plain Markdown or MDX, so it
 works with search, locale routing, `.md` endpoints, and static prerendering.
 
 ## Install
 
 ```bash
-pnpm add -D @foldocs/asyncapi
+pnpm add -D @effectpress/asyncapi
 ```
 
 ## What is generated
@@ -25,5 +25,5 @@ writing files so repeated generation produces reviewable diffs.
 ## Validate the contract
 
 Treat schema parsing failures as build failures. Generate into a dedicated
-directory and run `foldocs check` afterward to catch broken links or route
+directory and run `effectpress check` afterward to catch broken links or route
 collisions with handwritten pages.

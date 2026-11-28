@@ -6,7 +6,7 @@ description: Copy theme, layout, or MDX renderer entry points into your project.
 # Customize source
 
 ```sh
-pnpm foldocs customize all
+pnpm effectpress customize all
 ```
 
 Choose `theme`, `layout`, `mdx-components`, or `all`. Theme and layout selections
@@ -26,7 +26,7 @@ overwritten.
 
 Theme and layout output is imported automatically. The MDX component registry
 is intentionally explicit so teams can review which project renderers override
-Foldocs defaults.
+Effectpress defaults.
 
 ## Upgrade responsibility
 

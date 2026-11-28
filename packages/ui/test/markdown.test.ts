@@ -1,7 +1,7 @@
 import { Option, Schema as S } from 'effect'
+import type { Block } from 'effectpress-mdx'
 import { type HtmlBuilder, inertHtml as h } from 'foldkit/html'
 import { Scene } from 'foldkit/test'
-import type { Block } from 'foldocs-mdx'
 import { describe, expect, it } from 'vitest'
 
 import { islandsFor } from '@foldkit/markdown'
@@ -15,25 +15,25 @@ describe('custom MDX components', () => {
         blocks: [
           {
             _tag: 'PackageInstall',
-            source: 'foldocs foldkit effect',
+            source: 'effectpress foldkit effect',
             sourceLanguage: 'package-install',
             defaultManager: 'npm',
             commands: [
               {
                 manager: 'npm',
-                value: 'npm install foldocs foldkit effect',
+                value: 'npm install effectpress foldkit effect',
               },
               {
                 manager: 'pnpm',
-                value: 'pnpm add foldocs foldkit effect',
+                value: 'pnpm add effectpress foldkit effect',
               },
               {
                 manager: 'yarn',
-                value: 'yarn add foldocs foldkit effect',
+                value: 'yarn add effectpress foldkit effect',
               },
               {
                 manager: 'bun',
-                value: 'bun add foldocs foldkit effect',
+                value: 'bun add effectpress foldkit effect',
               },
             ],
           },
@@ -55,10 +55,10 @@ describe('custom MDX components', () => {
     if (Option.isSome(active))
       expect(Scene.textContent(active.value)).toBe('pnpm')
     expect(Scene.textContent(rendered)).toContain(
-      'pnpm add foldocs foldkit effect',
+      'pnpm add effectpress foldkit effect',
     )
     expect(Scene.textContent(rendered)).not.toContain(
-      'npm install foldocs foldkit effect',
+      'npm install effectpress foldkit effect',
     )
   })
 

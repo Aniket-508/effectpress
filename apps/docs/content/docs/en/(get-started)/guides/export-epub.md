@@ -5,20 +5,20 @@ description: Package documentation into an offline EPUB with deterministic chapt
 
 # Export an EPUB
 
-`@foldocs/epub` converts compiled Foldocs pages into an EPUB 3 archive. It uses
+`@effectpress/epub` converts compiled Effectpress pages into an EPUB 3 archive. It uses
 the same deterministic AST as the website, so headings, lists, tables, code,
 links, and images remain portable.
 
 ## Export a content directory
 
 ```ts
-import { exportDirectory } from '@foldocs/epub'
+import { exportDirectory } from '@effectpress/epub'
 
 await exportDirectory({
   input: './content/docs/en',
-  output: './dist/foldocs.epub',
-  title: 'Foldocs documentation',
-  identifier: 'https://foldocs.vercel.app/en/docs',
+  output: './dist/effectpress.epub',
+  title: 'Effectpress documentation',
+  identifier: 'https://effectpress.vercel.app/en/docs',
   author: 'Tarkaworks',
 })
 ```

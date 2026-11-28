@@ -1,11 +1,11 @@
-# Foldocs Search Orama Cloud
+# Effectpress Search Orama Cloud
 
-Orama Cloud search and index synchronization adapter for Foldocs.
+Orama Cloud search and index synchronization adapter for Effectpress.
 
 ## Installation
 
 ```bash
-pnpm add @foldocs/search-orama-cloud @foldocs/search effect
+pnpm add @effectpress/search-orama-cloud @effectpress/search effect
 ```
 
 ## Usage
@@ -14,8 +14,8 @@ Exports `createOramaCloudSearchClient()`, `createOramaCloudSearchIndexer()`, and
 
 ## Documentation
 
-[Read the Foldocs documentation](https://foldocs.vercel.app/en/docs/search/orama-cloud).
+[Read the Effectpress documentation](https://effectpress.vercel.app/en/docs/search/orama-cloud).
 
 ## License
 
-[MIT](https://github.com/tarkaworks/foldocs/blob/main/LICENSE)
+[MIT](https://github.com/Aniket-508/effectpress/blob/main/LICENSE)

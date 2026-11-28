@@ -6,7 +6,7 @@ icon: rocket
 
 # Performance
 
-Foldocs performs expensive content work during the Vite build and keeps the
+Effectpress performs expensive content work during the Vite build and keeps the
 browser runtime focused on navigation and interaction.
 
 ## Build-time work

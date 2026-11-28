@@ -26,8 +26,8 @@
     { "path": "packages/twoslash" },
     { "path": "packages/ui" },
     { "path": "packages/vite" },
-    { "path": "packages/foldocs" },
+    { "path": "packages/effectpress" },
     { "path": "packages/cli" },
-    { "path": "packages/create-foldocs" }
+    { "path": "packages/create-effectpress" }
   ]
 }

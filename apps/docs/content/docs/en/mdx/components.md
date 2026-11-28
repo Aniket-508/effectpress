@@ -5,7 +5,7 @@ description: Add deterministic components and stateful Foldkit Markdown islands.
 
 # Components and islands
 
-Foldocs supports two complementary extension points.
+Effectpress supports two complementary extension points.
 
 ## Deterministic components
 
