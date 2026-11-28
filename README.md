@@ -5,15 +5,10 @@
 <h1 align="center">Foldocs</h1>
 
 <p align="center">
-  <a href="https://github.com/tarkaworks/foldocs/actions/workflows/ci.yml"><img alt="CI status" src="https://shieldcn.dev/github/ci/tarkaworks/foldocs.svg?workflow=ci.yml&amp;branch=main&amp;size=xs&amp;variant=outline&amp;mode=light"></a>
+  <a href="https://github.com/Aniket-508/foldocs/actions/workflows/ci.yml"><img alt="CI status" src="https://shieldcn.dev/github/ci/Aniket-508/foldocs.svg?workflow=ci.yml&amp;branch=main&amp;size=xs&amp;variant=outline&amp;mode=light"></a>
   <a href="https://www.npmjs.com/package/foldocs"><img alt="npm version" src="https://shieldcn.dev/npm/foldocs.svg?variant=outline&amp;size=xs&amp;mode=light"></a>
-  <a href="https://github.com/tarkaworks/foldocs/stargazers"><img alt="GitHub stars" src="https://shieldcn.dev/github/stars/tarkaworks/foldocs.svg?variant=outline&amp;size=xs&amp;mode=light"></a>
-  <a href="./LICENSE"><img alt="MIT license" src="https://shieldcn.dev/badge/license-MIT.svg?size=xs&amp;variant=outline&amp;mode=light"></a>
-</p>
-<p align="center">
-  <a href="https://github.com/tarkaworks"><img alt="Made by TarkaWorks" src="https://shieldcn.dev/badge/Made_by-TarkaWorks-000000.svg?size=xs"></a>
-  <a href="https://x.com/tarkaworks"><img alt="Follow TarkaWorks on Twitter" src="https://shieldcn.dev/x/follow/tarkaworks.svg?size=xs&amp;variant=branded"></a>
-  <a href="https://github.com/tarkaworks/foldocs/issues"><img alt="Join the community on GitHub" src="https://shieldcn.dev/badge/Join_the_community-GitHub.svg?logo=github&variant=branded&size=xs"></a>
+  <a href="https://github.com/Aniket-508/foldocs/stargazers"><img alt="GitHub stars" src="https://shieldcn.dev/github/stars/Aniket-508/foldocs.svg?variant=outline&amp;size=xs&amp;mode=light"></a>
+  <a href="https://x.com/intent/follow?screen_name=alaymanguy"><img src="https://www.shieldcn.dev/x/follow/alaymanguy.svg?variant=outline&amp;size=xs&amp;mode=light" alt="X Follow" /></a>
 </p>
 
 [Foldocs](https://foldocs.vercel.app/) is a framework for building documentation
