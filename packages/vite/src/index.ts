@@ -1058,7 +1058,6 @@ export const makeLlmsIndex = (
   const fullPath = config.i18n.enabled
     ? `/${locale}/llms-full.txt`
     : '/llms-full.txt'
-  const generated = new Date().toISOString().slice(0, 10)
   const header = [
     `# ${config.site.title}`,
     config.site.description === undefined

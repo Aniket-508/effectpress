@@ -780,7 +780,7 @@ test('sections, folders, page actions, and pager work together', async ({
       }),
     ).toBeVisible()
   }
-  await expect(documentationMenu.getByRole('menuitem')).toHaveCount(6)
+  await expect(documentationMenu.getByRole('menuitem')).toHaveCount(7)
   await expect(
     documentationMenu.getByRole('menuitem', { name: /^Framework/u }),
   ).toContainText('Production docs for Foldkit')
@@ -985,22 +985,20 @@ test('sections, folders, page actions, and pager work together', async ({
   await expect(pnpmPage).toBeVisible()
 
   const open = page.getByRole('button', { name: 'Open page options' })
-  const copyMarkdown = page.locator('.fd-page-actions > button')
-  for (const action of [copyMarkdown, open]) {
-    await expect(action).toHaveClass(/fd-control-outline/u)
-    expect((await action.boundingBox())?.height).toBe(32)
-    expect(
-      await action.evaluate(element => {
-        const style = getComputedStyle(element)
-        return [style.borderRadius, style.borderColor, style.backgroundColor]
-      }),
-    ).toEqual(
-      await navbarSearch.evaluate(element => {
-        const style = getComputedStyle(element)
-        return [style.borderRadius, style.borderColor, style.backgroundColor]
-      }),
-    )
-  }
+  const copyMarkdown = page.locator('.fd-page-copy-button')
+  const copyGroup = page.locator('.fd-page-copy-group')
+  expect((await copyGroup.boundingBox())?.height).toBe(36)
+  expect(
+    await copyGroup.evaluate(element => {
+      const style = getComputedStyle(element)
+      return [style.borderRadius, style.borderColor]
+    }),
+  ).toEqual(
+    await navbarSearch.evaluate(element => {
+      const style = getComputedStyle(element)
+      return [style.borderRadius, style.borderColor]
+    }),
+  )
   await open.click()
   const menu = page.locator('.fd-page-open-menu')
   await expect(menu).toBeVisible()
@@ -1031,32 +1029,34 @@ test('sections, folders, page actions, and pager work together', async ({
     expect(box?.width).toBe(16)
     expect(box?.height).toBe(16)
   }
-  await expect(menu.getByRole('menuitem')).toHaveCount(6)
+  await expect(menu.getByRole('menuitem')).toHaveCount(5)
   for (const label of [
-    'Open in GitHub',
     'View as Markdown',
-    'Open in Scira AI',
-    'Open in ChatGPT',
-    'Open in Claude',
-    'Open in Cursor',
+    'Edit on GitHub',
+    'Open in Chat',
+    'Connect to MCP',
+    'Export',
   ]) {
     await expect(menu.getByRole('menuitem', { name: label })).toBeVisible()
   }
-  await expect(
-    menu.getByRole('menuitem', { name: 'Open in Grok' }),
-  ).toHaveCount(0)
+  await menu.getByRole('menuitem', { name: 'Open in Chat' }).hover()
+  const chatMenu = menu.getByRole('menu', { name: 'Open in Chat' })
+  await expect(chatMenu.getByRole('menuitem')).toHaveCount(8)
+  for (const label of ['Open in ChatGPT', 'Open in Claude', 'Open in Cursor']) {
+    await expect(chatMenu.getByRole('menuitem', { name: label })).toBeVisible()
+  }
   await page.mouse.click(700, 240)
   await expect(menu).toHaveCount(0)
   await expect(open).toBeFocused()
 
-  await expect(copyMarkdown).toHaveAccessibleName('Copy page as Markdown')
+  await expect(copyMarkdown).toHaveAccessibleName('Copy page')
   expect((await copyMarkdown.locator('.fd-icon').boundingBox())?.width).toBe(
     (await navbarSearch.locator('.fd-icon').boundingBox())?.width,
   )
   const copyWidthBefore = (await copyMarkdown.boundingBox())?.width
   const copyIconBefore = await copyMarkdown.locator('.fd-icon').innerHTML()
   await copyMarkdown.click()
-  await expect(copyMarkdown).toHaveText('Copy Markdown')
+  await expect(copyMarkdown).toHaveText('Copy page')
   await expect(copyMarkdown).toHaveAttribute('aria-label', 'Copied Markdown')
   expect(await copyMarkdown.locator('.fd-icon').innerHTML()).not.toBe(
     copyIconBefore,
@@ -1119,7 +1119,7 @@ test('default documentation components render with Foldkit-native behavior', asy
   await expect(page.locator('.fd-card-icon')).toHaveCount(2)
   await expect(page.locator('.fd-callout').first()).toHaveCSS(
     'box-shadow',
-    'none',
+    /rgba\(0, 0, 0, 0\.1\) 0px 4px 6px -1px/u,
   )
   await expect(page.locator('.fd-card-icon').first()).toHaveCSS(
     'box-shadow',
