@@ -225,4 +225,34 @@ Status: <Status /> today.
       }),
     ).not.toContain('Unknown')
   })
+
+  it('exports property rows rendered by their parent type table', async () => {
+    const compiled = await compile(
+      `# Title
+
+<TypeTable>
+  <TypeTableItem name="retries" type="number" description="Attempts." />
+</TypeTable>
+`,
+      { highlight: false },
+    )
+    const markdown = makePageMarkdown(
+      { title: 'Effectpress' },
+      {
+        metadata: {
+          id: 'title.mdx',
+          slug: 'title',
+          url: '/docs/title',
+          file: 'content/docs/title.mdx',
+          frontmatter: compiled.frontmatter,
+          toc: compiled.toc,
+          plainText: compiled.plainText,
+        },
+        compiled,
+      },
+    )
+
+    expect(markdown).toContain('retries')
+    expect(markdown).not.toContain('<!--')
+  })
 })
