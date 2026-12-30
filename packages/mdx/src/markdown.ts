@@ -111,6 +111,21 @@ const tableRow = (row: TableRow, options: MarkdownSerializeOptions): string =>
     )
     .join(' | ')} |`
 
+const renderFileTree = (
+  component: BlockComponent,
+  options: MarkdownSerializeOptions,
+): string => {
+  const entries = component.blocks
+    .map(block => renderBlock(block, options).trim())
+    .filter(value => value.length > 0)
+    .join('\n')
+  if (component.name === 'Files') return entries
+  const name = component.attributes.name ?? component.name
+  if (component.name === 'File') return `- ${inlineCode(name)}`
+  const folder = `- ${inlineCode(`${name}/`)}`
+  return entries.length === 0 ? folder : `${folder}\n${indent(entries, '  ')}`
+}
+
 const renderComponent = (
   component: BlockComponent,
   options: MarkdownSerializeOptions,
@@ -134,6 +149,9 @@ const renderComponent = (
   }
 
   if (component.name === 'MdxModule') return ''
+
+  if (['Files', 'Folder', 'File'].includes(component.name))
+    return renderFileTree(component, options)
 
   if (body.length > 0)
     return title === undefined ? body : `**${title}**\n\n${body}`

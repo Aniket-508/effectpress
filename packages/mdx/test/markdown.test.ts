@@ -91,4 +91,29 @@ effectpress foldkit effect
       '`<Status />` See [the guide](/guide).',
     )
   })
+
+  it('keeps folder nesting in exported file trees', async () => {
+    const page = await compile(
+      `# Title
+
+<Files>
+  <Folder name="content">
+    <Folder name="docs">
+      <File name="index.mdx" />
+    </Folder>
+  </Folder>
+  <File name="effectpress.config.ts" />
+</Files>
+`,
+    )
+
+    expect(documentToMarkdown(page.document)).toContain(
+      [
+        '- `content/`',
+        '  - `docs/`',
+        '    - `index.mdx`',
+        '- `effectpress.config.ts`',
+      ].join('\n'),
+    )
+  })
 })
