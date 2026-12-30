@@ -1,4 +1,4 @@
-import { compile } from 'foldocs-mdx'
+import { compile } from 'effectpress-mdx'
 import { mkdtemp, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
@@ -8,7 +8,7 @@ import { generateFilesOnly } from '../src/index.js'
 
 describe('Python API generator', () => {
   it('extracts signatures and docstrings without importing the module', async () => {
-    const directory = await mkdtemp(path.join(tmpdir(), 'foldocs-py-'))
+    const directory = await mkdtemp(path.join(tmpdir(), 'effectpress-py-'))
     const input = path.join(directory, 'api.py')
     await writeFile(
       input,

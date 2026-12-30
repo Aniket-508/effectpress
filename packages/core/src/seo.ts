@@ -65,7 +65,7 @@ const sameEntity = (
 ): boolean =>
   left.name === right.name && left.url === right.url && left.type === right.type
 
-/** Builds the Schema.org graph embedded into every prerendered Foldocs route. */
+/** Builds the Schema.org graph embedded into every prerendered Effectpress route. */
 export const buildSeoJsonLd = (
   input: SeoJsonLdInput,
 ): Readonly<Record<string, unknown>> | undefined => {

@@ -1,5 +1,5 @@
-import { resolveConfig } from 'foldocs-core'
-import { compile } from 'foldocs-mdx'
+import { resolveConfig } from 'effectpress-core'
+import { compile } from 'effectpress-mdx'
 import { describe, expect, it } from 'vitest'
 
 import { makeLlmsFull, makeLlmsIndex } from '../src/index.js'
@@ -30,7 +30,7 @@ describe('makeLlmsIndex / makeLlmsFull', () => {
     const guide = await page('guide.mdx', '/docs/guide', 'Guide')
     const pages = [guide]
     const config = resolveConfig({
-      site: { title: 'Foldocs' },
+      site: { title: 'Effectpress' },
       llms: { version: '1.2.3' },
     })
 
@@ -46,7 +46,7 @@ describe('makeLlmsIndex / makeLlmsFull', () => {
     const guide = await page('guide.mdx', '/docs/guide', 'Guide')
     const pages = [guide]
     const config = resolveConfig({
-      site: { title: 'Foldocs' },
+      site: { title: 'Effectpress' },
       llms: { frontmatter: false, version: '1.2.3' },
     })
 

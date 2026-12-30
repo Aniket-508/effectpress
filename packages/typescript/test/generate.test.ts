@@ -1,4 +1,4 @@
-import { compile } from 'foldocs-mdx'
+import { compile } from 'effectpress-mdx'
 import { mkdtemp, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
@@ -12,7 +12,7 @@ import {
 
 describe('TypeScript API generator', () => {
   it('emits documented, compilable pages from declarations', async () => {
-    const directory = await mkdtemp(path.join(tmpdir(), 'foldocs-ts-'))
+    const directory = await mkdtemp(path.join(tmpdir(), 'effectpress-ts-'))
     const input = path.join(directory, 'api.ts')
     await writeFile(
       input,
@@ -44,7 +44,7 @@ export interface Options { readonly loud?: boolean }
   }, 30_000)
 
   it('extracts inline type-table properties', async () => {
-    const directory = await mkdtemp(path.join(tmpdir(), 'foldocs-table-'))
+    const directory = await mkdtemp(path.join(tmpdir(), 'effectpress-table-'))
     const input = path.join(directory, 'options.ts')
     await writeFile(
       input,

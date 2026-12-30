@@ -1,11 +1,11 @@
 {
-  "name": "@foldocs/epub",
-  "version": "0.1.0",
-  "description": "Export Foldocs Markdown and MDX content as a portable EPUB publication.",
+  "name": "@effectpress/epub",
+  "version": "0.0.0",
+  "description": "Export Effectpress Markdown and MDX content as a portable EPUB publication.",
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "https://github.com/tarkaworks/foldocs",
+    "url": "https://github.com/Aniket-508/effectpress",
     "directory": "packages/epub"
   },
   "type": "module",
@@ -14,7 +14,7 @@
     "dist"
   ],
   "bin": {
-    "foldocs-epub": "./dist/bin.js"
+    "effectpress-epub": "./dist/bin.js"
   },
   "exports": {
     ".": {
@@ -29,7 +29,7 @@
   },
   "dependencies": {
     "fflate": "^0.8.2",
-    "foldocs-mdx": "workspace:*"
+    "effectpress-mdx": "workspace:*"
   },
   "publishConfig": {
     "access": "public"

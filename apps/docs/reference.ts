@@ -1,4 +1,4 @@
-/** Options for compiling a Foldocs page. */
+/** Options for compiling a Effectpress page. */
 export interface CompileOptions {
   /** Enable build-time syntax and type highlighting. */
   readonly highlight?: boolean

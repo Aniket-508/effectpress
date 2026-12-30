@@ -1,12 +1,12 @@
 ---
 title: Theme
-description: Configure Foldocs colors, typography, dimensions, and dark mode without forking UI code.
+description: Configure Effectpress colors, typography, dimensions, and dark mode without forking UI code.
 icon: palette
 ---
 
 # Theme
 
-Foldocs exposes stable CSS variables for the visual system and uses the same
+Effectpress exposes stable CSS variables for the visual system and uses the same
 tokens across layouts and Markdown components.
 
 ## Core tokens
@@ -35,5 +35,5 @@ not flash light during refresh.
 
 ## Project ownership
 
-Run `foldocs customize theme` to create an override file under `src/foldocs`.
+Run `effectpress customize theme` to create an override file under `src/effectpress`.
 Upgrade package CSS independently and keep brand decisions in the application.

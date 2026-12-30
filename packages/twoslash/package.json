@@ -1,11 +1,11 @@
 {
-  "name": "@foldocs/twoslash",
-  "version": "0.1.1",
-  "description": "TypeScript Twoslash-powered Shiki highlighting for Foldocs code blocks.",
+  "name": "@effectpress/twoslash",
+  "version": "0.0.0",
+  "description": "TypeScript Twoslash-powered Shiki highlighting for Effectpress code blocks.",
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "https://github.com/tarkaworks/foldocs",
+    "url": "https://github.com/Aniket-508/effectpress",
     "directory": "packages/twoslash"
   },
   "type": "module",
@@ -32,7 +32,7 @@
     "typescript": "^6.0.3"
   },
   "devDependencies": {
-    "foldocs-mdx": "workspace:*"
+    "effectpress-mdx": "workspace:*"
   },
   "publishConfig": {
     "access": "public"

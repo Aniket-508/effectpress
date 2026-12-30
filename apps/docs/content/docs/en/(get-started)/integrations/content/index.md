@@ -6,7 +6,7 @@ index: true
 
 # Content sources
 
-Foldocs keeps content acquisition separate from compilation. A source produces
+Effectpress keeps content acquisition separate from compilation. A source produces
 typed files, and the same compiler then validates frontmatter, creates routes,
 extracts headings, and builds search documents.
 
@@ -14,7 +14,7 @@ extracts headings, and builds search documents.
 
 - **Local Markdown and MDX** are the default and require no adapter.
 - **Remote MDX** loads a trusted repository or content endpoint at build time.
-- **Sanity and BaseHub** map CMS records through `@foldocs/content`.
+- **Sanity and BaseHub** map CMS records through `@effectpress/content`.
 - **Obsidian** converts wiki links, embeds, and vault assets into portable files.
 
 ## Adapter contract
@@ -24,7 +24,7 @@ UTF-8 content. Keep authentication in the build environment and return only the
 fields needed to create documentation pages.
 
 ```ts
-import { defineContentAdapter } from '@foldocs/content'
+import { defineContentAdapter } from '@effectpress/content'
 
 export const content = defineContentAdapter('release-notes', async () => [
   { path: 'index.md', source: '# Docs' },

@@ -1,11 +1,11 @@
-# Foldocs Vite
+# Effectpress Vite
 
-Vite plugin for Foldocs content compilation, routes, SEO assets, search indices, and static output.
+Vite plugin for Effectpress content compilation, routes, SEO assets, search indices, and static output.
 
 ## Installation
 
 ```bash
-pnpm add -D @foldocs/vite
+pnpm add -D @effectpress/vite
 ```
 
 ## Usage
@@ -13,17 +13,17 @@ pnpm add -D @foldocs/vite
 ```ts
 import { defineConfig } from 'vite'
 
-import { foldocs } from '@foldocs/vite'
+import { effectpress } from '@effectpress/vite'
 
 export default defineConfig({
-  plugins: [foldocs({ site: { title: 'My docs' } })],
+  plugins: [effectpress({ site: { title: 'My docs' } })],
 })
 ```
 
 ## Documentation
 
-[Read the Foldocs documentation](https://foldocs.vercel.app/en/docs/mdx/vite).
+[Read the Effectpress documentation](https://effectpress.vercel.app/en/docs/mdx/vite).
 
 ## License
 
-[MIT](https://github.com/tarkaworks/foldocs/blob/main/LICENSE)
+[MIT](https://github.com/Aniket-508/effectpress/blob/main/LICENSE)

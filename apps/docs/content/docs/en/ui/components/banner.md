@@ -5,14 +5,14 @@ description: Configure a site-wide announcement above the shared navigation.
 
 # Banner
 
-Foldocs banners are configured once for the application rather than repeated
+Effectpress banners are configured once for the application rather than repeated
 inside individual MDX pages. They appear above the shared landing and docs
 navigation.
 
 ## Configuration
 
 ```ts
-import { defineConfig } from 'foldocs'
+import { defineConfig } from 'effectpress'
 
 export default defineConfig({
   banner: {

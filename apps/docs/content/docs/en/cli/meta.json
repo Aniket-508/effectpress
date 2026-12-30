@@ -1,12 +1,12 @@
 {
-  "title": "Foldocs CLI",
+  "title": "Effectpress CLI",
   "description": "Scaffolding and validation",
   "icon": "terminal",
   "root": true,
   "pages": [
     "---Overview---",
     "index",
-    "create-foldocs",
+    "create-effectpress",
     "---Commands---",
     "check",
     "customize",

@@ -1,6 +1,6 @@
 ---
 title: Local Markdown
-description: Use the zero-configuration content source built into Foldocs.
+description: Use the zero-configuration content source built into Effectpress.
 ---
 
 # Local Markdown

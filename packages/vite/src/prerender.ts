@@ -1,8 +1,7 @@
-import { type HtmlBuilder, inertHtml } from 'foldkit/html'
 import {
   type NavigationNode,
   type PageManifest,
-  type ResolvedFoldocsConfig,
+  type ResolvedEffectpressConfig,
   adjacentPages,
   buildSeoJsonLd,
   formatSeoTitle,
@@ -15,8 +14,8 @@ import {
   openGraphLocale,
   robotsContent,
   serializeJsonLd,
-} from 'foldocs-core'
-import type { CompiledPage } from 'foldocs-mdx'
+} from 'effectpress-core'
+import type { CompiledPage } from 'effectpress-mdx'
 import {
   type LocaleLink,
   type MarkdownIslands,
@@ -24,9 +23,10 @@ import {
   docsLayout,
   initAiDialog,
   landingLayout,
-} from 'foldocs-ui'
+} from 'effectpress-ui'
+import { type HtmlBuilder, inertHtml } from 'foldkit/html'
 
-import type { PageMetadata } from '@foldocs/content'
+import type { PageMetadata } from '@effectpress/content'
 
 export interface PrerenderPage {
   readonly metadata: PageMetadata
@@ -164,7 +164,7 @@ const absoluteUrl = (baseUrl: string, pathname: string): string =>
   ).toString()
 
 const docsUrlFor = (
-  config: ResolvedFoldocsConfig,
+  config: ResolvedEffectpressConfig,
   pages: ReadonlyArray<PrerenderPage>,
   locale: string,
 ): string =>
@@ -175,7 +175,7 @@ const docsUrlFor = (
   localizedPathname(config.i18n, locale, config.basePath)
 
 const localeLinksFor = (
-  config: ResolvedFoldocsConfig,
+  config: ResolvedEffectpressConfig,
   pages: ReadonlyArray<PrerenderPage>,
   route: PrerenderRoute,
 ): ReadonlyArray<LocaleLink> => {
@@ -226,13 +226,13 @@ const collapsedNavigationGroups = (
 
 // This is a serialization-only sentinel, not an application Message.
 // oxlint-disable-next-line foldkit/prefer-callable-message-constructor
-const staticMessage = { _tag: 'FoldocsPrerender' } as const
+const staticMessage = { _tag: 'EffectpressPrerender' } as const
 // Prerendering deliberately discards event data during serialization. The
 // inert builder is therefore the correct detached builder at this boundary.
 const staticHtml = inertHtml as unknown as HtmlBuilder<typeof staticMessage>
 
 const renderRouteBody = (
-  config: ResolvedFoldocsConfig,
+  config: ResolvedEffectpressConfig,
   pages: ReadonlyArray<PrerenderPage>,
   navigations: Readonly<Record<string, ReadonlyArray<NavigationNode>>>,
   route: PrerenderRoute,
@@ -418,7 +418,7 @@ const stripRouteMetadata = (html: string): string =>
       '',
     )
     .replace(
-      /<script\b(?=[^>]*(?:id=["']foldocs-json-ld["']|data-foldocs-json-ld))[\s\S]*?<\/script>\s*/giu,
+      /<script\b(?=[^>]*(?:id=["']effectpress-json-ld["']|data-effectpress-json-ld))[\s\S]*?<\/script>\s*/giu,
       '',
     )
 
@@ -426,7 +426,7 @@ const replaceRoot = (html: string, body: string): string => {
   const pattern = /<div\s+id=["']root["'][^>]*>\s*<\/div>/iu
   if (!pattern.test(html))
     throw new Error(
-      'Foldocs prerendering requires an empty <div id="root"></div> in index.html.',
+      'Effectpress prerendering requires an empty <div id="root"></div> in index.html.',
     )
   return html.replace(pattern, body)
 }
@@ -434,7 +434,7 @@ const replaceRoot = (html: string, body: string): string => {
 /** Injects route metadata and a fully rendered Foldkit document into Vite HTML. */
 export const prerenderRouteHtml = (
   template: string,
-  config: ResolvedFoldocsConfig,
+  config: ResolvedEffectpressConfig,
   pages: ReadonlyArray<PrerenderPage>,
   navigations: Readonly<Record<string, ReadonlyArray<NavigationNode>>>,
   route: PrerenderRoute,
@@ -559,7 +559,7 @@ export const prerenderRouteHtml = (
       : [
           `<meta name="keywords" content="${escapeAttribute(keywords.join(', '))}">`,
         ]),
-    `<meta name="generator" content="Foldocs">`,
+    `<meta name="generator" content="Effectpress">`,
     `<meta name="author" content="${escapeAttribute(config.seo.author.name)}">`,
     `<meta name="robots" content="${escapeAttribute(robotDirectives)}">`,
     `<meta name="googlebot" content="${escapeAttribute(robotDirectives)}">`,
@@ -613,9 +613,9 @@ export const prerenderRouteHtml = (
           `<meta property="og:url" content="${escapeAttribute(canonical)}">`,
           ...localeLinks.map(
             link =>
-              `<link rel="alternate" hreflang="${escapeAttribute(link.locale)}" href="${escapeAttribute(absoluteUrl(config.site.baseUrl!, link.href))}" data-foldocs-i18n="true">`,
+              `<link rel="alternate" hreflang="${escapeAttribute(link.locale)}" href="${escapeAttribute(absoluteUrl(config.site.baseUrl!, link.href))}" data-effectpress-i18n="true">`,
           ),
-          `<link rel="alternate" hreflang="x-default" href="${escapeAttribute(absoluteUrl(config.site.baseUrl!, localeLinks.find(link => link.locale === config.i18n.defaultLocale)?.href ?? contentPath))}" data-foldocs-i18n="true">`,
+          `<link rel="alternate" hreflang="x-default" href="${escapeAttribute(absoluteUrl(config.site.baseUrl!, localeLinks.find(link => link.locale === config.i18n.defaultLocale)?.href ?? contentPath))}" data-effectpress-i18n="true">`,
         ]),
     ...(config.rss.enabled && config.site.baseUrl !== undefined
       ? [
@@ -625,7 +625,7 @@ export const prerenderRouteHtml = (
     ...(jsonLd === undefined
       ? []
       : [
-          `<script id="foldocs-json-ld" type="application/ld+json" data-foldocs-json-ld>${serializeJsonLd(jsonLd)}</script>`,
+          `<script id="effectpress-json-ld" type="application/ld+json" data-effectpress-json-ld>${serializeJsonLd(jsonLd)}</script>`,
         ]),
   ].join('\n    ')
   const localized = stripRouteMetadata(template).replace(

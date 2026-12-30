@@ -1,11 +1,11 @@
 {
-  "name": "@foldocs/vite",
-  "version": "0.1.2",
-  "description": "Vite plugin for Foldocs content compilation, routes, SEO assets, search indices, and static output.",
+  "name": "@effectpress/vite",
+  "version": "0.0.0",
+  "description": "Vite plugin for Effectpress content compilation, routes, SEO assets, search indices, and static output.",
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "https://github.com/tarkaworks/foldocs",
+    "url": "https://github.com/Aniket-508/effectpress",
     "directory": "packages/vite"
   },
   "type": "module",
@@ -29,13 +29,18 @@
     "test": "vitest run --passWithNoTests"
   },
   "dependencies": {
-    "@foldocs/content": "workspace:*",
-    "@foldocs/typescript": "workspace:*",
+    "@effectpress/content": "workspace:*",
+    "@effectpress/typescript": "workspace:*",
     "@fontsource-variable/inter": "^5.3.0",
-    "foldocs-core": "workspace:*",
-    "foldocs-mdx": "workspace:*",
-    "foldocs-ui": "workspace:*",
+    "effectpress-core": "workspace:*",
+    "effectpress-mdx": "workspace:*",
+    "effectpress-ui": "workspace:*",
+    "rehype-parse": "^9.0.1",
+    "rehype-remark": "^10.0.1",
+    "remark-gfm": "^4.0.1",
+    "remark-stringify": "^11.0.0",
     "takumi-js": "^2.5.4",
+    "unified": "^11.0.5",
     "vite": "^7.0.0 || ^8.0.0"
   },
   "peerDependencies": {

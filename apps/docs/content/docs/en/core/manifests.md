@@ -12,7 +12,7 @@ every compiled page module to the initial browser chunk.
 ## Lookups
 
 ```ts
-import { findPageBySlug, findPageByUrl } from 'foldocs-core/manifest'
+import { findPageBySlug, findPageByUrl } from 'effectpress-core/manifest'
 
 const guide = findPageBySlug(manifest, 'guides/deploy')
 const current = findPageByUrl(manifest, '/en/docs/guides/deploy/')

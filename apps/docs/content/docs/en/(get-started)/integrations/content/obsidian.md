@@ -1,17 +1,17 @@
 ---
 title: Obsidian
-description: Convert an Obsidian vault into portable Foldocs Markdown and assets.
+description: Convert an Obsidian vault into portable Effectpress Markdown and assets.
 ---
 
 # Obsidian
 
-`@foldocs/obsidian` converts wiki links, embeds, block references, and vault
+`@effectpress/obsidian` converts wiki links, embeds, block references, and vault
 assets into deterministic Markdown files.
 
 ## Generate a vault
 
 ```ts
-import { generateVault } from '@foldocs/obsidian'
+import { generateVault } from '@effectpress/obsidian'
 
 await generateVault({
   input: './notes',
@@ -25,6 +25,6 @@ relative to their generated pages. Hidden vault files are ignored.
 
 ## Review before publishing
 
-Run generation before `foldocs check`, inspect link rewrites, and exclude private
+Run generation before `effectpress check`, inspect link rewrites, and exclude private
 notes at the source. The converter does not decide which vault content is safe to
 publish.

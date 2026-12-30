@@ -8,7 +8,7 @@ tags:
 
 # Export PDF
 
-Every generated Foldocs application includes print styles and a Playwright-based
+Every generated Effectpress application includes print styles and a Playwright-based
 PDF script. The export runs against the built site, so it captures the same
 prerendered content that is deployed.
 
@@ -20,7 +20,7 @@ pnpm preview
 ```
 
 The script uses `http://localhost:4173` by default. Set
-`FOLDOCS_PDF_BASE_URL` when the preview uses another origin.
+`EFFECTPRESS_PDF_BASE_URL` when the preview uses another origin.
 
 ## Install Chromium
 
@@ -39,7 +39,7 @@ pnpm docs:pdf
 ```
 
 Files are written to `pdfs/`. Change the destination with
-`FOLDOCS_PDF_OUTPUT=artifacts/docs`.
+`EFFECTPRESS_PDF_OUTPUT=artifacts/docs`.
 
 ## Export selected routes
 

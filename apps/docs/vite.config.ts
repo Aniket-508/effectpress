@@ -1,10 +1,10 @@
 import { defineConfig } from 'vite'
 
+import { createTwoslashHighlighter } from '@effectpress/twoslash'
+import { effectpress } from '@effectpress/vite'
 import { foldkit } from '@foldkit/vite-plugin'
-import { createTwoslashHighlighter } from '@foldocs/twoslash'
-import { foldocs } from '@foldocs/vite'
 
-import docs from './foldocs.config.js'
+import docs from './effectpress.config.js'
 import {
   markdownIslandDefinitions,
   markdownIslands,
@@ -13,7 +13,7 @@ import { mdxComponents } from './src/mdx-components.js'
 
 export default defineConfig({
   plugins: [
-    foldocs({
+    effectpress({
       ...docs,
       components: mdxComponents,
       islands: markdownIslands,

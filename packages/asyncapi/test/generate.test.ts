@@ -1,4 +1,4 @@
-import { compile } from 'foldocs-mdx'
+import { compile } from 'effectpress-mdx'
 import { describe, expect, it } from 'vitest'
 
 import { generateAsyncApiFiles, parseAsyncApi } from '../src/index.js'

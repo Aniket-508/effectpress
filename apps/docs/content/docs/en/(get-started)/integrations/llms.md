@@ -17,6 +17,26 @@ Builds also emit `llms.txt`, a compact linked index, and `llms-full.txt`, a
 complete corpus. Localized projects receive per-locale versions that respect
 fallback pages and canonical URLs.
 
+## Provenance
+
+Each page's Markdown starts with frontmatter naming its canonical URL, title,
+locale, breadcrumbs, last-modified date, and version, so a copied or indexed
+page can still be traced to its source. Corpus headers carry the generation date
+and version.
+
+```ts
+defineConfig({
+  llms: {
+    frontmatter: true,
+    version: '1.2.0',
+  },
+})
+```
+
+`version` defaults to the `version` in the site's `package.json`, ignoring the
+`0.0.0` placeholder. Set `frontmatter: false` to omit the block and the header
+stamp.
+
 ## Protect private output
 
 Disable `markdown` or `llms` only when policy requires it. If documentation is

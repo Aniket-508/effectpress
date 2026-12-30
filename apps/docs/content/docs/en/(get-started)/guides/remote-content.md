@@ -5,7 +5,7 @@ description: Fetch CMS or repository content without giving up static output.
 
 # Build with remote content
 
-Remote content should enter Foldocs before compilation. That preserves static
+Remote content should enter Effectpress before compilation. That preserves static
 HTML, local search documents, `.md` routes, and a complete `llms.txt` corpus.
 
 ## Build sequence

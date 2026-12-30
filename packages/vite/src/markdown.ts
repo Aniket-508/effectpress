@@ -1,18 +1,25 @@
-import type { ResolvedLandingConfig, SiteConfig } from 'foldocs-core'
+import type { ResolvedLandingConfig, SiteConfig } from 'effectpress-core'
 import {
   type CompiledPage,
   type Document,
   documentToMarkdown,
-} from 'foldocs-mdx'
+} from 'effectpress-mdx'
 
-import type { PageMetadata } from '@foldocs/content'
+import type { PageMetadata } from '@effectpress/content'
+
+import {
+  type ComponentViews,
+  componentMarkdownRenderer,
+} from './component-markdown.js'
 
 export interface MarkdownPage {
   readonly metadata: PageMetadata
   readonly compiled: CompiledPage
 }
 
-export interface PageMarkdownOptions {
+export interface PageMarkdownOptions extends ComponentViews {
+  /** Page URL prepended to `#fragment` links when pages are concatenated. */
+  readonly fragmentBase?: string | undefined
   /** Emits a provenance frontmatter block (url, locale, breadcrumbs, version, ...). Default: `false`. */
   readonly frontmatter?: boolean
   /** Ancestor navigation labels, in display order, for the frontmatter block. */
@@ -121,6 +128,11 @@ export const makePageMarkdown = (
 ): string => {
   const body = documentToMarkdown(withoutLeadingTitle(compiled), {
     ...(site.baseUrl === undefined ? {} : { baseUrl: site.baseUrl }),
+    fragmentBase: options.fragmentBase,
+    renderComponent: componentMarkdownRenderer(compiled, options, {
+      baseUrl: site.baseUrl,
+      fragmentBase: options.fragmentBase,
+    }),
   }).trim()
   const page = `${[
     `# ${metadata.frontmatter.title}`,
@@ -134,7 +146,7 @@ export const makePageMarkdown = (
     : page
 }
 
-/** Markdown representation of Foldocs' built-in `/` landing page. */
+/** Markdown representation of Effectpress' built-in `/` landing page. */
 export const makeLandingMarkdown = (
   site: SiteConfig,
   docsUrl: string,
@@ -154,7 +166,7 @@ export const makeLandingMarkdown = (
     'Beautiful, searchable, LLM-ready documentation for Foldkit, powered by Effect.'
   const headline =
     landing?.headline ?? 'The documentation framework for Foldkit.'
-  const command = landing?.command ?? 'pnpm create foldocs@latest'
+  const command = landing?.command ?? 'pnpm create effectpress@latest'
   return `# ${site.title}
 
 > ${description}

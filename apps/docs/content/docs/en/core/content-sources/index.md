@@ -6,7 +6,7 @@ index: true
 
 # Content sources
 
-`@foldocs/content` defines the build-time content boundary independently of Vite
+`@effectpress/content` defines the build-time content boundary independently of Vite
 or the UI package.
 
 ## Types
@@ -19,7 +19,7 @@ or the UI package.
 ## Define an adapter
 
 ```ts
-import { defineContentAdapter } from '@foldocs/content'
+import { defineContentAdapter } from '@effectpress/content'
 
 export const adapter = defineContentAdapter('release-notes', async () => files)
 ```

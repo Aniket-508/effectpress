@@ -6,10 +6,10 @@ description: Supply virtual Markdown or MDX files from a service, database, or g
 # Custom adapters
 
 A custom source implements the small `ContentAdapter` contract from
-`@foldocs/content`:
+`@effectpress/content`:
 
 ```ts
-import { defineContentAdapter } from '@foldocs/content'
+import { defineContentAdapter } from '@effectpress/content'
 
 export const releases = defineContentAdapter('releases', async () => [
   {

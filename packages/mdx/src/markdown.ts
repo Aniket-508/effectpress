@@ -3,15 +3,48 @@ import type {
   BlockComponent,
   Document,
   Inline,
+  InlineComponent,
   TableRow,
 } from './ast.js'
 
 export interface MarkdownSerializeOptions {
   /** Production origin used to make root-relative links agent-friendly. */
   readonly baseUrl?: string
+  /** Page URL prepended to `#fragment` links when pages are concatenated. */
+  readonly fragmentBase?: string | undefined
+  /**
+   * Renders a component that has no Markdown children, so output produced by
+   * its view is exported too. Return `undefined` when no view is available.
+   */
+  readonly renderComponent?: (
+    component: BlockComponent | InlineComponent,
+  ) => string | undefined
 }
 
-const resolveUrl = (value: string, baseUrl?: string): string => {
+const renderChildless = (
+  component: BlockComponent | InlineComponent,
+  options: MarkdownSerializeOptions,
+): string => {
+  const rendered = options.renderComponent?.(component)?.trim()
+  if (rendered !== undefined && rendered.length > 0) return rendered
+  const { title, label, value, caption } = component.attributes
+  const name = title ?? label ?? caption
+  if (name !== undefined && value !== undefined) return `${name}: ${value}`
+  const fallback = name ?? value
+  if (fallback !== undefined) return fallback
+  if (rendered !== undefined) return ''
+  // A comment opening a paragraph would turn its whole line into raw HTML.
+  return component._tag === 'InlineComponent'
+    ? `\`<${component.name} />\``
+    : `<!-- ${component.name}: no static content available for Markdown export -->`
+}
+
+const resolveUrl = (
+  value: string,
+  { baseUrl, fragmentBase }: MarkdownSerializeOptions,
+): string => {
+  if (fragmentBase !== undefined && value.startsWith('#'))
+    return `${fragmentBase}${value}`
   if (baseUrl === undefined || !value.startsWith('/')) return value
   return new URL(
     value.replace(/^\//u, ''),
@@ -49,24 +82,18 @@ const renderInline = (
         inline.title === undefined
           ? ''
           : ` \"${inline.title.replaceAll('"', '\\"')}\"`
-      return `[${renderInlines(inline.content, options)}](${resolveUrl(inline.url, options.baseUrl)}${title})`
+      return `[${renderInlines(inline.content, options)}](${resolveUrl(inline.url, options)}${title})`
     }
     case 'Image': {
       const title =
         inline.title === undefined
           ? ''
           : ` \"${inline.title.replaceAll('"', '\\"')}\"`
-      return `![${inline.alt}](${resolveUrl(inline.url, options.baseUrl)}${title})`
+      return `![${inline.alt}](${resolveUrl(inline.url, options)}${title})`
     }
     case 'InlineComponent': {
       const content = renderInlines(inline.content, options)
-      if (content.length > 0) return content
-      return (
-        inline.attributes.label ??
-        inline.attributes.title ??
-        inline.attributes.value ??
-        ''
-      )
+      return content.length > 0 ? content : renderChildless(inline, options)
     }
   }
 }
@@ -91,6 +118,21 @@ const tableRow = (row: TableRow, options: MarkdownSerializeOptions): string =>
     )
     .join(' | ')} |`
 
+const renderFileTree = (
+  component: BlockComponent,
+  options: MarkdownSerializeOptions,
+): string => {
+  const entries = component.blocks
+    .map(block => renderBlock(block, options).trim())
+    .filter(value => value.length > 0)
+    .join('\n')
+  if (component.name === 'Files') return entries
+  const name = component.attributes.name ?? component.name
+  if (component.name === 'File') return `- ${inlineCode(name)}`
+  const folder = `- ${inlineCode(`${name}/`)}`
+  return entries.length === 0 ? folder : `${folder}\n${indent(entries, '  ')}`
+}
+
 const renderComponent = (
   component: BlockComponent,
   options: MarkdownSerializeOptions,
@@ -109,13 +151,18 @@ const renderComponent = (
     const heading =
       href === undefined
         ? `### ${title}`
-        : `### [${title}](${resolveUrl(href, options.baseUrl)})`
+        : `### [${title}](${resolveUrl(href, options)})`
     return body.length === 0 ? heading : `${heading}\n\n${body}`
   }
 
-  if (title !== undefined && body.length > 0) return `**${title}**\n\n${body}`
-  if (title !== undefined) return `**${title}**`
-  return body
+  if (component.name === 'MdxModule') return ''
+
+  if (['Files', 'Folder', 'File'].includes(component.name))
+    return renderFileTree(component, options)
+
+  if (body.length > 0)
+    return title === undefined ? body : `**${title}**\n\n${body}`
+  return renderChildless(component, options)
 }
 
 const renderBlock = (
@@ -207,7 +254,7 @@ const renderBlocks = (
     .filter(value => value.length > 0)
     .join('\n\n')
 
-/** Serializes Foldocs' deterministic MDX AST into portable Markdown. */
+/** Serializes Effectpress' deterministic MDX AST into portable Markdown. */
 export const documentToMarkdown = (
   document: Document,
   options: MarkdownSerializeOptions = {},

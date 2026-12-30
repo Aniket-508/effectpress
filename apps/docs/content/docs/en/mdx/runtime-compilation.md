@@ -5,13 +5,13 @@ description: Compile one Markdown or deterministic MDX document directly in Node
 
 # Standalone compilation
 
-Use `foldocs-mdx/compiler` when a script, importer, test, or content adapter needs
+Use `effectpress-mdx/compiler` when a script, importer, test, or content adapter needs
 the typed compiler without starting Vite.
 
 ## Node.js
 
 ```ts
-import { compile } from 'foldocs-mdx/compiler'
+import { compile } from 'effectpress-mdx/compiler'
 import { readFile } from 'node:fs/promises'
 
 const filePath = 'content/docs/reference.md'
@@ -28,7 +28,7 @@ The same API works in Bun. Source text can come from `Bun.file()`, an HTTP
 response, a database, or any other build-time input.
 
 ```ts
-import { compile } from 'foldocs-mdx/compiler'
+import { compile } from 'effectpress-mdx/compiler'
 
 const filePath = 'content/docs/reference.md'
 const page = await compile(await Bun.file(filePath).text(), { filePath })
@@ -37,7 +37,7 @@ const page = await compile(await Bun.file(filePath).text(), { filePath })
 ## Optional highlighting
 
 Pass `highlight: true` to use the built-in Shiki highlighter, or provide
-`highlightCode` for a compiler-aware integration such as `@foldocs/twoslash`.
+`highlightCode` for a compiler-aware integration such as `@effectpress/twoslash`.
 
 ## Scope
 

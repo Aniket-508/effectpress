@@ -25,7 +25,7 @@ describe('landing configuration', () => {
       landing: {
         sections: ['hero', 'features', 'cta'],
         headline: 'Own your documentation.',
-        command: 'pnpm create foldocs@latest docs',
+        command: 'pnpm create effectpress@latest docs',
         footer: {
           author: 'Aniket',
           copyright: '© 2026 Tarkaworks',
@@ -36,7 +36,7 @@ describe('landing configuration', () => {
     expect(config.landing).toMatchObject({
       sections: ['hero', 'features', 'cta'],
       headline: 'Own your documentation.',
-      command: 'pnpm create foldocs@latest docs',
+      command: 'pnpm create effectpress@latest docs',
       footer: {
         author: 'Aniket',
         copyright: '© 2026 Tarkaworks',

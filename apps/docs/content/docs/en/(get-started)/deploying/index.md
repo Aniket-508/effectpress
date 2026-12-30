@@ -1,12 +1,12 @@
 ---
 title: Deploying
-description: Publish the prerendered Foldocs output to any static-capable platform.
+description: Publish the prerendered Effectpress output to any static-capable platform.
 index: true
 ---
 
 # Deploying
 
-Foldocs production output is a static directory. Every route has complete HTML,
+Effectpress production output is a static directory. Every route has complete HTML,
 so deployment requires an asset host rather than a long-running application
 server.
 
@@ -20,8 +20,8 @@ Generated projects are host-neutral by default. Choose a provider during
 scaffolding only when you want its deployment files:
 
 ```sh
-pnpm create foldocs@latest my-docs --deployment vercel
-pnpm create foldocs@latest my-docs --deployment cloudflare
+pnpm create effectpress@latest my-docs --deployment vercel
+pnpm create effectpress@latest my-docs --deployment cloudflare
 ```
 
 Omit `--deployment` to receive no provider-specific dependency, script, or

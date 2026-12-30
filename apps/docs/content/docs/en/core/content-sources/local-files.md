@@ -5,11 +5,11 @@ description: Compile Markdown and MDX from the configured content directory.
 
 # Local files
 
-Local files are the default Foldocs source. Configure the directory once and
+Local files are the default Effectpress source. Configure the directory once and
 the Vite plugin discovers pages, locale variants, folder metadata, and assets.
 
 ```ts
-import { defineConfig } from 'foldocs'
+import { defineConfig } from 'effectpress'
 
 export default defineConfig({
   content: {

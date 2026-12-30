@@ -1,4 +1,3 @@
-import { type Html, type HtmlBuilder } from 'foldkit/html'
 import type {
   Block,
   BlockComponent,
@@ -7,10 +6,11 @@ import type {
   Document as MdxDocument,
   PackageManager,
   TableRow,
-} from 'foldocs-mdx'
+} from 'effectpress-mdx'
+import { type Html, type HtmlBuilder } from 'foldkit/html'
 
+import type { TocItem } from '@effectpress/content'
 import * as FoldkitMarkdown from '@foldkit/markdown'
-import type { TocItem } from '@foldocs/content'
 
 import { icons, navigationIconSvg } from './icons.js'
 
