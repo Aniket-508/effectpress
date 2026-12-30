@@ -137,6 +137,9 @@ const renderComponent = (
   component: BlockComponent,
   options: MarkdownSerializeOptions,
 ): string => {
+  if (['Files', 'Folder', 'File'].includes(component.name))
+    return renderFileTree(component, options)
+
   const body = renderBlocks(component.blocks, options)
   const title = component.attributes.title
 
@@ -156,9 +159,6 @@ const renderComponent = (
   }
 
   if (component.name === 'MdxModule') return ''
-
-  if (['Files', 'Folder', 'File'].includes(component.name))
-    return renderFileTree(component, options)
 
   if (body.length > 0)
     return title === undefined ? body : `**${title}**\n\n${body}`
