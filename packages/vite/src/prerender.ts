@@ -28,7 +28,7 @@ import { type HtmlBuilder, inertHtml } from 'foldkit/html'
 
 import type { PageMetadata } from '@effectpress/content'
 
-import { markdownAssetPath } from './markdown.js'
+import { markdownAssetPath } from './markdown-path.js'
 
 export interface PrerenderPage {
   readonly metadata: PageMetadata

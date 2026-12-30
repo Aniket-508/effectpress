@@ -11,6 +11,9 @@ import {
   type ComponentViews,
   componentMarkdownRenderer,
 } from './component-markdown.js'
+import { markdownAssetPath, trimPath } from './markdown-path.js'
+
+export { markdownAssetPath }
 
 export interface MarkdownPage {
   readonly metadata: PageMetadata
@@ -74,19 +77,6 @@ const pageMarkdownFrontmatter = (
   const [open, close] =
     options.fencedFrontmatter === true ? ['```yaml', '```'] : ['---', '---']
   return `${open}\n${lines.join('\n')}\n${close}\n`
-}
-
-const trimPath = (pathname: string): string => {
-  if (pathname === '/') return pathname
-  return pathname.replace(/\/+$/u, '')
-}
-
-/** Foldkit convention: `/guide` -> `guide.md`, `/` -> `index.md`. */
-export const markdownAssetPath = (urlPath: string): string => {
-  const pathname = trimPath(urlPath.split(/[?#]/u, 1)[0] ?? urlPath)
-  return pathname === '/'
-    ? 'index.md'
-    : `${pathname.replace(/^\/+|\/+$/gu, '')}.md`
 }
 
 /** Resolves an appended `.md` URL back to its documentation route. */
