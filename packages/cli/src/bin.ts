@@ -1,13 +1,18 @@
 #!/usr/bin/env node
 
 import { Effect } from 'effect'
+import { promises as fs } from 'node:fs'
+import path from 'node:path'
 
 import {
   type Customization,
   type RegistryComponent,
   addComponents,
+  audit,
   check,
   customize,
+  eval_,
+  formatEvalReport,
   generateTree,
   preview,
 } from './index.js'
@@ -23,6 +28,15 @@ Usage:
               [--output <file>] [--force]
   effectpress tree <directory> [output.mdx|output.tsx] [--hidden]
   effectpress preview [directory|file] [--host <host>] [--port <port>]
+  effectpress audit [root] [--content <directory>] [--base-path <path>]
+                    [--locales <en,es>] [--fallback-locale <locale>]
+                    [--no-links] [--no-seo] [--no-accessibility]
+                    [--no-performance] [--no-security] [--json]
+  effectpress eval [root] --endpoint <url> [--api-key <key>]
+                   [--content <directory>] [--base-path <path>]
+                   [--locales <en,es>] [--fallback-locale <locale>]
+                   [--concurrency <count>] [--format <json|markdown|html>]
+                   [--output <file>]
 
 Commands:
   check  Compile every page and report duplicate routes and broken local links
@@ -30,6 +44,8 @@ Commands:
   add  Install editable Foldkit component views into your project
   tree  Generate a Files component from a directory
   preview  Serve Markdown and deterministic MDX with live reload-on-refresh
+  audit  Review content, links, SEO, accessibility, performance, and security
+  eval  Evaluate documentation quality with an OpenAI-compatible endpoint
 `
 
 const args = process.argv.slice(2)
@@ -43,7 +59,9 @@ if (
   args[0] !== 'customize' &&
   args[0] !== 'add' &&
   args[0] !== 'tree' &&
-  args[0] !== 'preview'
+  args[0] !== 'preview' &&
+  args[0] !== 'audit' &&
+  args[0] !== 'eval'
 ) {
   process.stderr.write(`${help}\nUnknown command: ${args[0] ?? ''}\n`)
   process.exit(1)
@@ -52,6 +70,139 @@ if (
 const valueAfter = (flag: string): string | undefined => {
   const index = args.indexOf(flag)
   return index === -1 ? undefined : args[index + 1]
+}
+
+const localesAfter = (): ReadonlyArray<string> | undefined =>
+  valueAfter('--locales')
+    ?.split(',')
+    .map(locale => locale.trim())
+    .filter(Boolean)
+
+const commandRoot = (): string | undefined =>
+  args.slice(1).find((argument, index, list) => {
+    if (argument.startsWith('-')) return false
+    const previous = list[index - 1]
+    return ![
+      '--content',
+      '--base-path',
+      '--locales',
+      '--fallback-locale',
+      '--endpoint',
+      '--api-key',
+      '--concurrency',
+      '--format',
+      '--output',
+    ].includes(previous ?? '')
+  })
+
+if (args[0] === 'audit') {
+  try {
+    const result = await Effect.runPromise(
+      audit({
+        ...(commandRoot() === undefined ? {} : { root: commandRoot()! }),
+        ...(valueAfter('--content') === undefined
+          ? {}
+          : { contentDir: valueAfter('--content')! }),
+        ...(valueAfter('--base-path') === undefined
+          ? {}
+          : { basePath: valueAfter('--base-path')! }),
+        ...(localesAfter() === undefined ? {} : { locales: localesAfter()! }),
+        ...(valueAfter('--fallback-locale') === undefined
+          ? {}
+          : { fallbackLocale: valueAfter('--fallback-locale')! }),
+        checkLinks: !args.includes('--no-links'),
+        checkSeo: !args.includes('--no-seo'),
+        checkAccessibility: !args.includes('--no-accessibility'),
+        checkPerformance: !args.includes('--no-performance'),
+        checkSecurity: !args.includes('--no-security'),
+      }),
+    )
+    if (args.includes('--json')) {
+      process.stdout.write(`${JSON.stringify(result, null, 2)}\n`)
+    } else {
+      for (const issue of result.issues) {
+        process.stderr.write(
+          `${(issue.impact ?? issue.level).toUpperCase()} ${issue.category} ${issue.file}: ${issue.message}\n`,
+        )
+      }
+      process.stdout.write(
+        `${result.valid ? '✓' : '✗'} Audited ${String(result.pages)} documentation pages: ${String(result.summary.critical)} critical, ${String(result.summary.serious)} serious, ${String(result.summary.moderate)} moderate, ${String(result.summary.minor)} minor.\n`,
+      )
+    }
+    process.exit(result.valid ? 0 : 1)
+  } catch (error) {
+    process.stderr.write(
+      `${error instanceof Error ? error.message : String(error)}\n`,
+    )
+    process.exit(1)
+  }
+}
+
+if (args[0] === 'eval') {
+  const format = valueAfter('--format') ?? 'markdown'
+  if (!['json', 'markdown', 'html'].includes(format)) {
+    process.stderr.write(
+      `Unknown report format: ${format}. Choose json, markdown, or html.\n`,
+    )
+    process.exit(1)
+  }
+  const concurrencyValue = valueAfter('--concurrency')
+  const concurrency =
+    concurrencyValue === undefined
+      ? undefined
+      : Number.parseInt(concurrencyValue, 10)
+  if (
+    concurrency !== undefined &&
+    (!Number.isInteger(concurrency) || concurrency <= 0)
+  ) {
+    process.stderr.write('--concurrency must be a positive integer.\n')
+    process.exit(1)
+  }
+  try {
+    const report = await Effect.runPromise(
+      eval_({
+        ...(commandRoot() === undefined ? {} : { root: commandRoot()! }),
+        ...(valueAfter('--content') === undefined
+          ? {}
+          : { contentDir: valueAfter('--content')! }),
+        ...(valueAfter('--base-path') === undefined
+          ? {}
+          : { basePath: valueAfter('--base-path')! }),
+        ...(localesAfter() === undefined ? {} : { locales: localesAfter()! }),
+        ...(valueAfter('--fallback-locale') === undefined
+          ? {}
+          : { fallbackLocale: valueAfter('--fallback-locale')! }),
+        ...(valueAfter('--endpoint') === undefined
+          ? {}
+          : { endpoint: valueAfter('--endpoint')! }),
+        ...(valueAfter('--api-key') === undefined
+          ? {}
+          : { apiKey: valueAfter('--api-key')! }),
+        ...(concurrency === undefined ? {} : { concurrency }),
+        format: format as 'json' | 'markdown' | 'html',
+        ...(valueAfter('--output') === undefined
+          ? {}
+          : { output: valueAfter('--output')! }),
+      }),
+    )
+    const source = formatEvalReport(
+      report,
+      format as 'json' | 'markdown' | 'html',
+    )
+    const output = valueAfter('--output')
+    if (output === undefined) process.stdout.write(`${source}\n`)
+    else {
+      await fs.mkdir(path.dirname(path.resolve(output)), { recursive: true })
+      await fs.writeFile(output, source, 'utf8')
+      process.stdout.write(`✓ ${output}\n`)
+    }
+    process.exit(report.failed === 0 ? 0 : 1)
+  } catch (error) {
+    process.stderr.write(
+      `${error instanceof Error ? error.message : String(error)}\n`,
+    )
+    process.exit(1)
+  }
 }
 
 if (args[0] === 'tree') {
@@ -214,10 +365,7 @@ if (args[0] === 'customize') {
     },
   )
 } else {
-  const locales = valueAfter('--locales')
-    ?.split(',')
-    .map(locale => locale.trim())
-    .filter(Boolean)
+  const locales = localesAfter()
 
   Effect.runPromise(
     check({

@@ -137,4 +137,103 @@ describe('SEO configuration', () => {
       }),
     ).toThrow(/must include `%s`/u)
   })
+
+  it('resolves agent discovery and Content-Signal policy defaults', () => {
+    const defaults = resolveConfig({ site: { title: 'Docs' } })
+    expect(defaults.seo).toMatchObject({
+      agentReadability: true,
+      contentSignals: { search: true, aiInput: true, aiTrain: true },
+      robots: { enabled: true },
+    })
+    expect(defaults.agentManifest).toBe(true)
+
+    const restricted = resolveConfig({
+      site: { title: 'Docs' },
+      seo: {
+        agentReadability: false,
+        contentSignals: { aiTrain: false },
+        robots: { enabled: false },
+      },
+    })
+    expect(restricted.seo.contentSignals).toEqual({
+      search: true,
+      aiInput: true,
+      aiTrain: false,
+    })
+    expect(restricted.seo.robots.enabled).toBe(false)
+    expect(restricted.agentManifest).toBe(false)
+
+    const omitted = resolveConfig({
+      site: { title: 'Docs' },
+      seo: { contentSignals: false },
+    })
+    expect(omitted.seo.contentSignals).toBe(false)
+  })
+})
+
+describe('agent and redirect configuration', () => {
+  it('normalizes custom redirects and structured llms settings', () => {
+    const config = resolveConfig({
+      site: { title: 'Docs' },
+      llms: { enabled: false },
+      redirects: [
+        { from: 'old', to: '/new' },
+        { from: '/temporary', to: 'https://example.com', status: 307 },
+      ],
+    })
+
+    expect(config.llms).toBe(false)
+    expect(config.redirects).toEqual({
+      enabled: true,
+      rules: [
+        { from: '/old', to: '/new', status: 301 },
+        {
+          from: '/temporary',
+          to: 'https://example.com',
+          status: 307,
+        },
+      ],
+    })
+  })
+
+  it('refuses duplicate redirects and private Web Bot Auth keys', () => {
+    expect(() =>
+      resolveConfig({
+        site: { title: 'Docs' },
+        redirects: [
+          { from: '/old', to: '/new' },
+          { from: 'old', to: '/other' },
+        ],
+      }),
+    ).toThrow(/redirect source.*duplicated/iu)
+
+    expect(() =>
+      resolveConfig({
+        site: { title: 'Docs' },
+        ai: {
+          webBotAuth: {
+            keys: [{ kty: 'OKP', crv: 'Ed25519', x: 'public', d: 'private' }],
+          },
+        },
+      }),
+    ).toThrow(/private JWK material/iu)
+  })
+
+  it('validates agent paths, MCP routes, and redirect statuses at runtime', () => {
+    expect(() =>
+      resolveConfig({ site: { title: 'Docs' }, ai: { skills: '  ' } }),
+    ).toThrow(/ai\.skills must not be empty/u)
+    expect(() =>
+      resolveConfig({
+        site: { title: 'Docs' },
+        ai: { mcp: { route: 'mcp' } },
+      }),
+    ).toThrow(/root-relative path/u)
+    expect(() =>
+      resolveConfig({
+        site: { title: 'Docs' },
+        redirects: [{ from: '/old', to: '/new', status: 303 as 301 }],
+      }),
+    ).toThrow(/unsupported status 303/u)
+  })
 })

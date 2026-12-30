@@ -1,7 +1,7 @@
 ---
 title: 'DocsProgramOptions'
 description: 'Options accepted by `createDocsProgram`, built from the resolved config and `virtual:effectpress`.'
-order: 10
+order: 12
 tags:
   - TypeScript
   - 'Interface'
@@ -28,7 +28,7 @@ export interface DocsProgramOptions {
   readonly layoutPreset?: LayoutPreset
   readonly landing?: ResolvedLandingConfig
   readonly banner?: BannerConfig | undefined
-  readonly feedback?: FeedbackConfig | undefined
+  readonly feedback?: false | FeedbackConfig
   readonly i18n?: ResolvedI18nConfig
   readonly basePath?: string
   readonly search?: SearchClient
@@ -36,6 +36,8 @@ export interface DocsProgramOptions {
   readonly ai?: Readonly<{
     readonly client: AiClient
   }>
+  /** Optional Streamable HTTP MCP server advertised by the documentation site. */
+  readonly mcp?: ResolvedEffectpressConfig['ai']['mcp']
   readonly markdown?: boolean
   /** Typed `.md` directive views produced by @foldkit/markdown `islandsFor`. */
   readonly islands?: MarkdownIslands

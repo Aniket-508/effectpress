@@ -1,7 +1,7 @@
 ---
 title: 'EffectpressConfig'
 description: 'The author-facing site configuration accepted by `defineConfig`.'
-order: 11
+order: 13
 tags:
   - TypeScript
   - 'Interface'
@@ -30,7 +30,7 @@ export interface EffectpressConfig {
   }
   readonly landing?: LandingConfig
   readonly banner?: BannerConfig
-  readonly feedback?: FeedbackConfig
+  readonly feedback?: false | FeedbackConfig
   readonly llms?:
     | boolean
     | {
@@ -55,10 +55,46 @@ export interface EffectpressConfig {
     readonly staticIndex?: boolean
   }
   /** Optional embedded assistant backed by a server-side endpoint. */
-  readonly ai?:
-    | false
+  readonly ai?: false | AiConfig
+  readonly headers?: boolean
+  readonly redirects?: boolean | ReadonlyArray<RedirectConfig>
+  readonly agentManifest?: boolean
+  readonly fonts?: {
+    readonly sans?: string | string[]
+    readonly mono?: string | string[]
+  }
+  readonly frontmatter?: {
+    readonly extend?: (
+      base: Readonly<Record<string, unknown>>,
+    ) => Readonly<Record<string, unknown>>
+  }
+  readonly images?: {
+    readonly optimize?: boolean
+    readonly formats?: ReadonlyArray<'webp' | 'avif' | 'png' | 'jpeg'>
+    readonly sizes?: ReadonlyArray<number>
+  }
+  readonly comments?:
     | {
-        readonly endpoint?: string
+        readonly provider: 'giscus' | 'utterances'
+        readonly repo: string
+        readonly repoId: string
+        readonly category?: string
+        readonly categoryId?: string
+        readonly mapping?: 'url' | 'title' | 'og:title' | 'specific' | 'number'
+        readonly reactions?: boolean
+        readonly inputPosition?: 'top' | 'bottom'
+        readonly theme?:
+          'light' | 'dark' | 'preferred_color_scheme' | 'transparent'
+        readonly lang?: string
       }
+    | false
+  readonly analytics?:
+    | {
+        readonly provider: 'vercel' | 'plausible' | 'umami' | 'posthog' | 'ga4'
+        readonly domain?: string
+        readonly apiHost?: string
+        readonly measurementId?: string
+      }
+    | false
 }
 ```

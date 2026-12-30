@@ -1,0 +1,22 @@
+---
+title: 'RedirectConfig'
+description: 'Interface RedirectConfig.'
+order: 49
+tags:
+  - TypeScript
+  - 'Interface'
+---
+
+# RedirectConfig
+
+Interface RedirectConfig.
+
+**Interface** · `config`
+
+```ts twoslash
+export interface RedirectConfig {
+  readonly from: string
+  readonly to: string
+  readonly status?: 301 | 302 | 307 | 308
+}
+```

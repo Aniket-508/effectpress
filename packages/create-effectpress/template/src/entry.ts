@@ -43,6 +43,7 @@ const program = createDocsProgram({
   seo,
   site: siteConfig,
   markdown,
+  mcp: ai.mcp,
   islands: markdownIslands,
   components: mdxComponents,
   searchIndexUrls,

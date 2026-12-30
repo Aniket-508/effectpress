@@ -9,6 +9,8 @@
     "create-effectpress",
     "---Commands---",
     "check",
+    "audit",
+    "eval",
     "customize",
     "add",
     "tree",

@@ -1,7 +1,7 @@
 ---
 title: 'SeoConfig'
 description: 'Variable SeoConfig.'
-order: 57
+order: 62
 tags:
   - TypeScript
   - 'Variable'
@@ -41,10 +41,26 @@ export declare const SeoConfig: S.Struct<{
   readonly twitterCreator: S.optionalKey<S.String>
   readonly robots: S.optionalKey<
     S.Struct<{
+      readonly enabled: S.optionalKey<S.Boolean>
       readonly index: S.optionalKey<S.Boolean>
       readonly follow: S.optionalKey<S.Boolean>
     }>
   >
+  /** robots.txt Content-Signal declarations for search, inference, and training. */
+  readonly contentSignals: S.optionalKey<
+    S.Union<
+      readonly [
+        S.Boolean,
+        S.Struct<{
+          readonly search: S.optionalKey<S.Boolean>
+          readonly aiInput: S.optionalKey<S.Boolean>
+          readonly aiTrain: S.optionalKey<S.Boolean>
+        }>,
+      ]
+    >
+  >
+  /** Emit agent-readability.json. Enabled by default. */
+  readonly agentReadability: S.optionalKey<S.Boolean>
   readonly jsonLd: S.optionalKey<S.Boolean>
 }>
 export type SeoConfig = typeof SeoConfig.Type

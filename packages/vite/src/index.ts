@@ -13,6 +13,7 @@ import {
   openGraphLocale,
   resolveConfig,
   robotsContent,
+  robotsTxt,
 } from 'effectpress-core'
 import {
   type CodeHighlighter,
@@ -38,6 +39,26 @@ import {
 } from '@effectpress/content'
 import { generateTypeTable, transpileTypeScript } from '@effectpress/typescript'
 
+import {
+  agentSkillsDirectory,
+  agentSkillsIndexPath,
+  apiCatalogPath,
+  apiCatalogType,
+  collectAgentSkills,
+  makeAgentReadability,
+  makeAgentSkillsIndex,
+  makeApiCatalog,
+  makeHomeLinkHeader,
+  makeMcpDiscovery,
+  makeMcpServerCard,
+  makeSignaturesDirectory,
+  makeWebMcpScript,
+  markdownTokenCount,
+  mcpDiscoveryPath,
+  mcpServerCardPath,
+  signaturesDirectoryPath,
+  signaturesDirectoryType,
+} from './agents.js'
 import type { ComponentViews } from './component-markdown.js'
 import {
   type LandingProvenance,
@@ -64,6 +85,26 @@ export {
   markdownAssetPath,
   pageUrlFromMarkdownPath,
 } from './markdown.js'
+export {
+  apiCatalogPath,
+  apiCatalogType,
+  agentSkillsDirectory,
+  agentSkillsIndexPath,
+  collectAgentSkills,
+  makeApiCatalog,
+  makeAgentReadability,
+  makeAgentSkillsIndex,
+  makeHomeLinkHeader,
+  makeMcpDiscovery,
+  makeMcpServerCard,
+  makeSignaturesDirectory,
+  makeWebMcpScript,
+  mcpDiscoveryPath,
+  mcpServerCardPath,
+  markdownTokenCount,
+  signaturesDirectoryPath,
+  signaturesDirectoryType,
+} from './agents.js'
 export { defaultOgImageTemplate, renderOgImage } from './og.js'
 export {
   prerenderRouteHtml,
@@ -523,7 +564,30 @@ const headTags = (
   const image = socialImageUrl(config)
   const imageAlt = `${site.title} social preview`
   const robotDirectives = robotsContent(config.seo)
+  const fontStyles = [
+    config.fonts.sans.length > 0
+      ? `--fd-font-sans: ${config.fonts.sans.join(', ')};`
+      : '',
+    config.fonts.mono.length > 0
+      ? `--fd-font-mono: ${config.fonts.mono.join(', ')};`
+      : '',
+  ]
+    .filter(Boolean)
+    .join(' ')
+  const hasCustomFonts =
+    fontStyles.length > 0 &&
+    fontStyles !==
+      '--fd-font-sans: Inter, sans-serif; --fd-font-mono: JetBrains Mono, monospace;'
   return [
+    ...(hasCustomFonts
+      ? [
+          {
+            tag: 'style' as const,
+            children: `:root { ${fontStyles} }`,
+            injectTo: 'head' as const,
+          },
+        ]
+      : []),
     ...(site.description === undefined
       ? []
       : [
@@ -704,6 +768,148 @@ const headTags = (
           },
         ]
       : []),
+    ...(config.analytics.enabled && config.analytics.provider === 'plausible'
+      ? [
+          {
+            tag: 'script',
+            attrs: {
+              defer: '',
+              'data-domain': config.analytics.domain ?? '',
+              src: 'https://plausible.io/js/script.js',
+            },
+            injectTo: 'head' as const,
+          },
+        ]
+      : []),
+    ...(config.analytics.enabled && config.analytics.provider === 'umami'
+      ? [
+          {
+            tag: 'script',
+            attrs: {
+              defer: '',
+              'data-website-id': config.analytics.domain ?? '',
+              src: `${config.analytics.apiHost ?? 'https://umami.example.com'}/script.js`,
+            },
+            injectTo: 'head' as const,
+          },
+        ]
+      : []),
+    ...(config.analytics.enabled && config.analytics.provider === 'ga4'
+      ? [
+          {
+            tag: 'script',
+            attrs: {
+              async: '',
+              src: `https://www.googletagmanager.com/gtag/js?id=${config.analytics.measurementId ?? ''}`,
+            },
+            injectTo: 'head' as const,
+          },
+          {
+            tag: 'script',
+            children: `window.dataLayer = window.dataLayer || [];
+function gtag(){dataLayer.push(arguments);}
+gtag('js', new Date());
+gtag('config', '${config.analytics.measurementId ?? ''}');`,
+            injectTo: 'head' as const,
+          },
+        ]
+      : []),
+    ...(config.ai.webmcp
+      ? [
+          {
+            tag: 'script',
+            children: makeWebMcpScript({
+              searchIndex: `/${searchIndexAssetPath(
+                config.i18n.enabled,
+                config.i18n.defaultLocale,
+              )}`,
+              llms: '/llms.txt',
+            }),
+            injectTo: 'body' as const,
+          },
+        ]
+      : []),
+    {
+      tag: 'script',
+      children: `(function(){
+        try {
+          var tabs = JSON.parse(localStorage.getItem('fd-tabs') || '{}');
+          var groups = document.querySelectorAll('[data-tab-group]');
+          groups.forEach(function(group) {
+            var groupId = group.getAttribute('data-tab-group');
+            if (groupId && tabs[groupId]) {
+              var buttons = group.querySelectorAll('[data-tab-value]');
+              buttons.forEach(function(btn) {
+                if (btn.getAttribute('data-tab-value') === tabs[groupId]) {
+                  btn.click();
+                }
+              });
+            }
+          });
+          var observer = new MutationObserver(function() {
+            var groups = document.querySelectorAll('[data-tab-group]');
+            groups.forEach(function(group) {
+              var groupId = group.getAttribute('data-tab-group');
+              if (groupId) {
+                var active = group.querySelector('[aria-selected="true"]');
+                if (active) {
+                  tabs[groupId] = active.getAttribute('data-tab-value');
+                  localStorage.setItem('fd-tabs', JSON.stringify(tabs));
+                }
+              }
+            });
+          });
+          document.addEventListener('click', function(e) {
+            var btn = e.target.closest('[data-tab-value]');
+            if (btn) {
+              var group = btn.closest('[data-tab-group]');
+              if (group) {
+                var groupId = group.getAttribute('data-tab-group');
+                if (groupId) {
+                  tabs[groupId] = btn.getAttribute('data-tab-value');
+                  localStorage.setItem('fd-tabs', JSON.stringify(tabs));
+                }
+              }
+            }
+          });
+        } catch(e) {}
+      })();`,
+      injectTo: 'body' as const,
+    },
+    {
+      tag: 'script',
+      children: `(function(){
+        try {
+          var tocLinks = document.querySelectorAll('.fd-toc a');
+          if (tocLinks.length === 0) return;
+          var headings = [];
+          tocLinks.forEach(function(link) {
+            var id = link.getAttribute('href');
+            if (id && id.startsWith('#')) {
+              var heading = document.getElementById(id.slice(1));
+              if (heading) headings.push({ el: heading, link: link });
+            }
+          });
+          if (headings.length === 0) return;
+          var currentActive = null;
+          var observer = new IntersectionObserver(function(entries) {
+            entries.forEach(function(entry) {
+              if (entry.isIntersecting) {
+                var item = headings.find(function(h) { return h.el === entry.target; });
+                if (item) {
+                  if (currentActive) currentActive.link.classList.remove('fd-toc-active');
+                  item.link.classList.add('fd-toc-active');
+                  currentActive = item;
+                }
+              }
+            });
+          }, { rootMargin: '-80px 0px -80% 0px', threshold: 0 });
+          headings.forEach(function(item) { observer.observe(item.el); });
+          window.addEventListener('beforeunload', function() { observer.disconnect(); });
+        } catch(e) {}
+      })();`,
+      injectTo: 'body' as const,
+    },
   ]
 }
 
@@ -761,6 +967,7 @@ const markdownOptionsFor = (
   return {
     components,
     islands,
+    serializers: config.ai.markdownComponents,
     frontmatter: config.llmsFrontmatter,
     ...(breadcrumbs === undefined ? {} : { breadcrumbs }),
     ...(version === undefined ? {} : { version }),
@@ -851,6 +1058,7 @@ export const makeLlmsIndex = (
   const fullPath = config.i18n.enabled
     ? `/${locale}/llms-full.txt`
     : '/llms-full.txt'
+  const generated = new Date().toISOString().slice(0, 10)
   const header = [
     `# ${config.site.title}`,
     config.site.description === undefined
@@ -1406,12 +1614,21 @@ export const effectpress = (options: EffectpressPluginOptions): Plugin => {
       }
       response.statusCode = 200
       response.setHeader('Content-Type', 'text/markdown; charset=utf-8')
+      response.setHeader('Vary', 'Accept')
       response.setHeader(
         'Content-Language',
         page?.metadata.sourceLocale ??
           landingLocale ??
           config.i18n.defaultLocale,
       )
+      response.setHeader(
+        'X-Markdown-Tokens',
+        String(markdownTokenCount(markdown)),
+      )
+      if (pageUrl === '/') {
+        const link = makeHomeLinkHeader(config)
+        if (link.length > 0) response.setHeader('Link', link)
+      }
       response.setHeader('X-Content-Type-Options', 'nosniff')
       response.setHeader('Content-Length', String(Buffer.byteLength(markdown)))
       response.end(request.method === 'HEAD' ? undefined : markdown)
@@ -1560,6 +1777,11 @@ export const effectpress = (options: EffectpressPluginOptions): Plugin => {
       }
       response.statusCode = 200
       response.setHeader('Content-Type', 'text/html; charset=utf-8')
+      response.setHeader('Vary', 'Accept')
+      if (pathname === '/') {
+        const link = makeHomeLinkHeader(config)
+        if (link.length > 0) response.setHeader('Link', link)
+      }
       response.setHeader('X-Content-Type-Options', 'nosniff')
       response.setHeader('Content-Length', String(source.byteLength))
       response.end(request.method === 'HEAD' ? undefined : source)
@@ -1590,6 +1812,13 @@ export const effectpress = (options: EffectpressPluginOptions): Plugin => {
     configureServer(server) {
       server.watcher.add(contentRoot)
       server.middlewares.use((request, response, next) => {
+        const pathname = new URL(request.url ?? '/', 'http://effectpress.local')
+          .pathname
+        if (path.extname(pathname) === '') response.setHeader('Vary', 'Accept')
+        if (pathname === '/') {
+          const link = makeHomeLinkHeader(config)
+          if (link.length > 0) response.setHeader('Link', link)
+        }
         void serveContentAsset(request, response, assetError => {
           if (assetError !== undefined) {
             next(assetError)
@@ -1784,11 +2013,30 @@ export const effectpress = (options: EffectpressPluginOptions): Plugin => {
             locale,
             joinUrl(config.basePath, publicPath),
           )
-          this.emitFile({
-            type: 'asset',
-            fileName: url.replace(/^\/+/, ''),
-            source: await fs.readFile(file),
-          })
+          const isImage = /\.(png|jpe?g|gif|webp|avif)$/i.test(file)
+          if (isImage && config.images.optimize) {
+            const sharp = await import('sharp')
+            const imageBuffer = await fs.readFile(file)
+            const optimized = await sharp
+              .default(imageBuffer)
+              .resize({
+                width: config.images.sizes[config.images.sizes.length - 1],
+                withoutEnlargement: true,
+              })
+              .webp({ quality: 80 })
+              .toBuffer()
+            this.emitFile({
+              type: 'asset',
+              fileName: url.replace(/^\/+/, '').replace(/\.[^.]+$/, '.webp'),
+              source: optimized,
+            })
+          } else {
+            this.emitFile({
+              type: 'asset',
+              fileName: url.replace(/^\/+/, ''),
+              source: await fs.readFile(file),
+            })
+          }
         }
       }
       if (config.search.staticIndex) {
@@ -1921,6 +2169,56 @@ export const effectpress = (options: EffectpressPluginOptions): Plugin => {
             ),
           })
         }
+      }
+      if (config.ai.skills !== undefined) {
+        const collected = await collectAgentSkills(
+          path.resolve(viteConfig.root, config.ai.skills),
+        )
+        for (const warning of collected.warnings) this.warn(warning)
+        for (const skill of collected.skills) {
+          this.emitFile({
+            type: 'asset',
+            fileName: `${agentSkillsDirectory}/${skill.path}`,
+            source: skill.content,
+          })
+        }
+        this.emitFile({
+          type: 'asset',
+          fileName: agentSkillsIndexPath,
+          source: makeAgentSkillsIndex(collected.skills),
+        })
+      }
+      const signaturesDirectory = makeSignaturesDirectory(config)
+      if (signaturesDirectory !== undefined) {
+        this.emitFile({
+          type: 'asset',
+          fileName: signaturesDirectoryPath,
+          source: signaturesDirectory,
+        })
+      }
+      const mcpDiscovery = makeMcpDiscovery(config)
+      const mcpServerCard = makeMcpServerCard(config)
+      const apiCatalog = makeApiCatalog(config)
+      if (mcpDiscovery !== undefined) {
+        this.emitFile({
+          type: 'asset',
+          fileName: mcpDiscoveryPath,
+          source: mcpDiscovery,
+        })
+      }
+      if (mcpServerCard !== undefined) {
+        this.emitFile({
+          type: 'asset',
+          fileName: mcpServerCardPath,
+          source: mcpServerCard,
+        })
+      }
+      if (apiCatalog !== undefined) {
+        this.emitFile({
+          type: 'asset',
+          fileName: apiCatalogPath,
+          source: apiCatalog,
+        })
       }
       if (config.rss.enabled) {
         if (config.site.baseUrl === undefined) {
@@ -2062,16 +2360,135 @@ export const effectpress = (options: EffectpressPluginOptions): Plugin => {
             fileName: 'sitemap.xml',
             source: `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n${urls}\n</urlset>\n`,
           })
+        }
+      }
+      if (config.seo.robots.enabled) {
+        this.emitFile({
+          type: 'asset',
+          fileName: 'robots.txt',
+          source: robotsTxt(
+            config.seo,
+            config.sitemap && config.site.baseUrl !== undefined
+              ? absoluteUrl(config.site.baseUrl, '/sitemap.xml')
+              : undefined,
+            config.llms && config.site.baseUrl !== undefined
+              ? absoluteUrl(config.site.baseUrl, '/llms.txt')
+              : undefined,
+          ),
+        })
+      }
+      const homeLinkHeader = makeHomeLinkHeader(config)
+      if (
+        config.headers ||
+        homeLinkHeader.length > 0 ||
+        config.ai.skills !== undefined ||
+        signaturesDirectory !== undefined ||
+        mcpDiscovery !== undefined
+      ) {
+        this.emitFile({
+          type: 'asset',
+          fileName: '_headers',
+          source: [
+            '/*',
+            '  X-Frame-Options: DENY',
+            '  X-Content-Type-Options: nosniff',
+            '  Referrer-Policy: strict-origin-when-cross-origin',
+            '  Permissions-Policy: camera=(), microphone=(), geolocation=()',
+            '',
+            ...(homeLinkHeader.length === 0
+              ? []
+              : ['/', `  Link: ${homeLinkHeader}`, '  Vary: Accept', '']),
+            '/assets/*',
+            '  Cache-Control: public, max-age=31536000, immutable',
+            '',
+            '*.html',
+            '  Cache-Control: public, max-age=0, must-revalidate',
+            '',
+            '/*.txt',
+            '  Content-Type: text/plain; charset=utf-8',
+            '  Cache-Control: public, max-age=3600',
+            '',
+            '/*.xml',
+            '  Content-Type: application/xml; charset=utf-8',
+            '  Cache-Control: public, max-age=3600',
+            '',
+            '/llms-full.txt',
+            '  Cache-Control: public, max-age=3600',
+            '  X-Robots-Tag: index',
+            '',
+            '/*.md',
+            '  Content-Type: text/markdown; charset=utf-8',
+            '  Vary: Accept',
+            ...(config.ai.skills === undefined
+              ? []
+              : [
+                  '',
+                  `/${agentSkillsDirectory}/*.tar.gz`,
+                  '  Content-Type: application/gzip',
+                  `/${agentSkillsDirectory}/*/SKILL.md`,
+                  '  Content-Type: text/markdown; charset=utf-8',
+                ]),
+            ...(signaturesDirectory === undefined
+              ? []
+              : [
+                  '',
+                  `/${signaturesDirectoryPath}`,
+                  `  Content-Type: ${signaturesDirectoryType}`,
+                ]),
+            ...(mcpDiscovery === undefined
+              ? []
+              : [
+                  '',
+                  `/${mcpDiscoveryPath}`,
+                  '  Content-Type: application/json; charset=utf-8',
+                  `/${mcpServerCardPath}`,
+                  '  Content-Type: application/json; charset=utf-8',
+                  `/${apiCatalogPath}`,
+                  `  Content-Type: ${apiCatalogType}`,
+                ]),
+          ].join('\n'),
+        })
+      }
+      if (config.redirects.enabled) {
+        const lines: string[] = config.redirects.rules.map(
+          rule => `${rule.from}  ${rule.to}  ${String(rule.status)}`,
+        )
+        if (config.i18n.enabled) {
+          for (const { locale } of config.i18n.locales) {
+            if (locale === config.i18n.defaultLocale) continue
+            lines.push(`/${locale}/*  /${locale}/:splat  301`)
+          }
+          lines.push(`/*  /${config.i18n.defaultLocale}/:splat  301`)
+        }
+        if (lines.length > 0) {
           this.emitFile({
             type: 'asset',
-            fileName: 'robots.txt',
-            source: `User-agent: *\nAllow: /\n${
-              config.llms
-                ? `\n# Markdown corpus for LLM clients: ${absoluteUrl(config.site.baseUrl, '/llms.txt')}\n`
-                : ''
-            }\nSitemap: ${absoluteUrl(config.site.baseUrl, '/sitemap.xml')}\n`,
+            fileName: '_redirects',
+            source: lines.join('\n'),
           })
         }
+      }
+      if (config.agentManifest) {
+        this.emitFile({
+          type: 'asset',
+          fileName: 'agent-readability.json',
+          source: makeAgentReadability(
+            config,
+            pages.map(page => ({
+              title: page.metadata.frontmatter.title,
+              ...(page.metadata.frontmatter.description === undefined
+                ? {}
+                : {
+                    description: page.metadata.frontmatter.description,
+                  }),
+              url: page.metadata.url,
+              ...(page.metadata.lastModified === undefined
+                ? {}
+                : { lastModified: page.metadata.lastModified }),
+            })),
+            searchIndexUrls,
+          ),
+        })
       }
     },
     async writeBundle(outputOptions) {

@@ -8,11 +8,7 @@
     "apps/docs": {
       "entry": ["effectpress.config.ts"],
       "ignore": ["public/**"],
-      "ignoreDependencies": [
-        "@effectpress/tailwind",
-        "@effectpress/typescript",
-        "effectpress-core"
-      ]
+      "ignoreDependencies": ["effectpress-ui", "effectpress-core"]
     },
     "packages/*": {
       "entry": ["src/index.ts"]
@@ -32,6 +28,10 @@
     "packages/openapi": {
       "entry": ["src/index.ts", "src/bin.ts"]
     },
+    "packages/mcp-server": {
+      "entry": [],
+      "project": []
+    },
     "packages/python": {
       "entry": ["src/index.ts", "src/bin.ts"]
     },
@@ -43,7 +43,12 @@
       "ignore": ["template/**"]
     },
     "packages/tailwind": {
-      "entry": [],
+      "entry": ["src/index.ts", "src/typography/index.ts"],
+      "ignoreIssues": {
+        "src/typography/index.ts": ["duplicates"]
+      }
+    },
+    "packages/ui": {
       "ignoreDependencies": [
         "@fontsource-variable/inter",
         "@fontsource-variable/jetbrains-mono",

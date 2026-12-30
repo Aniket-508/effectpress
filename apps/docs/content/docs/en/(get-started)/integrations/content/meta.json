@@ -5,7 +5,7 @@
     "index",
     "local-markdown",
     "remote-mdx",
-    "remote-adapter",
+    "github-releases",
     "sanity",
     "basehub",
     "notion",

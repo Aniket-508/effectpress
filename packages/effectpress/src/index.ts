@@ -5,6 +5,7 @@ import {
   type LayoutPreset,
   type NavigationNode,
   type PageManifest,
+  type ResolvedEffectpressConfig,
   type ResolvedI18nConfig,
   type ResolvedLandingConfig,
   type ResolvedOgImageConfig,
@@ -45,6 +46,7 @@ import {
   type MarkdownIslands,
   type MdxComponents,
   docsLayout,
+  effectpressLogoSvg,
   headerLanguageMenuId,
   initAiDialog,
   initDocsMenu,
@@ -54,9 +56,13 @@ import {
   initSidebarDialog,
   landingLayout,
   layoutTabsMenuId,
+  pageActionNewTabPrefix,
+  pageActionSameTabPrefix,
+  pageActionSubmenuPrefix,
   pageOpenMenuId,
   sidebarLanguageMenuId,
 } from 'effectpress-ui'
+import { strToU8, zipSync } from 'fflate'
 import { Command, Render, type Runtime, Subscription } from 'foldkit'
 import * as Dom from 'foldkit/dom'
 import { type Document, type HtmlBuilder } from 'foldkit/html'
@@ -93,12 +99,14 @@ export interface DocsProgramOptions {
   readonly layoutPreset?: LayoutPreset
   readonly landing?: ResolvedLandingConfig
   readonly banner?: BannerConfig | undefined
-  readonly feedback?: FeedbackConfig | undefined
+  readonly feedback?: false | FeedbackConfig
   readonly i18n?: ResolvedI18nConfig
   readonly basePath?: string
   readonly search?: SearchClient
   /** Optional server-backed assistant. Provider credentials stay behind its endpoint. */
   readonly ai?: Readonly<{ readonly client: AiClient }>
+  /** Optional Streamable HTTP MCP server advertised by the documentation site. */
+  readonly mcp?: ResolvedEffectpressConfig['ai']['mcp']
   readonly markdown?: boolean
   /** Typed `.md` directive views produced by @foldkit/markdown `islandsFor`. */
   readonly islands?: MarkdownIslands
@@ -119,6 +127,65 @@ export interface DocsProgramOptions {
 export interface PreloadedDocsPage {
   readonly pathname: string
   readonly page: CompiledPageType
+}
+
+const escapeXml = (value: string): string =>
+  value
+    .replaceAll('&', '&amp;')
+    .replaceAll('<', '&lt;')
+    .replaceAll('>', '&gt;')
+    .replaceAll('"', '&quot;')
+    .replaceAll("'", '&#39;')
+
+const pageEpub = (
+  title: string,
+  description: string,
+  language: string,
+  identifier: string,
+  body: string,
+): Uint8Array => {
+  const modified = new Date().toISOString().replace(/\.\d{3}Z$/u, 'Z')
+  const stylesheet =
+    'body{font-family:system-ui,sans-serif;line-height:1.6;max-width:42rem;margin:auto}img{max-width:100%;height:auto}pre{white-space:pre-wrap;background:#f3f3f3;padding:1rem}code{font-family:monospace}table{border-collapse:collapse;width:100%}th,td{border:1px solid #aaa;padding:.4rem}button,svg{display:none}'
+  const chapter = `<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="${escapeXml(language)}"><head><title>${escapeXml(title)}</title><link rel="stylesheet" type="text/css" href="../styles.css"/></head><body><h1>${escapeXml(title)}</h1>${description.length === 0 ? '' : `<p>${escapeXml(description)}</p>`}${body}</body></html>`
+  const navigation = `<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="${escapeXml(language)}"><head><title>${escapeXml(title)}</title><link rel="stylesheet" type="text/css" href="styles.css"/></head><body><nav xmlns:epub="http://www.idpf.org/2007/ops" epub:type="toc"><h1>${escapeXml(title)}</h1><ol><li><a href="chapters/page.xhtml">${escapeXml(title)}</a></li></ol></nav></body></html>`
+  const packageDocument = `<?xml version="1.0" encoding="UTF-8"?>
+<package xmlns="http://www.idpf.org/2007/opf" version="3.0" unique-identifier="book-id"><metadata xmlns:dc="http://purl.org/dc/elements/1.1/"><dc:identifier id="book-id">${escapeXml(identifier)}</dc:identifier><dc:title>${escapeXml(title)}</dc:title><dc:language>${escapeXml(language)}</dc:language><meta property="dcterms:modified">${modified}</meta></metadata><manifest><item id="nav" href="nav.xhtml" properties="nav" media-type="application/xhtml+xml"/><item id="styles" href="styles.css" media-type="text/css"/><item id="page" href="chapters/page.xhtml" media-type="application/xhtml+xml"/></manifest><spine><itemref idref="page"/></spine></package>`
+  return zipSync(
+    {
+      mimetype: [strToU8('application/epub+zip'), { level: 0 }],
+      'META-INF/container.xml': strToU8(
+        '<?xml version="1.0"?><container version="1.0" xmlns="urn:oasis:names:tc:opendocument:xmlns:container"><rootfiles><rootfile full-path="OEBPS/content.opf" media-type="application/oebps-package+xml"/></rootfiles></container>',
+      ),
+      'OEBPS/content.opf': strToU8(packageDocument),
+      'OEBPS/nav.xhtml': strToU8(navigation),
+      'OEBPS/styles.css': strToU8(stylesheet),
+      'OEBPS/chapters/page.xhtml': strToU8(chapter),
+    },
+    { level: 9 },
+  )
+}
+
+const epubArticleHtml = (): string => {
+  const article = globalThis.document?.querySelector('.fd-prose')
+  if (article === null || article === undefined) return '<p></p>'
+  const clone = article.cloneNode(true)
+  if (!(clone instanceof Element)) return '<p></p>'
+  for (const element of clone.querySelectorAll(
+    'button,script,style,link,noscript,template',
+  ))
+    element.remove()
+  for (const element of clone.querySelectorAll('[hidden],.hidden')) {
+    element.removeAttribute('hidden')
+    element.classList.remove('hidden')
+  }
+  return [...clone.childNodes]
+    .map(node => new XMLSerializer().serializeToString(node))
+    .join('')
 }
 
 const hasLocalePrefix = (i18n: ResolvedI18nConfig, pathname: string): boolean =>
@@ -214,6 +281,13 @@ export const createDocsProgram = (options: DocsProgramOptions) => {
     ],
   }
   const basePath = options.basePath ?? '/docs'
+  const feedbackPageUrl = (pathname: string): string => {
+    try {
+      return new URL(pathname, options.site.baseUrl).href
+    } catch {
+      return pathname
+    }
+  }
   const seo = options.seo ?? resolveSeoConfig(undefined, options.site)
   const landing = options.landing ?? {
     sections: defaultLandingSections,
@@ -459,10 +533,14 @@ export const createDocsProgram = (options: DocsProgramOptions) => {
     imagePreviewUrl: S.String,
     imagePreviewAlt: S.String,
     feedbackStatus: S.Literals(['idle', 'submitting', 'submitted', 'error']),
+    feedbackOpinion: S.Literals(['none', 'positive', 'negative']),
+    feedbackMessage: S.String,
+    feedbackSubmissionUrl: S.String,
     headerLanguageMenu: LanguageMenuModel,
     sidebarLanguageMenu: LanguageMenuModel,
     layoutTabsMenu: DocsMenuModel,
     pageOpenMenu: DocsMenuModel,
+    pageActionSubmenu: S.Literals(['none', 'chat', 'mcp', 'export']),
     landingCopyTooltip: Tooltip.Model,
     searchDialog: EffectpressDialogModel,
     sidebarDialog: EffectpressDialogModel,
@@ -471,6 +549,7 @@ export const createDocsProgram = (options: DocsProgramOptions) => {
   type Model = typeof Model.Type
 
   const CompletedNavigateInternal = m('CompletedNavigateInternal')
+  const CompletedScrollToTop = m('CompletedScrollToTop')
   const CompletedScrollToSection = m('CompletedScrollToSection')
   const CompletedLoadExternal = m('CompletedLoadExternal')
   const CompletedOpenExternalInNewTab = m('CompletedOpenExternalInNewTab')
@@ -533,12 +612,26 @@ export const createDocsProgram = (options: DocsProgramOptions) => {
     alt: S.String,
   })
   const ClosedImagePreview = m('ClosedImagePreview')
-  const SubmittedFeedback = m('SubmittedFeedback', {
+  const SelectedFeedback = m('SelectedFeedback', {
     rating: S.Literals(['positive', 'negative']),
   })
-  const SucceededFeedback = m('SucceededFeedback')
+  const ChangedFeedbackMessage = m('ChangedFeedbackMessage', {
+    value: S.String,
+  })
+  const SubmittedFeedback = m('SubmittedFeedback')
+  const ResetFeedback = m('ResetFeedback')
+  const LoadedFeedback = m('LoadedFeedback', {
+    pathname: S.String,
+    rating: S.Literals(['none', 'positive', 'negative']),
+    githubUrl: S.String,
+  })
+  const SucceededFeedback = m('SucceededFeedback', {
+    githubUrl: S.String,
+  })
   const FailedFeedback = m('FailedFeedback')
   const FeedbackResult = S.Union([SucceededFeedback, FailedFeedback])
+  const CompletedSaveFeedback = m('CompletedSaveFeedback')
+  const CompletedClearFeedback = m('CompletedClearFeedback')
   const CompletedApplyLocaleMetadata = m('CompletedApplyLocaleMetadata')
   const CompletedSaveTheme = m('CompletedSaveTheme')
   const SelectedPackageManager = m('SelectedPackageManager', {
@@ -593,6 +686,14 @@ export const createDocsProgram = (options: DocsProgramOptions) => {
   const ClickedCopyText = m('ClickedCopyText', { value: S.String })
   const CompletedCopyText = m('CompletedCopyText', { value: S.String })
   const ClickedCopyMarkdown = m('ClickedCopyMarkdown', { url: S.String })
+  const ClickedExportPdf = m('ClickedExportPdf')
+  const ClickedExportEpub = m('ClickedExportEpub', {
+    title: S.String,
+    description: S.String,
+    language: S.String,
+  })
+  const CompletedExportPdf = m('CompletedExportPdf')
+  const CompletedExportEpub = m('CompletedExportEpub')
   const SucceededLoadMarkdown = m('SucceededLoadMarkdown', {
     markdown: S.String,
   })
@@ -619,6 +720,9 @@ export const createDocsProgram = (options: DocsProgramOptions) => {
   const GotPageOpenMenuMessage = m('GotPageOpenMenuMessage', {
     message: DocsMenuMessage,
   })
+  const SetPageActionSubmenu = m('SetPageActionSubmenu', {
+    submenu: S.Literals(['none', 'chat', 'mcp', 'export']),
+  })
   const GotLandingCopyTooltipMessage = m('GotLandingCopyTooltipMessage', {
     message: Tooltip.Message,
   })
@@ -634,6 +738,7 @@ export const createDocsProgram = (options: DocsProgramOptions) => {
 
   const Message = S.Union([
     CompletedNavigateInternal,
+    CompletedScrollToTop,
     CompletedScrollToSection,
     CompletedLoadExternal,
     CompletedOpenExternalInNewTab,
@@ -668,9 +773,15 @@ export const createDocsProgram = (options: DocsProgramOptions) => {
     CompletedSaveBannerDismissal,
     OpenedImagePreview,
     ClosedImagePreview,
+    SelectedFeedback,
+    ChangedFeedbackMessage,
     SubmittedFeedback,
+    ResetFeedback,
+    LoadedFeedback,
     SucceededFeedback,
     FailedFeedback,
+    CompletedSaveFeedback,
+    CompletedClearFeedback,
     CompletedApplyLocaleMetadata,
     CompletedSaveTheme,
     SelectedPackageManager,
@@ -694,6 +805,10 @@ export const createDocsProgram = (options: DocsProgramOptions) => {
     ClickedCopyText,
     CompletedCopyText,
     ClickedCopyMarkdown,
+    ClickedExportPdf,
+    ClickedExportEpub,
+    CompletedExportPdf,
+    CompletedExportEpub,
     SucceededLoadMarkdown,
     FailedLoadMarkdown,
     CompletedScrollSearchResult,
@@ -702,6 +817,7 @@ export const createDocsProgram = (options: DocsProgramOptions) => {
     GotSidebarLanguageMenuMessage,
     GotLayoutTabsMenuMessage,
     GotPageOpenMenuMessage,
+    SetPageActionSubmenu,
     GotLandingCopyTooltipMessage,
     GotSearchDialogMessage,
     GotSidebarDialogMessage,
@@ -726,6 +842,14 @@ export const createDocsProgram = (options: DocsProgramOptions) => {
           ?.scrollIntoView({ block: 'start' })
         return CompletedScrollToSection()
       }),
+  })
+
+  const ScrollToTop = Command.define('ScrollToTop', {
+    messages: [CompletedScrollToTop],
+    execute: Effect.sync(() => {
+      globalThis.scrollTo?.({ top: 0, left: 0, behavior: 'auto' })
+      return CompletedScrollToTop()
+    }),
   })
 
   const LoadExternal = Command.define('LoadExternal', {
@@ -1111,24 +1235,121 @@ export const createDocsProgram = (options: DocsProgramOptions) => {
       endpoint: S.String,
       url: S.String,
       rating: S.Literals(['positive', 'negative']),
+      message: S.String,
     },
     messages: [FeedbackResult],
-    execute: ({ endpoint, url, rating }) =>
+    execute: ({ endpoint, url, rating, message }) =>
       Effect.tryPromise({
         try: async () => {
+          const opinion = rating === 'positive' ? 'good' : 'bad'
           const response = await fetch(endpoint, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ url, rating }),
+            body: JSON.stringify({ url, opinion, message, rating }),
           })
           if (!response.ok)
             throw new Error(
               `Feedback endpoint returned ${String(response.status)}.`,
             )
-          return SucceededFeedback()
+          let githubUrl = ''
+          const body = await response.text()
+          if (body.trim().length > 0) {
+            try {
+              const parsed: unknown = JSON.parse(body)
+              if (typeof parsed === 'object' && parsed !== null) {
+                const direct = Reflect.get(parsed, 'githubUrl')
+                const nested = Reflect.get(parsed, 'response')
+                if (typeof direct === 'string') githubUrl = direct
+                else if (typeof nested === 'object' && nested !== null) {
+                  const value = Reflect.get(nested, 'githubUrl')
+                  if (typeof value === 'string') githubUrl = value
+                }
+              }
+            } catch {
+              // A successful endpoint may return plain text or no JSON body.
+            }
+          }
+          return SucceededFeedback({ githubUrl })
         },
         catch: () => FailedFeedback(),
       }).pipe(Effect.catch(error => Effect.succeed(error))),
+  })
+
+  const ReadFeedback = Command.define('ReadFeedback', {
+    args: { pathname: S.String },
+    messages: [LoadedFeedback],
+    execute: ({ pathname }) =>
+      Effect.sync(() => {
+        let rating: 'none' | 'positive' | 'negative' = 'none'
+        let githubUrl = ''
+        try {
+          const stored = globalThis.localStorage?.getItem(
+            `effectpress-feedback-${pathname}`,
+          )
+          const parsed: unknown =
+            stored == null ? undefined : JSON.parse(stored)
+          if (typeof parsed === 'object' && parsed !== null) {
+            const opinion = Reflect.get(parsed, 'opinion')
+            if (opinion === 'good' || opinion === 'positive')
+              rating = 'positive'
+            else if (opinion === 'bad' || opinion === 'negative')
+              rating = 'negative'
+            const response = Reflect.get(parsed, 'response')
+            if (typeof response === 'object' && response !== null) {
+              const value = Reflect.get(response, 'githubUrl')
+              if (typeof value === 'string') githubUrl = value
+            }
+          }
+        } catch {
+          rating = 'none'
+          githubUrl = ''
+        }
+        return LoadedFeedback({ pathname, rating, githubUrl })
+      }),
+  })
+
+  const SaveFeedback = Command.define('SaveFeedback', {
+    args: {
+      pathname: S.String,
+      url: S.String,
+      rating: S.Literals(['positive', 'negative']),
+      message: S.String,
+      githubUrl: S.String,
+    },
+    messages: [CompletedSaveFeedback],
+    execute: ({ pathname, url, rating, message, githubUrl }) =>
+      Effect.sync(() => {
+        try {
+          globalThis.localStorage?.setItem(
+            `effectpress-feedback-${pathname}`,
+            JSON.stringify({
+              opinion: rating === 'positive' ? 'good' : 'bad',
+              url,
+              message,
+              response: githubUrl.length === 0 ? {} : { githubUrl },
+            }),
+          )
+        } catch {
+          // Storage can be unavailable in private or embedded contexts.
+        }
+        return CompletedSaveFeedback()
+      }),
+  })
+
+  const ClearFeedback = Command.define('ClearFeedback', {
+    args: { pathname: S.String },
+    messages: [CompletedClearFeedback],
+    execute: ({ pathname }) =>
+      Effect.sync(() => {
+        try {
+          globalThis.localStorage?.removeItem(
+            `effectpress-feedback-${pathname}`,
+          )
+        } catch {
+          // Storage can be unavailable in private or embedded contexts.
+        }
+        return CompletedClearFeedback()
+      }),
   })
 
   const alternatePathnames = (
@@ -1585,6 +1806,55 @@ export const createDocsProgram = (options: DocsProgramOptions) => {
       ),
   })
 
+  const PrintPage = Command.define('PrintPage', {
+    messages: [CompletedExportPdf],
+    execute: Effect.sync(() => {
+      globalThis.print?.()
+      return CompletedExportPdf()
+    }),
+  })
+
+  const ExportEpub = Command.define('ExportEpub', {
+    args: {
+      title: S.String,
+      description: S.String,
+      language: S.String,
+    },
+    messages: [CompletedExportEpub],
+    execute: ({ title, description, language }) =>
+      Effect.sync(() => {
+        const identifier =
+          globalThis.location?.href ?? `urn:effectpress:${title}`
+        const bytes = pageEpub(
+          title,
+          description,
+          language,
+          identifier,
+          epubArticleHtml(),
+        )
+        const href = URL.createObjectURL(
+          new Blob([bytes.slice().buffer as ArrayBuffer], {
+            type: 'application/epub+zip',
+          }),
+        )
+        const anchor = globalThis.document?.createElement('a')
+        if (anchor !== undefined) {
+          anchor.href = href
+          anchor.download = `${
+            title
+              .toLowerCase()
+              .replace(/[^a-z0-9]+/gu, '-')
+              .replace(/^-+|-+$/gu, '') || 'page'
+          }.epub`
+          globalThis.document.body.append(anchor)
+          anchor.click()
+          anchor.remove()
+        }
+        globalThis.setTimeout(() => URL.revokeObjectURL(href), 0)
+        return CompletedExportEpub()
+      }),
+  })
+
   const preloadedPageFor = (
     pathname: string,
   ): typeof PageReady.Type | undefined => {
@@ -1688,10 +1958,14 @@ export const createDocsProgram = (options: DocsProgramOptions) => {
         imagePreviewUrl: '',
         imagePreviewAlt: '',
         feedbackStatus: 'idle',
+        feedbackOpinion: 'none',
+        feedbackMessage: '',
+        feedbackSubmissionUrl: '',
         headerLanguageMenu: initLanguageMenu(headerLanguageMenuId),
         sidebarLanguageMenu: initLanguageMenu(sidebarLanguageMenuId),
         layoutTabsMenu: initDocsMenu(layoutTabsMenuId),
         pageOpenMenu: initDocsMenu(pageOpenMenuId),
+        pageActionSubmenu: 'none',
         landingCopyTooltip: initLandingCopyTooltip(),
         searchDialog: initSearchDialog(),
         sidebarDialog: initSidebarDialog(),
@@ -1702,6 +1976,7 @@ export const createDocsProgram = (options: DocsProgramOptions) => {
         ReadTheme(),
         ReadTabs(),
         ReadSidebarGroups({ pathname }),
+        ReadFeedback({ pathname }),
         ApplyLocaleMetadata({ pathname }),
         RenderMermaid({ theme }),
       ],
@@ -1876,18 +2151,78 @@ export const createDocsProgram = (options: DocsProgramOptions) => {
           model.pageOpenMenu,
           message.message,
         )
-        const nextModel = { ...model, pageOpenMenu }
+        const nextModel = {
+          ...model,
+          pageOpenMenu,
+          ...(message.message._tag === 'Closed' || !pageOpenMenu.isOpen
+            ? { pageActionSubmenu: 'none' as const }
+            : {}),
+        }
         const mappedCommands = Command.mapMessages(commands, childMessage =>
           GotPageOpenMenuMessage({ message: childMessage }),
         )
         return Option.match(maybeOutMessage, {
           onNone: (): UpdateReturn => [nextModel, mappedCommands],
-          onSome: ({ value }): UpdateReturn => [
-            nextModel,
-            [...mappedCommands, OpenExternalInNewTab({ href: value })],
-          ],
+          onSome: ({ value }): UpdateReturn => {
+            if (value.startsWith(pageActionSubmenuPrefix)) {
+              const submenu = value.slice(pageActionSubmenuPrefix.length)
+              if (
+                submenu !== 'chat' &&
+                submenu !== 'mcp' &&
+                submenu !== 'export'
+              ) {
+                return [nextModel, mappedCommands]
+              }
+              if (model.pageActionSubmenu === submenu) {
+                return [
+                  { ...nextModel, pageActionSubmenu: 'none' },
+                  mappedCommands,
+                ]
+              }
+              const [reopenedMenu, reopenCommands] = PageOpenMenu.open(
+                nextModel.pageOpenMenu,
+              )
+              return [
+                {
+                  ...nextModel,
+                  pageOpenMenu: reopenedMenu,
+                  pageActionSubmenu: submenu,
+                },
+                Command.mapMessages(reopenCommands, childMessage =>
+                  GotPageOpenMenuMessage({ message: childMessage }),
+                ),
+              ]
+            }
+            if (value.startsWith(pageActionSameTabPrefix)) {
+              return [
+                nextModel,
+                [
+                  ...mappedCommands,
+                  LoadExternal({
+                    href: value.slice(pageActionSameTabPrefix.length),
+                  }),
+                ],
+              ]
+            }
+            if (value.startsWith(pageActionNewTabPrefix)) {
+              return [
+                nextModel,
+                [
+                  ...mappedCommands,
+                  OpenExternalInNewTab({
+                    href: value.slice(pageActionNewTabPrefix.length),
+                  }),
+                ],
+              ]
+            }
+            return [nextModel, mappedCommands]
+          },
         })
       }
+      case 'SetPageActionSubmenu':
+        return model.pageOpenMenu.isOpen
+          ? [{ ...model, pageActionSubmenu: message.submenu }, []]
+          : [model, []]
       case 'GotLandingCopyTooltipMessage': {
         const [landingCopyTooltip, commands] = Tooltip.update(
           model.landingCopyTooltip,
@@ -1983,12 +2318,19 @@ export const createDocsProgram = (options: DocsProgramOptions) => {
             imagePreviewUrl: '',
             imagePreviewAlt: '',
             feedbackStatus: 'idle',
+            feedbackOpinion: 'none',
+            feedbackMessage: '',
+            feedbackSubmissionUrl: '',
+            pageOpenMenu: initDocsMenu(pageOpenMenuId),
+            pageActionSubmenu: 'none',
           },
           [
+            ScrollToTop(),
             ...commands,
             ...mapSearchDialogCommands(searchDialogCommands),
             ...mapSidebarDialogCommands(sidebarDialogCommands),
             ...mapAiDialogCommands(aiDialogCommands),
+            ReadFeedback({ pathname }),
             ApplyLocaleMetadata({
               pathname,
             }),
@@ -2448,6 +2790,19 @@ export const createDocsProgram = (options: DocsProgramOptions) => {
           { ...model, copyMarkdownStatus: 'loading' },
           [LoadMarkdown({ url: message.url })],
         ]
+      case 'ClickedExportPdf':
+        return [model, [PrintPage()]]
+      case 'ClickedExportEpub':
+        return [
+          model,
+          [
+            ExportEpub({
+              title: message.title,
+              description: message.description,
+              language: message.language,
+            }),
+          ],
+        ]
       case 'SucceededLoadMarkdown':
         return [
           {
@@ -2472,23 +2827,101 @@ export const createDocsProgram = (options: DocsProgramOptions) => {
         ]
       case 'ClosedImagePreview':
         return [{ ...model, imagePreviewUrl: '', imagePreviewAlt: '' }, []]
-      case 'SubmittedFeedback':
-        return options.feedback === undefined
-          ? [model, []]
+      case 'SelectedFeedback':
+        return [
+          {
+            ...model,
+            feedbackOpinion: message.rating,
+            feedbackStatus: 'idle',
+          },
+          [],
+        ]
+      case 'ChangedFeedbackMessage':
+        return [{ ...model, feedbackMessage: message.value }, []]
+      case 'SubmittedFeedback': {
+        if (
+          options.feedback === false ||
+          model.feedbackOpinion === 'none' ||
+          model.feedbackMessage.trim().length === 0
+        )
+          return [model, []]
+        const url = feedbackPageUrl(model.pathname)
+        return options.feedback?.endpoint === undefined
+          ? [
+              {
+                ...model,
+                feedbackStatus: 'submitted',
+                feedbackMessage: '',
+                feedbackSubmissionUrl: '',
+              },
+              [
+                SaveFeedback({
+                  pathname: model.pathname,
+                  url,
+                  rating: model.feedbackOpinion,
+                  message: model.feedbackMessage,
+                  githubUrl: '',
+                }),
+              ],
+            ]
           : [
               { ...model, feedbackStatus: 'submitting' },
               [
                 SendFeedback({
                   endpoint: options.feedback.endpoint,
-                  url: model.pathname,
-                  rating: message.rating,
+                  url,
+                  rating: model.feedbackOpinion,
+                  message: model.feedbackMessage,
                 }),
               ],
             ]
+      }
       case 'SucceededFeedback':
-        return [{ ...model, feedbackStatus: 'submitted' }, []]
+        return model.feedbackOpinion === 'none'
+          ? [model, []]
+          : [
+              {
+                ...model,
+                feedbackStatus: 'submitted',
+                feedbackMessage: '',
+                feedbackSubmissionUrl: message.githubUrl,
+              },
+              [
+                SaveFeedback({
+                  pathname: model.pathname,
+                  url: feedbackPageUrl(model.pathname),
+                  rating: model.feedbackOpinion,
+                  message: model.feedbackMessage,
+                  githubUrl: message.githubUrl,
+                }),
+              ],
+            ]
       case 'FailedFeedback':
         return [{ ...model, feedbackStatus: 'error' }, []]
+      case 'LoadedFeedback':
+        return message.pathname !== model.pathname || message.rating === 'none'
+          ? [model, []]
+          : [
+              {
+                ...model,
+                feedbackStatus: 'submitted',
+                feedbackOpinion: message.rating,
+                feedbackMessage: '',
+                feedbackSubmissionUrl: message.githubUrl,
+              },
+              [],
+            ]
+      case 'ResetFeedback':
+        return [
+          {
+            ...model,
+            feedbackStatus: 'idle',
+            feedbackOpinion: 'none',
+            feedbackMessage: '',
+            feedbackSubmissionUrl: '',
+          },
+          [ClearFeedback({ pathname: model.pathname })],
+        ]
       case 'PressedGlobalKey':
         if (
           message.key.toLowerCase() === 'k' &&
@@ -2540,10 +2973,15 @@ export const createDocsProgram = (options: DocsProgramOptions) => {
       case 'CompletedSaveBannerDismissal':
       case 'CompletedSavePackageManager':
       case 'CompletedSaveTabs':
+      case 'CompletedSaveFeedback':
+      case 'CompletedClearFeedback':
       case 'CompletedApplyTheme':
       case 'CompletedApplyLocaleMetadata':
       case 'CompletedSaveSidebarGroups':
+      case 'CompletedExportPdf':
+      case 'CompletedExportEpub':
       case 'CompletedScrollSearchResult':
+      case 'CompletedScrollToTop':
       case 'CompletedScrollToSection':
       case 'CompletedNavigateInternal':
       case 'CompletedLoadExternal':
@@ -2566,7 +3004,10 @@ export const createDocsProgram = (options: DocsProgramOptions) => {
           h.main(
             [h.Class('fd-state-page')],
             [
-              h.div([h.Class('fd-logo-mark')], ['F']),
+              h.div(
+                [h.Class('fd-state-logo'), h.InnerHTML(effectpressLogoSvg)],
+                [],
+              ),
               h.h1(
                 [],
                 [
@@ -2710,15 +3151,19 @@ export const createDocsProgram = (options: DocsProgramOptions) => {
           sidebarLanguageMenu: model.sidebarLanguageMenu,
           layoutTabsMenu: model.layoutTabsMenu,
           pageOpenMenu: model.pageOpenMenu,
+          pageActionSubmenu: model.pageActionSubmenu,
           markdownUrl,
           markdownEnabled: options.markdown ?? true,
           ...(landing.footer === undefined ? {} : { footer: landing.footer }),
           ...(options.banner === undefined ? {} : { banner: options.banner }),
           bannerDismissed: model.bannerDismissed,
-          ...(options.feedback === undefined
-            ? {}
-            : { feedback: options.feedback }),
+          feedback: options.feedback ?? {},
           feedbackStatus: model.feedbackStatus,
+          feedbackOpinion: model.feedbackOpinion,
+          feedbackMessage: model.feedbackMessage,
+          feedbackSubmissionUrl: model.feedbackSubmissionUrl,
+          copiedText: model.copiedText,
+          ...(options.mcp === undefined ? {} : { mcp: options.mcp }),
           ...(model.imagePreviewUrl.length === 0
             ? {}
             : {
@@ -2781,10 +3226,20 @@ export const createDocsProgram = (options: DocsProgramOptions) => {
             selectToc: sectionId => SelectedToc({ sectionId }),
             selectTheme: preference => SelectedTheme({ preference }),
             copyMarkdown: ClickedCopyMarkdown({ url: markdownUrl }),
+            copyText: value => ClickedCopyText({ value }),
+            exportPdf: ClickedExportPdf(),
+            exportEpub: ClickedExportEpub({
+              title: model.page.page.frontmatter.title,
+              description: model.page.page.frontmatter.description ?? '',
+              language: model.locale,
+            }),
             dismissBanner: DismissedBanner(),
             openImage: (url, alt) => OpenedImagePreview({ url, alt }),
             closeImage: ClosedImagePreview(),
-            submitFeedback: rating => SubmittedFeedback({ rating }),
+            selectFeedback: rating => SelectedFeedback({ rating }),
+            updateFeedbackMessage: value => ChangedFeedbackMessage({ value }),
+            submitFeedback: SubmittedFeedback(),
+            resetFeedback: ResetFeedback(),
             ...(options.ai === undefined
               ? {}
               : {
@@ -2803,6 +3258,7 @@ export const createDocsProgram = (options: DocsProgramOptions) => {
               GotLayoutTabsMenuMessage({ message }),
             gotPageOpenMenuMessage: message =>
               GotPageOpenMenuMessage({ message }),
+            setPageActionSubmenu: submenu => SetPageActionSubmenu({ submenu }),
           },
           markdown: {
             ...(options.islands === undefined

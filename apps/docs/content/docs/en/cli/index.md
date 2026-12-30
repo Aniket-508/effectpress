@@ -11,11 +11,16 @@ validates or customizes an existing site.
 
 ## Commands
 
-| Command                   | Purpose                                       |
-| ------------------------- | --------------------------------------------- |
-| `pnpm create effectpress` | Generate a new application                    |
-| `effectpress check`       | Compile content and validate local links      |
-| `effectpress customize`   | Copy stable project-owned customization files |
+| Command                   | Purpose                                                    |
+| ------------------------- | ---------------------------------------------------------- |
+| `pnpm create effectpress` | Generate a new application                                 |
+| `effectpress check`       | Compile content and validate local links                   |
+| `effectpress audit`       | Audit content, SEO, links, accessibility, and security     |
+| `effectpress eval`        | Run AI-backed documentation quality evaluations            |
+| `effectpress customize`   | Copy stable project-owned customization files              |
+| `effectpress add`         | Install editable component views                           |
+| `effectpress tree`        | Generate a Files component from a directory                |
+| `effectpress preview`     | Preview Markdown and deterministic MDX with live reloading |
 
 Commands return non-zero exit codes for invalid input, compiler failures, or
 validation errors, making them suitable for CI.

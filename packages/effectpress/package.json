@@ -29,6 +29,7 @@
     "@effectpress/content": "workspace:*",
     "@effectpress/search": "workspace:*",
     "@effectpress/search-orama": "workspace:*",
+    "fflate": "^0.8.2",
     "effectpress-core": "workspace:*",
     "effectpress-mdx": "workspace:*",
     "effectpress-ui": "workspace:*",

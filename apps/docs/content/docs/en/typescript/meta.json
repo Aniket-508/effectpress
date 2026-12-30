@@ -5,9 +5,11 @@
   "defaultOpen": true,
   "pages": [
     "index",
+    "ai-config",
     "banner-config",
     "build-navigation",
     "build-seo-json-ld",
+    "content-signal-directive",
     "create-docs-program",
     "default-landing-sections",
     "default-ui-translations",
@@ -29,6 +31,7 @@
     "locale-from-pathname",
     "locale-home-path",
     "localized-pathname",
+    "mcp-config",
     "navigation-contains-url",
     "navigation-context-for-url",
     "navigation-folder",
@@ -49,6 +52,7 @@
     "open-graph-locale",
     "preload-docs-page",
     "preloaded-docs-page",
+    "redirect-config",
     "resolve-config",
     "resolved-effectpress-config",
     "resolved-i18n-config",
@@ -59,6 +63,7 @@
     "resolved-ui-translations",
     "resolve-seo-config",
     "robots-content",
+    "robots-txt",
     "seo-breadcrumb",
     "seo-config",
     "seo-entity-config",
@@ -66,6 +71,7 @@
     "serialize-json-ld",
     "site-config",
     "strip-locale-prefix",
-    "ui-translations"
+    "ui-translations",
+    "web-bot-auth-config"
   ]
 }

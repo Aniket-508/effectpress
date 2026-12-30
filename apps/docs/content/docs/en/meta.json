@@ -1,4 +1,12 @@
 {
   "title": "Documentation",
-  "pages": ["(get-started)", "ui", "core", "mdx", "cli", "typescript"]
+  "pages": [
+    "(get-started)",
+    "ui",
+    "core",
+    "mdx",
+    "cli",
+    "openapi",
+    "typescript"
+  ]
 }

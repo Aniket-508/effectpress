@@ -22,7 +22,7 @@ declare module 'virtual:effectpress' {
   export const layout: import('effectpress-core').ResolvedEffectpressConfig['layout']
   export const landing: import('effectpress-core').ResolvedLandingConfig
   export const banner: import('effectpress-core').BannerConfig | undefined
-  export const feedback: import('effectpress-core').FeedbackConfig | undefined
+  export const feedback: false | import('effectpress-core').FeedbackConfig
   export const markdown: boolean
   export const ai: import('effectpress-core').ResolvedEffectpressConfig['ai']
   export const searchIndexUrls: Readonly<Record<string, string>>

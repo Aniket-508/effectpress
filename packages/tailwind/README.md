@@ -1,21 +1,37 @@
-# Effectpress Styles
+# Effectpress Tailwind
 
-Effectpress theme tokens, component styles, Inter, JetBrains Mono, and KaTeX CSS.
+Tailwind CSS utilities for Effectpress UI.
 
 ## Installation
 
 ```bash
-pnpm add -D @effectpress/tailwind
+pnpm add -D @effectpress/tailwind tailwindcss
 ```
 
-## Usage
+## Typography
+
+Like `@fumadocs/tailwind`, this package is plugin-only. Prebuilt component and
+theme CSS belongs to `effectpress-ui/css`.
 
 ```css
-@import '@effectpress/tailwind/theme.css';
-@import '@effectpress/tailwind/preset.css';
+@import 'tailwindcss';
+@import 'effectpress-ui/css/theme.css';
+@plugin '@effectpress/tailwind/typography';
 ```
 
-Despite the package name, the published CSS can be imported directly by Vite and does not require a Tailwind runtime.
+The plugin generates `fd-prose`, `fd-prose-sm`, element variants such as
+`fd-prose-headings`, and the `not-fd-prose` escape hatch. Options follow the
+Tailwind v4 `@plugin` block syntax:
+
+```text
+@plugin '@effectpress/tailwind/typography' {
+  className: article;
+  disableRoundedTable: true;
+}
+```
+
+Import `effectpress-ui/css/preset.css` instead when the application does not run
+Tailwind.
 
 ## Documentation
 

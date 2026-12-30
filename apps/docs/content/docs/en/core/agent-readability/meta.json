@@ -1,0 +1,13 @@
+{
+  "title": "Agent readability",
+  "description": "Markdown, discovery, WebMCP, Agent Skills, Web Bot Auth, and MCP",
+  "pages": [
+    "index",
+    "raw-markdown",
+    "content-signals",
+    "webmcp",
+    "agent-skills",
+    "web-bot-auth",
+    "mcp"
+  ]
+}

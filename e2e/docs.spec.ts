@@ -771,6 +771,7 @@ test('sections, folders, page actions, and pager work together', async ({
     'Effectpress Core',
     'Effectpress MDX',
     'Effectpress CLI',
+    'Effectpress API',
     'TypeScript API',
   ]) {
     await expect(

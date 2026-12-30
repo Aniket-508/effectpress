@@ -47,6 +47,34 @@ export const robotsContent = (seo: ResolvedSeoConfig): string =>
     'max-video-preview:-1',
   ].join(', ')
 
+export const contentSignalDirective = (seo: ResolvedSeoConfig): string =>
+  seo.contentSignals === false
+    ? ''
+    : [
+        `search=${seo.contentSignals.search ? 'yes' : 'no'}`,
+        `ai-input=${seo.contentSignals.aiInput ? 'yes' : 'no'}`,
+        `ai-train=${seo.contentSignals.aiTrain ? 'yes' : 'no'}`,
+      ].join(', ')
+
+/** Builds the crawler policy emitted at `/robots.txt`. */
+export const robotsTxt = (
+  seo: ResolvedSeoConfig,
+  sitemapUrl?: string,
+  llmsUrl?: string,
+): string =>
+  [
+    'User-agent: *',
+    ...(seo.contentSignals === false
+      ? []
+      : [`Content-Signal: ${contentSignalDirective(seo)}`]),
+    seo.robots.index ? 'Allow: /' : 'Disallow: /',
+    ...(llmsUrl === undefined
+      ? []
+      : ['', `# Markdown corpus for LLM clients: ${llmsUrl}`]),
+    ...(sitemapUrl === undefined ? [] : ['', `Sitemap: ${sitemapUrl}`]),
+    '',
+  ].join('\n')
+
 const absoluteUrl = (baseUrl: string, value: string): string =>
   new URL(
     value.replace(/^\//u, ''),
