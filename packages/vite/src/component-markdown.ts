@@ -146,12 +146,9 @@ export const componentMarkdownRenderer = (
     const markdown = String(
       htmlToMarkdown.processSync({ value: html, data: { ...bases } }),
     ).trim()
-    // Only a registered view can be empty on purpose.
-    const registered =
-      island !== undefined ||
-      (component._tag === 'BlockComponent'
-        ? components?.block?.[component.name]
-        : components?.inline?.[component.name]) !== undefined
-    return markdown.length > 0 || registered ? markdown : undefined
+    // The placeholder element means no view exists; other views may be empty on
+    // purpose, such as items that only their parent renders.
+    const missingView = html.includes(`data-component="${component.name}"`)
+    return markdown.length === 0 && missingView ? undefined : markdown
   }
 }
