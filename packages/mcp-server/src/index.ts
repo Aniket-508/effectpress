@@ -9,6 +9,7 @@ import {
 import { createOramaSearchClient } from '@effectpress/search-orama'
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js'
 import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js'
+import { WebStandardStreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/webStandardStreamableHttp.js'
 
 export interface EffectpressMcpOptions {
   /** Base URL of the documentation site */
@@ -62,13 +63,23 @@ const fetchManifest = async (
   return fetchJson(url) as Promise<DocManifest>
 }
 
-const fetchPage = async (url: string): Promise<string> => {
-  const response = await fetch(url, {
-    headers: { Accept: 'text/markdown' },
-  })
-  if (!response.ok) {
-    throw new Error(`Failed to fetch page from ${url}: ${response.status}`)
-  }
+/** The published Markdown file for a page: `/guide` -> `/guide.md`, `/` -> `/index.md`. */
+const markdownUrl = (page: string): string => {
+  const url = new URL(page)
+  const pathname = url.pathname.replace(/\/+$/, '')
+  if (!pathname.endsWith('.md'))
+    url.pathname = pathname === '' ? '/index.md' : `${pathname}.md`
+  url.search = ''
+  url.hash = ''
+  return url.href
+}
+
+const fetchPage = async (page: string): Promise<string> => {
+  const markdown = await fetch(markdownUrl(page))
+  if (markdown.ok) return markdown.text()
+  const response = await fetch(page, { headers: { Accept: 'text/markdown' } })
+  if (!response.ok)
+    throw new Error(`Failed to fetch page from ${page}: ${response.status}`)
   return response.text()
 }
 
@@ -76,6 +87,14 @@ interface ResolvedSearchIndex {
   readonly locale: string | undefined
   readonly url: string
   readonly documents: ReadonlyArray<SearchDocument>
+}
+
+/** Resolves a page URL or path against the site, refusing other origins so the server cannot be used as a proxy. */
+const resolvePageUrl = (baseUrl: string, page: string): string => {
+  const url = new URL(page, `${baseUrl.replace(/\/+$/, '')}/`)
+  if (url.origin !== new URL(baseUrl).origin)
+    throw new Error(`"${page}" is not a page on ${baseUrl}.`)
+  return url.href
 }
 
 /** Groups an orientation view of pages by their top-level navigation section: see issue #8. */
@@ -117,7 +136,10 @@ export const createEffectpressMcpServer = (
 
   let manifestPromise: Promise<DocManifest> | undefined
   const getManifest = (): Promise<DocManifest> => {
-    manifestPromise ??= fetchManifest(baseUrl, manifestPath)
+    manifestPromise ??= fetchManifest(baseUrl, manifestPath).catch(error => {
+      manifestPromise = undefined
+      throw error
+    })
     return manifestPromise
   }
 
@@ -146,11 +168,16 @@ export const createEffectpressMcpServer = (
       )
     let cached = searchIndexCache.get(url)
     if (cached === undefined) {
-      cached = fetchJson(url).then(raw => ({
-        locale: resolvedLocale,
-        url,
-        documents: decodeSearchDocuments(raw),
-      }))
+      cached = fetchJson(new URL(url, baseUrl).href)
+        .then(raw => ({
+          locale: resolvedLocale,
+          url,
+          documents: decodeSearchDocuments(raw),
+        }))
+        .catch(error => {
+          searchIndexCache.delete(url)
+          throw error
+        })
       searchIndexCache.set(url, cached)
     }
     return cached
@@ -209,10 +236,15 @@ export const createEffectpressMcpServer = (
     'get_page',
     'Get the content of a documentation page as markdown',
     {
-      url: z.string().url().describe('The URL of the page to fetch'),
+      url: z
+        .string()
+        .min(1)
+        .describe(
+          'Page URL or path on this site, such as a url returned by search_docs',
+        ),
     },
     async (params: { url: string }) => {
-      const content = await fetchPage(params.url)
+      const content = await fetchPage(resolvePageUrl(baseUrl, params.url))
       return {
         content: [
           {
@@ -289,3 +321,43 @@ export const startEffectpressMcpServer = async (
   const transport = new StdioServerTransport()
   await server.connect(transport)
 }
+
+export interface McpHandlerOptions extends EffectpressMcpOptions {
+  /** Sent as `Access-Control-Allow-Origin` when set. */
+  readonly corsOrigin?: string
+}
+
+/** Framework-neutral, stateless Streamable HTTP handler. Mount it at the route set in `ai.mcp`. */
+export const createMcpHandler =
+  (options: McpHandlerOptions) =>
+  async (request: Request): Promise<Response> => {
+    const cors: Readonly<Record<string, string>> =
+      options.corsOrigin === undefined
+        ? {}
+        : {
+            'access-control-allow-origin': options.corsOrigin,
+            'access-control-allow-methods': 'POST, OPTIONS',
+            'access-control-allow-headers':
+              'content-type, accept, mcp-protocol-version',
+          }
+    if (request.method === 'OPTIONS')
+      return new Response(null, { status: 204, headers: cors })
+    if (request.method !== 'POST')
+      return Response.json(
+        { error: 'Method not allowed.' },
+        { status: 405, headers: { ...cors, allow: 'POST, OPTIONS' } },
+      )
+    const server = createEffectpressMcpServer(options)
+    const transport = new WebStandardStreamableHTTPServerTransport({
+      enableJsonResponse: true,
+    })
+    try {
+      await server.connect(transport)
+      const response = await transport.handleRequest(request)
+      const headers = new Headers(response.headers)
+      for (const [name, value] of Object.entries(cors)) headers.set(name, value)
+      return new Response(response.body, { status: response.status, headers })
+    } finally {
+      await server.close()
+    }
+  }
