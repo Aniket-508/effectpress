@@ -1664,7 +1664,11 @@ const aiDialogView = <Message>(
                       ],
                     ),
                     h.div(
-                      [h.Class('fd-ai-messages'), h.AriaLive('polite')],
+                      [
+                        h.Class('fd-ai-messages'),
+                        h.AriaLive('polite'),
+                        h.Attribute('aria-busy', String(ai.loading)),
+                      ],
                       [
                         ...(ai.messages.length === 0
                           ? [h.p([h.Class('fd-ai-empty')], [t.aiDescription])]
@@ -1709,7 +1713,8 @@ const aiDialogView = <Message>(
                                 ],
                               ),
                             )),
-                        ...(ai.loading
+                        ...(ai.loading &&
+                        ai.messages.at(-1)?.role !== 'assistant'
                           ? [h.p([h.Class('fd-ai-thinking')], [t.aiThinking])]
                           : []),
                         ...(ai.error.length === 0
