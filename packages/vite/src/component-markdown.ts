@@ -24,8 +24,30 @@ export interface ComponentViews {
 }
 
 interface HtmlNode {
-  readonly properties?: Record<string, unknown>
-  readonly children?: ReadonlyArray<HtmlNode>
+  type: string
+  value?: string
+  tagName?: string
+  properties?: Record<string, unknown>
+  children?: Array<HtmlNode>
+}
+
+/** Views set a textarea's text through `value`, which HTML parsers ignore. */
+const textareasToCode = (node: HtmlNode): void => {
+  const value = node.properties?.value
+  if (node.tagName === 'textarea' && typeof value === 'string') {
+    node.tagName = 'pre'
+    node.properties = {}
+    node.children = [
+      {
+        type: 'element',
+        tagName: 'code',
+        properties: {},
+        children: [{ type: 'text', value }],
+      },
+    ]
+    return
+  }
+  node.children?.forEach(textareasToCode)
 }
 
 const absoluteLinks =
@@ -42,6 +64,7 @@ const absoluteLinks =
 const htmlToMarkdown = unified()
   .use(rehypeParse, { fragment: true })
   .use(() => (tree, file) => {
+    textareasToCode(tree as HtmlNode)
     if (typeof file.data.baseUrl === 'string')
       absoluteLinks(file.data.baseUrl)(tree as HtmlNode)
   })

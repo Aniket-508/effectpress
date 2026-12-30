@@ -145,4 +145,31 @@ Status: <Status /> today.
     expect(markdown).toContain('OUTPUT_1')
     expect(markdown).toContain('Status: **healthy** today.')
   })
+
+  it('exports text a view places in a textarea', async () => {
+    const compiled = await compile('# Title\n\n<Editor />\n', {
+      highlight: false,
+    })
+    const page = {
+      metadata: {
+        id: 'title.mdx',
+        slug: 'title',
+        url: '/docs/title',
+        file: 'content/docs/title.mdx',
+        frontmatter: compiled.frontmatter,
+        toc: compiled.toc,
+        plainText: compiled.plainText,
+      },
+      compiled,
+    }
+    const site = { title: 'Effectpress', baseUrl: 'https://example.com' }
+
+    expect(
+      makePageMarkdown(site, page, {
+        islands: {
+          Editor: () => h.textarea([h.Value('{\n  "name": "Ada"\n}')], []),
+        },
+      }),
+    ).toContain('```\n{\n  "name": "Ada"\n}\n```')
+  })
 })
