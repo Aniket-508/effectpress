@@ -2,6 +2,9 @@
 
 The beautiful and flexible Foldkit documentation framework, powered by Effect.
 
+Effectpress runs on Foldkit 0.x and does not support Effect UI yet. See
+[Foldkit and Effect UI](https://effectpress.vercel.app/en/docs/effect-ui).
+
 ## Installation
 
 ```bash

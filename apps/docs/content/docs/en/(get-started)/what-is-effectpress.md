@@ -29,6 +29,9 @@ Effectpress is intentionally opinionated about the application framework: Foldki
 the UI runtime and Effect powers commands, schemas, streams, and integrations.
 :::
 
+Effectpress runs on Foldkit 0.x. Foldkit's frontend work now continues as Effect
+UI; see [Foldkit and Effect UI](/en/docs/effect-ui) for what that means.
+
 ## Package boundaries
 
 Core owns configuration and navigation, MDX owns the portable document model,
