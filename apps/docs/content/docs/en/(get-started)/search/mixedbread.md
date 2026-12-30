@@ -1,11 +1,11 @@
 ---
 title: Mixedbread
-description: Add semantic hosted search through the Foldocs provider interface.
+description: Add semantic hosted search through the Effectpress provider interface.
 ---
 
 # Mixedbread
 
-`@foldocs/search-mixedbread` provides semantic search and ingestion adapters while
+`@effectpress/search-mixedbread` provides semantic search and ingestion adapters while
 keeping provider-specific types outside the Foldkit application.
 
 ## APIs

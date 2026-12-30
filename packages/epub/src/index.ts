@@ -1,5 +1,5 @@
+import { type Block, type Inline, compile } from 'effectpress-mdx'
 import { strToU8, zipSync } from 'fflate'
-import { type Block, type Inline, compile } from 'foldocs-mdx'
 import { promises as fs } from 'node:fs'
 import path from 'node:path'
 

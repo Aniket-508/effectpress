@@ -1,4 +1,4 @@
-"""Small dogfood module for the Foldocs Python generator."""
+"""Small dogfood module for the Effectpress Python generator."""
 
 
 def documentation_url(locale: str, slug: str, base_path: str = "/docs") -> str:

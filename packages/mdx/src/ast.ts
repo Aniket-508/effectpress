@@ -5,7 +5,7 @@ import {
   PageReference,
   StructuredDataSection,
   TocItem,
-} from '@foldocs/content'
+} from '@effectpress/content'
 
 export type Text = Readonly<{ _tag: 'Text'; value: string }>
 export type InlineCode = Readonly<{ _tag: 'InlineCode'; value: string }>

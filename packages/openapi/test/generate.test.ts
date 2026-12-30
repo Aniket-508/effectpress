@@ -1,4 +1,4 @@
-import { compile } from 'foldocs-mdx'
+import { compile } from 'effectpress-mdx'
 import { promises as fs } from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
@@ -52,7 +52,7 @@ components:
 `
 
 describe('OpenAPI generation', () => {
-  it('generates compilable Foldocs pages, metadata, schemas, and samples', async () => {
+  it('generates compilable Effectpress pages, metadata, schemas, and samples', async () => {
     const files = generateOpenApiFiles(parseOpenApi(source), {
       baseUrl: '/en/docs/api',
     })
@@ -94,7 +94,9 @@ describe('OpenAPI generation', () => {
   })
 
   it('removes only stale files owned by a previous generation', async () => {
-    const output = await fs.mkdtemp(path.join(os.tmpdir(), 'foldocs-openapi-'))
+    const output = await fs.mkdtemp(
+      path.join(os.tmpdir(), 'effectpress-openapi-'),
+    )
     await generateFiles({ input: parseOpenApi(source), output })
     await fs.writeFile(path.join(output, 'notes.md'), 'Keep me', 'utf8')
     const withoutPaths = parseOpenApi(

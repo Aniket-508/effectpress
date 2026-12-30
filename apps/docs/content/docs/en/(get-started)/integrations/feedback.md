@@ -8,14 +8,14 @@ tags:
 
 # Feedback
 
-Foldocs includes an optional page-level feedback control. It owns the accessible
+Effectpress includes an optional page-level feedback control. It owns the accessible
 UI and request lifecycle while your application owns storage, authentication,
 analytics, and retention.
 
 ## Configure the endpoint
 
-```ts title="foldocs.config.ts"
-import { defineConfig } from 'foldocs'
+```ts title="effectpress.config.ts"
+import { defineConfig } from 'effectpress'
 
 export default defineConfig({
   feedback: {
@@ -53,10 +53,10 @@ localized thank-you message.
 ## Provider integrations
 
 The endpoint can forward the event to PostHog, an internal analytics service, a
-database, or an issue workflow. Foldocs deliberately does not require a provider
+database, or an issue workflow. Effectpress deliberately does not require a provider
 SDK and does not collect feedback when `feedback` is omitted.
 
 ## Current scope
 
 The built-in control rates an entire page. Selection-based or block-level
-feedback is not currently part of the Foldocs runtime.
+feedback is not currently part of the Effectpress runtime.

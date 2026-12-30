@@ -1,5 +1,5 @@
+import { createAiClient, createDocsProgram, preloadDocsPage } from 'effectpress'
 import { Runtime } from 'foldkit'
-import { createAiClient, createDocsProgram, preloadDocsPage } from 'foldocs'
 import {
   ai,
   banner,
@@ -16,7 +16,7 @@ import {
   searchIndexUrls,
   seo,
   siteConfig,
-} from 'virtual:foldocs'
+} from 'virtual:effectpress'
 
 import { overlay } from '@foldkit/devtools'
 import { inject } from '@vercel/analytics'
@@ -70,6 +70,6 @@ Runtime.run(application)
 
 requestAnimationFrame(() => {
   requestAnimationFrame(() => {
-    document.documentElement.dataset.foldocsReady = 'true'
+    document.documentElement.dataset.effectpressReady = 'true'
   })
 })

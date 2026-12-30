@@ -8,15 +8,15 @@ tags:
 
 # Social images
 
-Foldocs can generate 1200×630 PNG previews during the Vite production build. No
+Effectpress can generate 1200×630 PNG previews during the Vite production build. No
 runtime image endpoint or deployment-specific image service is required.
 Takumi renders the cards directly to PNG with the bundled Inter variable font,
 so output stays deterministic across development machines and CI runners.
 
 ## Enable generated images
 
-```ts title="foldocs.config.ts"
-import { defineConfig } from 'foldocs'
+```ts title="effectpress.config.ts"
+import { defineConfig } from 'effectpress'
 
 export default defineConfig({
   site: {
@@ -29,7 +29,7 @@ export default defineConfig({
 
 The build emits a landing image and one image for every documentation page.
 Titles and descriptions are taken from the same resolved frontmatter used by
-the HTML route. New projects created with `create-foldocs` enable this by
+the HTML route. New projects created with `create-effectpress` enable this by
 default.
 
 ## Output paths
@@ -60,8 +60,8 @@ the route kind, page title and description, locale, site configuration,
 dimensions, slug, and resolved logo SVG. Return an HTML string that Takumi can
 render:
 
-```ts title="foldocs.config.ts"
-import { defineConfig, defineOgTemplate } from 'foldocs'
+```ts title="effectpress.config.ts"
+import { defineConfig, defineOgTemplate } from 'effectpress'
 
 const socialCard = defineOgTemplate(
   ({ title, description, logoSvg }) => `
@@ -88,7 +88,7 @@ export default defineConfig({
 })
 ```
 
-The built-in template uses the Foldocs logo. Supply `og.logoSvg` to use a
+The built-in template uses the Effectpress logo. Supply `og.logoSvg` to use a
 project-specific SVG while keeping the rest of the default layout.
 
 ## Metadata

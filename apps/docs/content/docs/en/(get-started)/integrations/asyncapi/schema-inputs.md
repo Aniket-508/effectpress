@@ -5,13 +5,13 @@ description: Load AsyncAPI documents from objects, local files, or remote URLs a
 
 # AsyncAPI schema inputs
 
-`@foldocs/asyncapi` accepts a document object, filesystem path, `file:` URL, or
+`@effectpress/asyncapi` accepts a document object, filesystem path, `file:` URL, or
 HTTP URL. All loading and parsing occurs before the site bundle is produced.
 
 ## Local file
 
 ```ts
-import { generateFiles } from '@foldocs/asyncapi'
+import { generateFiles } from '@effectpress/asyncapi'
 
 await generateFiles({
   input: './contracts/asyncapi.yaml',
@@ -34,7 +34,7 @@ loading in a trusted build environment.
 ## In-memory document
 
 ```ts
-import { generateAsyncApiFiles } from '@foldocs/asyncapi'
+import { generateAsyncApiFiles } from '@effectpress/asyncapi'
 
 const files = generateAsyncApiFiles(document, {
   title: 'Acme events',

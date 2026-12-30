@@ -5,16 +5,16 @@ description: Use tables, task lists, strikethrough, and autolinks in portable pa
 
 # GitHub Flavored Markdown
 
-Foldocs supports the portable GitHub Flavored Markdown constructs used in
+Effectpress supports the portable GitHub Flavored Markdown constructs used in
 technical documentation.
 
 ## Tables
 
 ```md
-| Package       | Purpose             |
-| ------------- | ------------------- |
-| `foldocs`     | Application runtime |
-| `foldocs-mdx` | Content compiler    |
+| Package           | Purpose             |
+| ----------------- | ------------------- |
+| `effectpress`     | Application runtime |
+| `effectpress-mdx` | Content compiler    |
 ```
 
 ## Task lists

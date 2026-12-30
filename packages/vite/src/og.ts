@@ -1,5 +1,5 @@
-import type { OgImageTemplate, OgImageTemplateContext } from 'foldocs-core'
-import { foldocsLogoSvg } from 'foldocs-ui'
+import type { OgImageTemplate, OgImageTemplateContext } from 'effectpress-core'
+import { effectpressLogoSvg } from 'effectpress-ui'
 import { promises as fs } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 
@@ -49,7 +49,7 @@ const monochromeLogo = (
   )
 }
 
-/** The branded Foldocs card used when no project-specific template is supplied. */
+/** The branded Effectpress card used when no project-specific template is supplied. */
 export const defaultOgImageTemplate: OgImageTemplate = context => {
   const title = escapeHtml(truncate(context.title, 92))
   const description =
@@ -89,7 +89,7 @@ const rendererPromise: Promise<TakumiRenderer> = (async () => {
   return renderer
 })()
 
-/** Renders a configured Foldocs OG template directly to PNG bytes with Takumi. */
+/** Renders a configured Effectpress OG template directly to PNG bytes with Takumi. */
 export const renderOgImage = async (
   context: Omit<OgImageTemplateContext, 'logoSvg'> & {
     readonly logoSvg?: string
@@ -102,7 +102,7 @@ export const renderOgImage = async (
   ])
   const html = await template({
     ...context,
-    logoSvg: context.logoSvg ?? foldocsLogoSvg,
+    logoSvg: context.logoSvg ?? effectpressLogoSvg,
   })
   const image = await render(html, {
     renderer,

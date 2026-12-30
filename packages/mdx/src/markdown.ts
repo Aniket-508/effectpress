@@ -3,12 +3,36 @@ import type {
   BlockComponent,
   Document,
   Inline,
+  InlineComponent,
   TableRow,
 } from './ast.js'
 
 export interface MarkdownSerializeOptions {
   /** Production origin used to make root-relative links agent-friendly. */
   readonly baseUrl?: string
+  /**
+   * Renders a component that has no Markdown children, so output produced by
+   * its view is exported too. Return `undefined` when no view is available.
+   */
+  readonly renderComponent?: (
+    component: BlockComponent | InlineComponent,
+  ) => string | undefined
+}
+
+const renderChildless = (
+  component: BlockComponent | InlineComponent,
+  options: MarkdownSerializeOptions,
+): string => {
+  const rendered = options.renderComponent?.(component)?.trim()
+  if (rendered !== undefined && rendered.length > 0) return rendered
+  const { title, label, value, caption } = component.attributes
+  const name = title ?? label ?? caption
+  if (name !== undefined && value !== undefined) return `${name}: ${value}`
+  const fallback = name ?? value
+  if (fallback !== undefined) return fallback
+  return rendered === undefined
+    ? `<!-- ${component.name}: no static content available for Markdown export -->`
+    : ''
 }
 
 const resolveUrl = (value: string, baseUrl?: string): string => {
@@ -60,13 +84,7 @@ const renderInline = (
     }
     case 'InlineComponent': {
       const content = renderInlines(inline.content, options)
-      if (content.length > 0) return content
-      return (
-        inline.attributes.label ??
-        inline.attributes.title ??
-        inline.attributes.value ??
-        `<!-- ${inline.name}: no static content available for Markdown export -->`
-      )
+      return content.length > 0 ? content : renderChildless(inline, options)
     }
   }
 }
@@ -117,13 +135,7 @@ const renderComponent = (
 
   if (body.length > 0)
     return title === undefined ? body : `**${title}**\n\n${body}`
-  if (title !== undefined) return `**${title}**`
-  const fallback =
-    component.attributes.label ??
-    component.attributes.value ??
-    component.attributes.caption
-  if (fallback !== undefined) return fallback
-  return `<!-- ${component.name}: no static content available for Markdown export -->`
+  return renderChildless(component, options)
 }
 
 const renderBlock = (
@@ -215,7 +227,7 @@ const renderBlocks = (
     .filter(value => value.length > 0)
     .join('\n\n')
 
-/** Serializes Foldocs' deterministic MDX AST into portable Markdown. */
+/** Serializes Effectpress' deterministic MDX AST into portable Markdown. */
 export const documentToMarkdown = (
   document: Document,
   options: MarkdownSerializeOptions = {},

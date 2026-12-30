@@ -1,4 +1,5 @@
-import { compile } from 'foldocs-mdx'
+import { compile } from 'effectpress-mdx'
+import { inertHtml as h } from 'foldkit/html'
 import { describe, expect, it } from 'vitest'
 
 import {
@@ -45,7 +46,7 @@ Read [configuration](/docs/configuration).
 
     expect(
       makePageMarkdown(
-        { title: 'Foldocs', baseUrl: 'https://foldocs.vercel.app' },
+        { title: 'Effectpress', baseUrl: 'https://effectpress.vercel.app' },
         {
           metadata: {
             id: 'getting-started.mdx',
@@ -63,7 +64,7 @@ Read [configuration](/docs/configuration).
 
 Build your first site.
 
-Read [configuration](https://foldocs.vercel.app/docs/configuration).
+Read [configuration](https://effectpress.vercel.app/docs/configuration).
 `)
   })
 
@@ -71,12 +72,77 @@ Read [configuration](https://foldocs.vercel.app/docs/configuration).
     expect(
       makeLandingMarkdown(
         {
-          title: 'Foldocs',
+          title: 'Effectpress',
           tagline: 'Docs powered by Effect.',
-          baseUrl: 'https://foldocs.vercel.app',
+          baseUrl: 'https://effectpress.vercel.app',
         },
         '/docs',
       ),
-    ).toContain('[Read the documentation](https://foldocs.vercel.app/docs)')
+    ).toContain('[Read the documentation](https://effectpress.vercel.app/docs)')
+  })
+
+  it('exports what childless components and islands render', async () => {
+    const compiled = await compile(
+      `# Title
+
+<WithChildren>CHILD_TEXT</WithChildren>
+
+<SelfClosing />
+
+<SelfClosing />
+
+Status: <Status /> today.
+`,
+      { highlight: false },
+    )
+    const markdown = makePageMarkdown(
+      { title: 'Effectpress', baseUrl: 'https://example.com' },
+      {
+        metadata: {
+          id: 'title.mdx',
+          slug: 'title',
+          url: '/docs/title',
+          file: 'content/docs/title.mdx',
+          frontmatter: compiled.frontmatter,
+          toc: compiled.toc,
+          plainText: compiled.plainText,
+        },
+        compiled,
+      },
+      {
+        islands: {
+          SelfClosing: (_attributes, _content, index) =>
+            h.table(
+              [],
+              [
+                h.thead(
+                  [],
+                  [h.tr([], [h.th([], ['Island']), h.th([], ['Link'])])],
+                ),
+                h.tbody(
+                  [],
+                  [
+                    h.tr(
+                      [],
+                      [
+                        h.td([], [`OUTPUT_${String(index)}`]),
+                        h.td([], [h.a([h.Href('/docs')], ['Docs'])]),
+                      ],
+                    ),
+                  ],
+                ),
+              ],
+            ),
+        },
+        components: { inline: { Status: () => h.strong([], ['healthy']) } },
+      },
+    )
+
+    expect(markdown).toContain('CHILD_TEXT')
+    expect(markdown).toMatch(
+      /\| OUTPUT_0\s*\| \[Docs\]\(https:\/\/example\.com\/docs\) \|/u,
+    )
+    expect(markdown).toContain('OUTPUT_1')
+    expect(markdown).toContain('Status: **healthy** today.')
   })
 })

@@ -1,22 +1,22 @@
 ---
-title: Foldocs UI
+title: Effectpress UI
 description: Foldkit-native layouts and documentation views without a React runtime.
 icon: album
 ---
 
-# Foldocs UI
+# Effectpress UI
 
-`foldocs-ui` contains the visual layer used by every generated site. It renders
+`effectpress-ui` contains the visual layer used by every generated site. It renders
 with Foldkit HTML builders, composes stateful controls from `@foldkit/ui`, and
 keeps documentation state in the application's Effect program.
 
 ## Exports
 
-| Export                | Responsibility                               |
-| --------------------- | -------------------------------------------- |
-| `foldocs-ui/layout`   | Documentation and landing-page layouts       |
-| `foldocs-ui/markdown` | Deterministic Markdown and MDX AST rendering |
-| `foldocs-ui`          | Combined public entry point                  |
+| Export                    | Responsibility                               |
+| ------------------------- | -------------------------------------------- |
+| `effectpress-ui/layout`   | Documentation and landing-page layouts       |
+| `effectpress-ui/markdown` | Deterministic Markdown and MDX AST rendering |
+| `effectpress-ui`          | Combined public entry point                  |
 
 ## Runtime contract
 

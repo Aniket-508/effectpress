@@ -1,11 +1,16 @@
-import type { ResolvedLandingConfig, SiteConfig } from 'foldocs-core'
+import type { ResolvedLandingConfig, SiteConfig } from 'effectpress-core'
 import {
   type CompiledPage,
   type Document,
   documentToMarkdown,
-} from 'foldocs-mdx'
+} from 'effectpress-mdx'
 
-import type { PageMetadata } from '@foldocs/content'
+import type { PageMetadata } from '@effectpress/content'
+
+import {
+  type ComponentViews,
+  componentMarkdownRenderer,
+} from './component-markdown.js'
 
 export interface MarkdownPage {
   readonly metadata: PageMetadata
@@ -68,9 +73,11 @@ const withoutLeadingTitle = (page: CompiledPage): Document => ({
 export const makePageMarkdown = (
   site: SiteConfig,
   { metadata, compiled }: MarkdownPage,
+  views: ComponentViews = {},
 ): string => {
   const body = documentToMarkdown(withoutLeadingTitle(compiled), {
     ...(site.baseUrl === undefined ? {} : { baseUrl: site.baseUrl }),
+    renderComponent: componentMarkdownRenderer(compiled, views, site.baseUrl),
   }).trim()
   return `${[
     `# ${metadata.frontmatter.title}`,
@@ -81,7 +88,7 @@ export const makePageMarkdown = (
     .join('\n\n')}\n`
 }
 
-/** Markdown representation of Foldocs' built-in `/` landing page. */
+/** Markdown representation of Effectpress' built-in `/` landing page. */
 export const makeLandingMarkdown = (
   site: SiteConfig,
   docsUrl: string,
@@ -101,7 +108,7 @@ export const makeLandingMarkdown = (
     'Beautiful, searchable, LLM-ready documentation for Foldkit, powered by Effect.'
   const headline =
     landing?.headline ?? 'The documentation framework for Foldkit.'
-  const command = landing?.command ?? 'pnpm create foldocs@latest'
+  const command = landing?.command ?? 'pnpm create effectpress@latest'
   return `# ${site.title}
 
 > ${description}

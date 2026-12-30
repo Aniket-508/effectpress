@@ -6,7 +6,7 @@ description: Link a repository and display its current star count.
 # GitHub info
 
 ```mdx
-<GithubInfo owner="tarkaworks" repo="foldocs" />
+<GithubInfo owner="tarkaworks" repo="effectpress" />
 ```
 
 The card uses the official GitHub mark, opens the repository in a new tab, and

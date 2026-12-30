@@ -12,7 +12,7 @@ shift.
 ## Language and metadata
 
 ````md
-```ts title="foldocs.config.ts" {2}
+```ts title="effectpress.config.ts" {2}
 export default defineConfig({
   layout: { preset: 'docs' },
 })
@@ -29,7 +29,7 @@ synchronized npm, pnpm, Yarn, and Bun tabs. The selected package manager is
 shared across every installation block and persisted locally.
 
 ```package-install
-foldocs foldkit effect
+effectpress foldkit effect
 ```
 
 ## Accessibility

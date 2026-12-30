@@ -1,36 +1,36 @@
 ---
-title: Foldocs Core
+title: Effectpress Core
 description: Typed configuration, manifests, navigation, and localization primitives.
 icon: album
 ---
 
-# Foldocs Core
+# Effectpress Core
 
-`foldocs-core` is the framework-independent contract between content discovery,
+`effectpress-core` is the framework-independent contract between content discovery,
 the Vite integration, and Foldkit views. It contains no browser renderer and no
 filesystem crawler.
 
 ## Public entry points
 
-| Entry point               | Purpose                                           |
-| ------------------------- | ------------------------------------------------- |
-| `foldocs-core/config`     | Effect Schema configuration and resolved defaults |
-| `foldocs-core/manifest`   | Page lookup and adjacent-page helpers             |
-| `foldocs-core/navigation` | Folders, separators, roots, and layout tabs       |
+| Entry point                   | Purpose                                           |
+| ----------------------------- | ------------------------------------------------- |
+| `effectpress-core/config`     | Effect Schema configuration and resolved defaults |
+| `effectpress-core/manifest`   | Page lookup and adjacent-page helpers             |
+| `effectpress-core/navigation` | Folders, separators, roots, and layout tabs       |
 
 ## Headless feature map
 
-Foldocs splits the responsibilities grouped into `fumadocs-core` across small
+Effectpress splits the responsibilities grouped into `fumadocs-core` across small
 packages:
 
-| Responsibility         | Foldocs package    |
-| ---------------------- | ------------------ |
-| Configuration and tree | `foldocs-core`     |
-| Content contracts      | `@foldocs/content` |
-| Markdown compilation   | `foldocs-mdx`      |
-| Foldkit views          | `foldocs-ui`       |
-| Search contracts       | `@foldocs/search`  |
-| Discovery and output   | `@foldocs/vite`    |
+| Responsibility         | Effectpress package    |
+| ---------------------- | ---------------------- |
+| Configuration and tree | `effectpress-core`     |
+| Content contracts      | `@effectpress/content` |
+| Markdown compilation   | `effectpress-mdx`      |
+| Foldkit views          | `effectpress-ui`       |
+| Search contracts       | `@effectpress/search`  |
+| Discovery and output   | `@effectpress/vite`    |
 
 The Core documentation follows those capabilities even when the implementation
 lives in a neighboring package.

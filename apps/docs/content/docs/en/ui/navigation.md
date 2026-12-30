@@ -5,7 +5,7 @@ description: Render pages, folders, root selectors, and page context consistentl
 
 # Navigation views
 
-The UI consumes the typed tree produced by `foldocs-core`. Static separators,
+The UI consumes the typed tree produced by `effectpress-core`. Static separators,
 page links, collapsible folders, and documentation roots remain distinct rather
 than being inferred from presentation styles.
 

@@ -5,13 +5,13 @@ description: Add compiler-aware TypeScript information to highlighted code block
 
 # Twoslash
 
-`@foldocs/twoslash` creates a `CodeHighlighter` that enriches TypeScript examples
+`@effectpress/twoslash` creates a `CodeHighlighter` that enriches TypeScript examples
 with compiler diagnostics and hover information.
 
 ## Configure the highlighter
 
 ```ts
-import { createTwoslashHighlighter } from '@foldocs/twoslash'
+import { createTwoslashHighlighter } from '@effectpress/twoslash'
 
 const highlightCode = createTwoslashHighlighter({
   compilerOptions: { strict: true },

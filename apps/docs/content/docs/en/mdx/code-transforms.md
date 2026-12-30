@@ -19,7 +19,7 @@ the normal copy action.
 
 ## Shiki annotations
 
-Foldocs enables line highlights, word highlights, diff lines, focus, and
+Effectpress enables line highlights, word highlights, diff lines, focus, and
 error/warning notation through the official Shiki transformers. Consecutive code
 fences with `tab="Label"` are grouped automatically.
 

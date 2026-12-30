@@ -13,7 +13,7 @@ with documentation pages.
 
 The default composition keeps the page focused: hero, overview, features, and
 one final call to action. Add the optional `stack`, `ai`, or `proof` sections in
-`foldocs.config.ts` when they add information that is not already covered by
+`effectpress.config.ts` when they add information that is not already covered by
 your feature copy.
 
 The hero uses the same persistent header as the documentation layout, so the

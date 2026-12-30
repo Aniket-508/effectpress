@@ -5,11 +5,11 @@ description: Run a compact local search index with a provider-compatible client.
 
 # FlexSearch
 
-`@foldocs/search-flexsearch` implements the Foldocs search contract with a local
+`@effectpress/search-flexsearch` implements the Effectpress search contract with a local
 FlexSearch index.
 
 ```ts
-import { flexsearch } from '@foldocs/search-flexsearch'
+import { flexsearch } from '@effectpress/search-flexsearch'
 
 const search = flexsearch({ tokenize: 'forward' })
 ```

@@ -1,11 +1,11 @@
 {
-  "name": "@foldocs/tailwind",
-  "version": "0.1.2",
-  "description": "Foldocs theme tokens, component styles, Inter, JetBrains Mono, and KaTeX CSS.",
+  "name": "@effectpress/tailwind",
+  "version": "0.0.0",
+  "description": "Effectpress theme tokens, component styles, Inter, JetBrains Mono, and KaTeX CSS.",
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "https://github.com/tarkaworks/foldocs",
+    "url": "https://github.com/Aniket-508/effectpress",
     "directory": "packages/tailwind"
   },
   "type": "module",
