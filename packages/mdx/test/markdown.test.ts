@@ -116,4 +116,23 @@ effectpress foldkit effect
       ].join('\n'),
     )
   })
+
+  it('exports notes written inside a file entry', async () => {
+    const page = await compile(
+      `# Title
+
+<Files>
+  <File name="env.ts">
+
+  Read [the guide](/guide).
+
+  </File>
+</Files>
+`,
+    )
+
+    expect(documentToMarkdown(page.document)).toContain(
+      '- `env.ts`\n\n  Read [the guide](/guide).',
+    )
+  })
 })

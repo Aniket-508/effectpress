@@ -122,14 +122,18 @@ const renderFileTree = (
   component: BlockComponent,
   options: MarkdownSerializeOptions,
 ): string => {
+  if (component.name === 'File') {
+    const notes = renderBlocks(component.blocks, options)
+    return `- ${inlineCode(component.attributes.name ?? 'File')}${
+      notes.length === 0 ? '' : `\n\n${indent(notes, '  ')}`
+    }`
+  }
   const entries = component.blocks
     .map(block => renderBlock(block, options).trim())
     .filter(value => value.length > 0)
     .join('\n')
   if (component.name === 'Files') return entries
-  const name = component.attributes.name ?? component.name
-  if (component.name === 'File') return `- ${inlineCode(name)}`
-  const folder = `- ${inlineCode(`${name}/`)}`
+  const folder = `- ${inlineCode(`${component.attributes.name ?? 'Folder'}/`)}`
   return entries.length === 0 ? folder : `${folder}\n${indent(entries, '  ')}`
 }
 
@@ -137,6 +141,9 @@ const renderComponent = (
   component: BlockComponent,
   options: MarkdownSerializeOptions,
 ): string => {
+  if (['Files', 'Folder', 'File'].includes(component.name))
+    return renderFileTree(component, options)
+
   const body = renderBlocks(component.blocks, options)
   const title = component.attributes.title
 
@@ -156,9 +163,6 @@ const renderComponent = (
   }
 
   if (component.name === 'MdxModule') return ''
-
-  if (['Files', 'Folder', 'File'].includes(component.name))
-    return renderFileTree(component, options)
 
   if (body.length > 0)
     return title === undefined ? body : `**${title}**\n\n${body}`
