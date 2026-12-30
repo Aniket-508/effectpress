@@ -78,4 +78,17 @@ effectpress foldkit effect
 
     expect(documentToMarkdown(page.document)).toContain('Uptime: 99.9%')
   })
+
+  it('keeps Markdown after a childless inline component parseable', async () => {
+    const page = await compile(
+      `# Title
+
+<Status /> See [the guide](/guide).
+`,
+    )
+
+    expect(documentToMarkdown(page.document)).toContain(
+      '`<Status />` See [the guide](/guide).',
+    )
+  })
 })

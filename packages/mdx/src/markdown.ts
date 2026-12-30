@@ -30,9 +30,11 @@ const renderChildless = (
   if (name !== undefined && value !== undefined) return `${name}: ${value}`
   const fallback = name ?? value
   if (fallback !== undefined) return fallback
-  return rendered === undefined
-    ? `<!-- ${component.name}: no static content available for Markdown export -->`
-    : ''
+  if (rendered !== undefined) return ''
+  // A comment opening a paragraph would turn its whole line into raw HTML.
+  return component._tag === 'InlineComponent'
+    ? `\`<${component.name} />\``
+    : `<!-- ${component.name}: no static content available for Markdown export -->`
 }
 
 const resolveUrl = (value: string, baseUrl?: string): string => {
