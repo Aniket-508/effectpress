@@ -131,6 +131,8 @@ describe('makeLlmsIndex', () => {
 
     expect(index).toContain('Version 1.2.3.')
     expect(full).toContain('Version 1.2.3.')
+    expect(full).toContain('```yaml\nurl: "/docs/guide"')
+    expect(full).not.toMatch(/^---$/mu)
     expect(index).toMatch(/Generated \d{4}-\d{2}-\d{2}\./u)
   })
 
