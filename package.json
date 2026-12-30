@@ -9,7 +9,7 @@
     "node": ">=24.0.0"
   },
   "scripts": {
-    "prepare": "test -z \"$CI\" && simple-git-hooks || true",
+    "prepare": "test -n \"$CI\" || { simple-git-hooks; ./scripts/prepare-effect.sh; } || true",
     "build": "turbo run build",
     "check": "pnpm format:check && pnpm lint && pnpm check:dead-code && pnpm check:circular-deps && pnpm build && pnpm typecheck && pnpm test",
     "check:circular-deps": "bash scripts/check-circular-deps.sh",

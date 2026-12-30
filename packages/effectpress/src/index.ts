@@ -64,7 +64,7 @@ import { m } from 'foldkit/message'
 import { UrlRequest, load, pushUrl } from 'foldkit/navigation'
 import { Url, toString as urlToString } from 'foldkit/url'
 
-import type { AiClient } from '@effectpress/ai'
+import type { AiChatRequest, AiClient } from '@effectpress/ai'
 import {
   type SearchClient,
   SearchDocument,
@@ -159,6 +159,36 @@ export const preloadDocsPage = async (
 
 const messageFromError = (error: unknown): string =>
   error instanceof Error ? error.message : String(error)
+
+const aiRequestFields = {
+  messages: S.Array(
+    S.Struct({
+      role: S.Literals(['user', 'assistant']),
+      content: S.String,
+    }),
+  ),
+  locale: S.String,
+  pathname: S.String,
+  title: S.String,
+  description: S.String,
+  content: S.String,
+  url: S.String,
+}
+const AiRequest = S.Struct(aiRequestFields)
+
+const toAiChatRequest = (request: typeof AiRequest.Type): AiChatRequest => ({
+  messages: request.messages,
+  locale: request.locale,
+  pathname: request.pathname,
+  page: {
+    title: request.title,
+    ...(request.description.length === 0
+      ? {}
+      : { description: request.description }),
+    content: request.content,
+    url: request.url,
+  },
+})
 
 /**
  * Creates the complete Foldkit program used by generated Effectpress sites.
@@ -401,6 +431,8 @@ export const createDocsProgram = (options: DocsProgramOptions) => {
     aiInput: S.String,
     aiLoading: S.Boolean,
     aiError: S.String,
+    aiDraft: S.String,
+    aiStreamRequests: S.Array(AiRequest),
     aiMessages: S.Array(
       S.Struct({
         role: S.Literals(['user', 'assistant']),
@@ -531,6 +563,10 @@ export const createDocsProgram = (options: DocsProgramOptions) => {
     content: S.String,
     sources: S.Array(S.Struct({ title: S.String, url: S.String })),
   })
+  const ReceivedAiDelta = m('ReceivedAiDelta', { content: S.String })
+  const CompletedAiStream = m('CompletedAiStream', {
+    sources: S.Array(S.Struct({ title: S.String, url: S.String })),
+  })
   const FailedAi = m('FailedAi', { reason: S.String })
   const AiResult = S.Union([SucceededAi, FailedAi])
   const RequestedApi = m('RequestedApi', {
@@ -647,6 +683,8 @@ export const createDocsProgram = (options: DocsProgramOptions) => {
     ChangedAiInput,
     SubmittedAi,
     SucceededAi,
+    ReceivedAiDelta,
+    CompletedAiStream,
     FailedAi,
     RequestedApi,
     ChangedApiRequestUrl,
@@ -761,51 +799,24 @@ export const createDocsProgram = (options: DocsProgramOptions) => {
   })
 
   const AskAi = Command.define('AskAi', {
-    args: {
-      messages: S.Array(
-        S.Struct({
-          role: S.Literals(['user', 'assistant']),
-          content: S.String,
-        }),
-      ),
-      locale: S.String,
-      pathname: S.String,
-      title: S.String,
-      description: S.String,
-      content: S.String,
-      url: S.String,
-    },
+    args: aiRequestFields,
     messages: [AiResult],
     execute: request => {
       if (options.ai === undefined)
         return Effect.succeed(
           FailedAi({ reason: 'The AI assistant is not configured.' }),
         )
-      return options.ai.client
-        .chat({
-          messages: request.messages,
-          locale: request.locale,
-          pathname: request.pathname,
-          page: {
-            title: request.title,
-            ...(request.description.length === 0
-              ? {}
-              : { description: request.description }),
-            content: request.content,
-            url: request.url,
-          },
-        })
-        .pipe(
-          Effect.map(response =>
-            SucceededAi({
-              content: response.message,
-              sources: [...(response.sources ?? [])],
-            }),
-          ),
-          Effect.catch(error =>
-            Effect.succeed(FailedAi({ reason: messageFromError(error) })),
-          ),
-        )
+      return options.ai.client.chat(toAiChatRequest(request)).pipe(
+        Effect.map(response =>
+          SucceededAi({
+            content: response.message,
+            sources: [...(response.sources ?? [])],
+          }),
+        ),
+        Effect.catch(error =>
+          Effect.succeed(FailedAi({ reason: messageFromError(error) })),
+        ),
+      )
     },
   })
 
@@ -1665,6 +1676,8 @@ export const createDocsProgram = (options: DocsProgramOptions) => {
         aiInput: '',
         aiLoading: false,
         aiError: '',
+        aiDraft: '',
+        aiStreamRequests: [],
         aiMessages: [],
         apiResponses: {},
         apiRequestUrls: {},
@@ -1960,6 +1973,8 @@ export const createDocsProgram = (options: DocsProgramOptions) => {
             aiInput: '',
             aiLoading: false,
             aiError: '',
+            aiDraft: '',
+            aiStreamRequests: [],
             apiResponses: {},
             apiRequestUrls: {},
             apiRequestBodies: {},
@@ -2254,6 +2269,19 @@ export const createDocsProgram = (options: DocsProgramOptions) => {
           return [model, []]
         const userMessage = { role: 'user' as const, content: question }
         const messages = [...model.aiMessages, userMessage]
+        const request = {
+          messages: messages.map(({ role, content }) => ({ role, content })),
+          locale: model.locale,
+          pathname: model.pathname,
+          title: model.page.page.frontmatter.title,
+          description: model.page.page.frontmatter.description ?? '',
+          content: model.page.page.plainText,
+          url:
+            options.site.baseUrl === undefined
+              ? model.pathname
+              : `${options.site.baseUrl.replace(/\/+$/u, '')}${model.pathname}`,
+        }
+        const streams = options.ai.client.chatStream !== undefined
         return [
           {
             ...model,
@@ -2261,26 +2289,37 @@ export const createDocsProgram = (options: DocsProgramOptions) => {
             aiLoading: true,
             aiError: '',
             aiMessages: messages,
+            aiDraft: '',
+            aiStreamRequests: streams ? [request] : [],
           },
-          [
-            AskAi({
-              messages: messages.map(({ role, content }) => ({
-                role,
-                content,
-              })),
-              locale: model.locale,
-              pathname: model.pathname,
-              title: model.page.page.frontmatter.title,
-              description: model.page.page.frontmatter.description ?? '',
-              content: model.page.page.plainText,
-              url:
-                options.site.baseUrl === undefined
-                  ? model.pathname
-                  : `${options.site.baseUrl.replace(/\/+$/u, '')}${model.pathname}`,
-            }),
-          ],
+          streams ? [] : [AskAi(request)],
         ]
       }
+      case 'ReceivedAiDelta':
+        return model.aiStreamRequests.length === 0
+          ? [model, []]
+          : [{ ...model, aiDraft: model.aiDraft + message.content }, []]
+      case 'CompletedAiStream':
+        return [
+          {
+            ...model,
+            aiLoading: false,
+            aiError: '',
+            aiDraft: '',
+            aiStreamRequests: [],
+            aiMessages: [
+              ...model.aiMessages,
+              {
+                role: 'assistant',
+                content: model.aiDraft,
+                ...(message.sources.length === 0
+                  ? {}
+                  : { sources: message.sources }),
+              },
+            ],
+          },
+          [],
+        ]
       case 'SucceededAi':
         return [
           {
@@ -2301,7 +2340,23 @@ export const createDocsProgram = (options: DocsProgramOptions) => {
           [],
         ]
       case 'FailedAi':
-        return [{ ...model, aiLoading: false, aiError: message.reason }, []]
+        return [
+          {
+            ...model,
+            aiLoading: false,
+            aiError: message.reason,
+            aiDraft: '',
+            aiStreamRequests: [],
+            aiMessages:
+              model.aiDraft.length === 0
+                ? model.aiMessages
+                : [
+                    ...model.aiMessages,
+                    { role: 'assistant', content: model.aiDraft },
+                  ],
+          },
+          [],
+        ]
       case 'RequestedApi':
         return [
           {
@@ -2680,7 +2735,13 @@ export const createDocsProgram = (options: DocsProgramOptions) => {
                   input: model.aiInput,
                   loading: model.aiLoading,
                   error: model.aiError,
-                  messages: model.aiMessages,
+                  messages:
+                    model.aiDraft.length === 0
+                      ? model.aiMessages
+                      : [
+                          ...model.aiMessages,
+                          { role: 'assistant', content: model.aiDraft },
+                        ],
                 },
                 aiDialog: model.aiDialog,
               }),
@@ -2870,6 +2931,32 @@ export const createDocsProgram = (options: DocsProgramOptions) => {
             ),
         ).pipe(Effect.flatMap(() => Effect.never)),
       ),
+    ),
+    aiStream: entry(
+      { requests: S.Array(AiRequest) },
+      {
+        modelToDependencies: model => ({ requests: model.aiStreamRequests }),
+        dependenciesToStream: ({ requests: [request] }) => {
+          const chatStream = options.ai?.client.chatStream
+          if (request === undefined || chatStream === undefined)
+            return Stream.empty
+          return Stream.unwrap(
+            chatStream(toAiChatRequest(request)).pipe(
+              Effect.map(events =>
+                Stream.fromAsyncIterable(events, messageFromError),
+              ),
+              Effect.mapError(messageFromError),
+            ),
+          ).pipe(
+            Stream.map(event =>
+              event.type === 'delta'
+                ? ReceivedAiDelta({ content: event.content })
+                : CompletedAiStream({ sources: [...(event.sources ?? [])] }),
+            ),
+            Stream.catch(reason => Stream.succeed(FailedAi({ reason }))),
+          )
+        },
+      },
     ),
     activeSection: entry(
       { pathname: S.String, sections: S.Array(S.String) },
