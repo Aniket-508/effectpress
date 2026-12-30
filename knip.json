@@ -6,9 +6,13 @@
       "project": ["e2e/**/*.ts"]
     },
     "apps/docs": {
-      "entry": ["effectpress.config.ts", "reference.ts"],
+      "entry": ["effectpress.config.ts"],
       "ignore": ["public/**"],
-      "ignoreDependencies": ["@effectpress/tailwind"]
+      "ignoreDependencies": [
+        "@effectpress/tailwind",
+        "@effectpress/typescript",
+        "effectpress-core"
+      ]
     },
     "packages/*": {
       "entry": ["src/index.ts"]

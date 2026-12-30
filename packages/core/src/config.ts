@@ -429,6 +429,7 @@ export const defineOgTemplate = <Template extends OgImageTemplate>(
   template: Template,
 ): Template => template
 
+/** The author-facing site configuration accepted by `defineConfig`. */
 export interface EffectpressConfig {
   readonly site: SiteConfig
   readonly seo?: SeoConfig
@@ -472,6 +473,7 @@ export interface EffectpressConfig {
   readonly ai?: false | { readonly endpoint?: string }
 }
 
+/** `EffectpressConfig` after defaults are applied; consumed by `@effectpress/vite` and `effectpress`. */
 export interface ResolvedEffectpressConfig {
   readonly site: SiteConfig
   readonly seo: ResolvedSeoConfig
@@ -640,6 +642,7 @@ export const localeHomePath = (
   locale: string,
 ): string => localizedPathname(i18n, locale, '/')
 
+/** Identity helper that gives `effectpress.config.ts` authors type-checking and autocomplete. */
 export const defineConfig = <const Config extends EffectpressConfig>(
   config: Config,
 ): Config => config
@@ -697,6 +700,7 @@ const ogDimension = (
   return resolved
 }
 
+/** Validates a `EffectpressConfig` and fills in every default, producing the config the build consumes. */
 export const resolveConfig = (
   config: EffectpressConfig,
 ): ResolvedEffectpressConfig => {

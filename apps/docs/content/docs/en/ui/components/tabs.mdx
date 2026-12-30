@@ -27,6 +27,24 @@ npm create effectpress@latest my-docs
   </Tab>
 </Tabs>
 
+## Properties
+
+### Tabs
+
+| Property       | Type      | Default | Description                                            |
+| -------------- | --------- | ------- | ------------------------------------------------------ |
+| `groupId`      | `string`  | —       | Shares the selection between tab sets. Alias: `group`. |
+| `defaultIndex` | `number`  | `0`     | Zero-based tab selected first.                         |
+| `persist`      | `boolean` | `false` | Remembers the selection between visits.                |
+| `updateAnchor` | `boolean` | `false` | Writes the selected tab to the URL fragment.           |
+
+### Tab
+
+| Property | Type     | Default | Description                                          |
+| -------- | -------- | ------- | ---------------------------------------------------- |
+| `title`  | `string` | `value` | Visible label.                                       |
+| `value`  | `string` | `title` | Identifier used for grouped and persisted selection. |
+
 ## Authoring guidance
 
 Keep tab labels short and use the same ordering across pages. Do not hide
