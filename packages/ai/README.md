@@ -1,11 +1,11 @@
-# Foldocs AI
+# Effectpress AI
 
-Effect-native, provider-neutral AI client and server helpers for Foldocs.
+Effect-native, provider-neutral AI client and server helpers for Effectpress.
 
 ## Installation
 
 ```bash
-pnpm add @foldocs/ai effect
+pnpm add @effectpress/ai effect
 ```
 
 ## Usage
@@ -13,7 +13,7 @@ pnpm add @foldocs/ai effect
 Create a server-side handler without exposing provider credentials:
 
 ```ts
-import { createAiHandler, openAiCompatible } from '@foldocs/ai'
+import { createAiHandler, openAiCompatible } from '@effectpress/ai'
 
 export default createAiHandler({
   provider: openAiCompatible({
@@ -25,8 +25,8 @@ export default createAiHandler({
 
 ## Documentation
 
-[Read the Foldocs documentation](https://foldocs.vercel.app/en/docs/integrations/ai).
+[Read the Effectpress documentation](https://effectpress.vercel.app/en/docs/integrations/ai).
 
 ## License
 
-[MIT](https://github.com/tarkaworks/foldocs/blob/main/LICENSE)
+[MIT](https://github.com/Aniket-508/effectpress/blob/main/LICENSE)

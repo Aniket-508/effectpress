@@ -207,7 +207,7 @@ const renderBlocks = (
     .filter(value => value.length > 0)
     .join('\n\n')
 
-/** Serializes Foldocs' deterministic MDX AST into portable Markdown. */
+/** Serializes Effectpress' deterministic MDX AST into portable Markdown. */
 export const documentToMarkdown = (
   document: Document,
   options: MarkdownSerializeOptions = {},

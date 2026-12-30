@@ -1,6 +1,6 @@
 ---
 title: Customization
-description: Own theme and layout overrides without forking Foldocs UI.
+description: Own theme and layout overrides without forking Effectpress UI.
 ---
 
 # Customization
@@ -11,11 +11,11 @@ depend on deeply nested generated markup.
 ## Generate owned files
 
 ```sh
-pnpm foldocs customize all
+pnpm effectpress customize all
 ```
 
 The command creates project-owned theme, layout, and MDX component entry points
-under `src/foldocs`. Existing files are preserved unless `--force` is passed.
+under `src/effectpress`. Existing files are preserved unless `--force` is passed.
 
 ## Theme variables
 

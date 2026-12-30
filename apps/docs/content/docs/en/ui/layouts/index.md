@@ -6,7 +6,7 @@ index: true
 
 # Layouts
 
-Foldocs provides `docsLayout` and `landingLayout`. The generated application
+Effectpress provides `docsLayout` and `landingLayout`. The generated application
 connects them to routing, search, themes, locale selection, and clipboard
 effects, so most projects configure layouts rather than calling them directly.
 

@@ -1,6 +1,6 @@
 ---
 title: Cloudflare with Alchemy
-description: Deploy a generated Foldocs project to Cloudflare Workers static assets.
+description: Deploy a generated Effectpress project to Cloudflare Workers static assets.
 ---
 
 # Cloudflare with Alchemy
@@ -10,7 +10,7 @@ description: Deploy a generated Foldocs project to Cloudflare Workers static ass
 Select Cloudflare when creating the application:
 
 ```sh
-pnpm create foldocs@latest my-docs --deployment cloudflare
+pnpm create effectpress@latest my-docs --deployment cloudflare
 ```
 
 This adds `alchemy.run.ts`, `.env.example`, the `alchemy` development dependency,

@@ -5,7 +5,7 @@ description: Read typed page metadata and load compiled documents from the virtu
 
 # Accessing content
 
-The Foldocs Vite plugin exposes the complete site through `virtual:foldocs`.
+The Effectpress Vite plugin exposes the complete site through `virtual:effectpress`.
 Unlike separate server, browser, and dynamic collection entries, one serializable
 manifest works in the Foldkit application and keeps page bodies lazy.
 
@@ -19,16 +19,16 @@ import {
   navigation,
   searchIndexUrls,
   siteConfig,
-} from 'virtual:foldocs'
+} from 'virtual:effectpress'
 ```
 
-Add `@foldocs/vite/client` to `compilerOptions.types` so TypeScript knows the
+Add `@effectpress/vite/client` to `compilerOptions.types` so TypeScript knows the
 virtual module:
 
 ```json
 {
   "compilerOptions": {
-    "types": ["@foldocs/vite/client", "vite/client"]
+    "types": ["@effectpress/vite/client", "vite/client"]
   }
 }
 ```
@@ -38,8 +38,8 @@ virtual module:
 Manifest entries contain eager metadata and a lazy module loader.
 
 ```ts
-import { findPageByUrl } from 'foldocs-core/manifest'
-import { manifest } from 'virtual:foldocs'
+import { findPageByUrl } from 'effectpress-core/manifest'
+import { manifest } from 'virtual:effectpress'
 
 const entry = findPageByUrl(manifest, '/docs/getting-started')
 

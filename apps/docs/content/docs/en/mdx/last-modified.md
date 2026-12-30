@@ -5,7 +5,7 @@ description: Attach Git, filesystem, or provider timestamps to compiled page met
 
 # Last modified
 
-Foldocs calculates a stable `lastModified` value while building the page
+Effectpress calculates a stable `lastModified` value while building the page
 manifest. No separate MDX plugin is required.
 
 ## Git timestamps
@@ -18,7 +18,7 @@ export default defineConfig({
 })
 ```
 
-Git is the default. Foldocs reads the most recent commit timestamp for each local
+Git is the default. Effectpress reads the most recent commit timestamp for each local
 file and falls back to the filesystem timestamp for new or untracked content.
 
 ## Filesystem timestamps

@@ -1,17 +1,17 @@
-# Foldocs Core
+# Effectpress Core
 
-Typed configuration, navigation, manifests, sources, internationalization, and SEO for Foldocs.
+Typed configuration, navigation, manifests, sources, internationalization, and SEO for Effectpress.
 
 ## Installation
 
 ```bash
-pnpm add foldocs-core effect
+pnpm add effectpress-core effect
 ```
 
 ## Usage
 
 ```ts
-import { defineConfig } from 'foldocs-core'
+import { defineConfig } from 'effectpress-core'
 
 export default defineConfig({
   site: { title: 'My docs' },
@@ -21,8 +21,8 @@ export default defineConfig({
 
 ## Documentation
 
-[Read the Foldocs documentation](https://foldocs.vercel.app/en/docs/core).
+[Read the Effectpress documentation](https://effectpress.vercel.app/en/docs/core).
 
 ## License
 
-[MIT](https://github.com/tarkaworks/foldocs/blob/main/LICENSE)
+[MIT](https://github.com/Aniket-508/effectpress/blob/main/LICENSE)

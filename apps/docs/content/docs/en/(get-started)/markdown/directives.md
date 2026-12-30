@@ -26,4 +26,4 @@ compilation with a source location.
 
 Use directives for a small vocabulary shared with non-MDX tooling. Use `.mdx`
 when nested component composition is clearer. Both paths produce the same typed
-Foldocs AST and static output.
+Effectpress AST and static output.

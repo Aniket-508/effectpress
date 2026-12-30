@@ -5,7 +5,7 @@ description: Add deterministic component composition without evaluating arbitrar
 
 # MDX files
 
-`.mdx` pages use the deterministic Foldocs compiler. JSX-shaped component nodes
+`.mdx` pages use the deterministic Effectpress compiler. JSX-shaped component nodes
 are recorded in the typed AST and resolved by the Foldkit renderer.
 
 ## Supported model
@@ -22,5 +22,5 @@ components through `MdxComponents` and keep every renderer deterministic.
 ## Error locations
 
 Unsupported nodes report the source file and line when positional information is
-available. Run `foldocs check` in CI to compile the full corpus, not only pages
+available. Run `effectpress check` in CI to compile the full corpus, not only pages
 visited during development.

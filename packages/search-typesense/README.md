@@ -1,11 +1,11 @@
-# Foldocs Search Typesense
+# Effectpress Search Typesense
 
-Typesense search and collection synchronization adapter for Foldocs.
+Typesense search and collection synchronization adapter for Effectpress.
 
 ## Installation
 
 ```bash
-pnpm add @foldocs/search-typesense @foldocs/search effect
+pnpm add @effectpress/search-typesense @effectpress/search effect
 ```
 
 ## Usage
@@ -14,8 +14,8 @@ Exports `createTypesenseSearchClient()`, `createTypesenseSearchIndexer()`, and `
 
 ## Documentation
 
-[Read the Foldocs documentation](https://foldocs.vercel.app/en/docs/search/typesense).
+[Read the Effectpress documentation](https://effectpress.vercel.app/en/docs/search/typesense).
 
 ## License
 
-[MIT](https://github.com/tarkaworks/foldocs/blob/main/LICENSE)
+[MIT](https://github.com/Aniket-508/effectpress/blob/main/LICENSE)

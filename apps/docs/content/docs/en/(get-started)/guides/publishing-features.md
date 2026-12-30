@@ -9,7 +9,7 @@ tags:
 
 # Publishing features
 
-Foldocs emits production metadata and feeds during the same static build as the
+Effectpress emits production metadata and feeds during the same static build as the
 documentation routes.
 
 ## Feeds and social metadata

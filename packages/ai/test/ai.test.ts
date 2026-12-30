@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest'
 
 import { createAiClient, createAiHandler } from '../src/index.js'
 
-describe('Foldocs AI', () => {
+describe('Effectpress AI', () => {
   it('round-trips through a framework-neutral handler', async () => {
     const handler = createAiHandler({
       provider: {
@@ -27,10 +27,10 @@ describe('Foldocs AI', () => {
     })
     const result = await Effect.runPromise(
       client.chat({
-        messages: [{ role: 'user', content: 'What is Foldocs?' }],
+        messages: [{ role: 'user', content: 'What is Effectpress?' }],
       }),
     )
-    expect(result.message).toContain('What is Foldocs?')
+    expect(result.message).toContain('What is Effectpress?')
     expect(result.sources?.[0]?.url).toBe('/docs/guide')
   })
 })

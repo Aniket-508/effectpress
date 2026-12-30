@@ -33,7 +33,7 @@ describe('Typesense ingestion', () => {
     )
 
     expect(remove).toHaveBeenCalledWith({
-      filter_by: 'id:!=__foldocs_never__',
+      filter_by: 'id:!=__effectpress_never__',
     })
     expect(importDocuments).toHaveBeenCalledWith(
       [expect.objectContaining({ id: 'en/intro', locale: 'en' })],

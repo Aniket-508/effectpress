@@ -9,7 +9,7 @@ description: Show outgoing documentation references and backlinks.
 <GraphView />
 ```
 
-Foldocs extracts authored links during compilation and builds the current page's
+Effectpress extracts authored links during compilation and builds the current page's
 outgoing and backlink graph from the manifest. The component is static,
 keyboard-accessible, and requires no client graph library.
 

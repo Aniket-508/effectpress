@@ -8,8 +8,8 @@ index: true
 
 ## Locale configuration
 
-Enable i18n in `foldocs.config.ts` and create one content directory per locale.
-Foldocs localizes landing pages, documentation routes, navigation, search indexes,
+Enable i18n in `effectpress.config.ts` and create one content directory per locale.
+Effectpress localizes landing pages, documentation routes, navigation, search indexes,
 Markdown output, LLM files, canonical alternates, and interface labels from the
 same configuration.
 

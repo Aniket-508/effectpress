@@ -5,7 +5,7 @@ description: Preserve and validate custom frontmatter for product-specific conte
 
 # Typed collections
 
-Foldocs validates the standard page fields and preserves every additional
+Effectpress validates the standard page fields and preserves every additional
 frontmatter key under `frontmatter.data`.
 
 ```md
@@ -21,7 +21,10 @@ owners:
 ## Define a collection
 
 ```ts
-import { defineCollection, parseCollectionFrontmatter } from '@foldocs/content'
+import {
+  defineCollection,
+  parseCollectionFrontmatter,
+} from '@effectpress/content'
 
 const guides = defineCollection({
   name: 'guides',

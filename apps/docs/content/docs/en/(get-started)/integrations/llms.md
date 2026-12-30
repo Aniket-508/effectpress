@@ -17,6 +17,21 @@ Builds also emit `llms.txt`, a compact linked index, and `llms-full.txt`, a
 complete corpus. Localized projects receive per-locale versions that respect
 fallback pages and canonical URLs.
 
+## Discovery
+
+Agents that land on a page's HTML can find both outputs without knowing these
+conventions. Each page head links its Markdown version:
+
+```html
+<link
+  rel="alternate"
+  type="text/markdown"
+  href="https://docs.example.com/docs/intro.md"
+/>
+```
+
+`robots.txt` names the corpus in a comment when `site.baseUrl` is set.
+
 ## Protect private output
 
 Disable `markdown` or `llms` only when policy requires it. If documentation is

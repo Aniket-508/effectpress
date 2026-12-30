@@ -56,7 +56,7 @@ describe('hosted search synchronization', () => {
   })
 
   it('loads and syncs a generated static search index', async () => {
-    const directory = await mkdtemp(join(tmpdir(), 'foldocs-search-'))
+    const directory = await mkdtemp(join(tmpdir(), 'effectpress-search-'))
     const path = join(directory, 'search-index.json')
     await writeFile(path, JSON.stringify(documents))
     expect(await Effect.runPromise(loadSearchDocuments(path))).toEqual(

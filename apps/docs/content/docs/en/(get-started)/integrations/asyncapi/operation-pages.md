@@ -6,7 +6,7 @@ description: Understand the static event-reference pages generated from AsyncAPI
 # AsyncAPI operation pages
 
 Each publish or subscribe operation becomes a deterministic documentation page.
-The output uses the normal Foldocs content pipeline instead of mounting a
+The output uses the normal Effectpress content pipeline instead of mounting a
 separate client-side reference application.
 
 ## Operation identity

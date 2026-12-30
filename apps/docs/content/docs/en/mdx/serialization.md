@@ -9,10 +9,10 @@ description: Turn the compiled document back into portable agent-readable Markdo
 portable Markdown.
 
 ```ts
-import { documentToMarkdown } from 'foldocs-mdx'
+import { documentToMarkdown } from 'effectpress-mdx'
 
 const source = documentToMarkdown(page.document, {
-  baseUrl: 'https://foldocs.vercel.app',
+  baseUrl: 'https://effectpress.vercel.app',
 })
 ```
 

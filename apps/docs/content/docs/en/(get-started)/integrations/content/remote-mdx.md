@@ -5,13 +5,13 @@ description: Load trusted Markdown or MDX at build time with Effect error handli
 
 # Remote MDX
 
-`@foldocs/mdx-remote` loads trusted Markdown or MDX from a URL and exposes it as
-a Foldocs content source.
+`@effectpress/mdx-remote` loads trusted Markdown or MDX from a URL and exposes it as
+a Effectpress content source.
 
 ## Create a source
 
 ```ts
-import { createRemoteContentSource } from '@foldocs/mdx-remote'
+import { createRemoteContentSource } from '@effectpress/mdx-remote'
 
 const source = createRemoteContentSource({
   name: 'remote-docs',

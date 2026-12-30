@@ -1,17 +1,17 @@
 ---
 title: Import an Obsidian vault
-description: Publish selected Obsidian notes as deterministic Foldocs pages.
+description: Publish selected Obsidian notes as deterministic Effectpress pages.
 ---
 
 # Import an Obsidian vault
 
-Use `@foldocs/obsidian` when authors work in Obsidian but the published result
+Use `@effectpress/obsidian` when authors work in Obsidian but the published result
 must remain static, reviewable, and searchable.
 
 ## Generate content
 
 ```ts
-import { generateVault } from '@foldocs/obsidian'
+import { generateVault } from '@effectpress/obsidian'
 
 await generateVault({
   input: './vault/public',

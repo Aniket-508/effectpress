@@ -1,11 +1,11 @@
 {
-  "name": "@foldocs/sanity",
-  "version": "0.1.0",
-  "description": "Build-time Sanity content source adapter for Foldocs.",
+  "name": "@effectpress/sanity",
+  "version": "0.0.0",
+  "description": "Build-time Sanity content source adapter for Effectpress.",
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "https://github.com/tarkaworks/foldocs",
+    "url": "https://github.com/Aniket-508/effectpress",
     "directory": "packages/sanity"
   },
   "type": "module",
@@ -25,7 +25,7 @@
     "test": "vitest run --passWithNoTests"
   },
   "dependencies": {
-    "@foldocs/content": "workspace:*"
+    "@effectpress/content": "workspace:*"
   },
   "publishConfig": {
     "access": "public"

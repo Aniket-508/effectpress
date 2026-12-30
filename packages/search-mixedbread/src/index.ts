@@ -9,7 +9,7 @@ import {
   createSearchIndexer,
   excerpt,
   syncSearchDocuments,
-} from '@foldocs/search'
+} from '@effectpress/search'
 
 export interface MixedbreadSearchItem {
   readonly file_id: string

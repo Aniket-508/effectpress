@@ -8,7 +8,7 @@ import {
   type SearchProvider,
   type SearchResult,
   excerpt,
-} from '@foldocs/search'
+} from '@effectpress/search'
 import {
   type Orama,
   type TypedDocument,

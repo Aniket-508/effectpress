@@ -1,5 +1,5 @@
-import { buildNavigation, resolveConfig } from 'foldocs-core'
-import type { CompiledPage } from 'foldocs-mdx'
+import { buildNavigation, resolveConfig } from 'effectpress-core'
+import type { CompiledPage } from 'effectpress-mdx'
 import { describe, expect, it } from 'vitest'
 
 import { searchIndexAssetPath } from '../src/index.js'
@@ -100,7 +100,7 @@ describe('route prerendering', () => {
     expect(html).toContain(
       'property="article:modified_time" content="2026-08-03T12:00:00.000Z"',
     )
-    expect(html).toContain('id="foldocs-json-ld"')
+    expect(html).toContain('id="effectpress-json-ld"')
     expect(html).toContain('TechArticle')
     expect(html).toContain('BreadcrumbList')
     expect(html).toContain(
@@ -110,7 +110,7 @@ describe('route prerendering', () => {
       'hreflang="es" href="https://example.com/es/docs/static"',
     )
     expect(html).toContain(
-      '<link rel="alternate" type="text/markdown" href="https://example.com/en/docs/static.md">',
+      '<link rel="alternate" type="text/markdown" href="https://example.com/en/docs/static.md" data-effectpress-markdown="true">',
     )
     expect(html).toContain(
       'class="fd-root fd-layout-docs" data-layout="docs" id="root"',

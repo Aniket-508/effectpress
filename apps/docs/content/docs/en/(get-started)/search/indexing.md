@@ -16,7 +16,7 @@ routing and navigation.
 ## Local and hosted indexes
 
 Local search consumes emitted JSON snapshots. Hosted index writers consume the
-same files through `@foldocs/search/sync`, making provider migrations independent
+same files through `@effectpress/search/sync`, making provider migrations independent
 from content compilation.
 
 ## Synchronize safely

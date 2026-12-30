@@ -6,7 +6,7 @@ index: true
 
 # Internationalization
 
-Foldocs treats localization as part of content discovery rather than request
+Effectpress treats localization as part of content discovery rather than request
 middleware. The same resolved locale model drives URLs, navigation, search,
 prerendering, Markdown routes, and interface labels.
 
@@ -37,7 +37,7 @@ valid for a single-locale static application because two translated files
 cannot own the same output URL.
 
 Locale configuration defines a code, display name, text direction, and optional
-interface translation overrides. Missing labels fall back to Foldocs defaults.
+interface translation overrides. Missing labels fall back to Effectpress defaults.
 
 ## Content fallback
 

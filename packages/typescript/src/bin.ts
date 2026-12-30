@@ -5,7 +5,7 @@ import { generateFiles } from './index.js'
 const [input, output, baseUrl] = process.argv.slice(2)
 if (input === undefined || output === undefined) {
   process.stderr.write(
-    'Usage: foldocs-typescript <entry.ts> <output-directory> [public-base-url]\n',
+    'Usage: effectpress-typescript <entry.ts> <output-directory> [public-base-url]\n',
   )
   process.exit(1)
 }

@@ -1,4 +1,4 @@
-import { compile } from 'foldocs-mdx'
+import { compile } from 'effectpress-mdx'
 import { describe, expect, it } from 'vitest'
 
 import {
@@ -45,7 +45,7 @@ Read [configuration](/docs/configuration).
 
     expect(
       makePageMarkdown(
-        { title: 'Foldocs', baseUrl: 'https://foldocs.vercel.app' },
+        { title: 'Effectpress', baseUrl: 'https://effectpress.vercel.app' },
         {
           metadata: {
             id: 'getting-started.mdx',
@@ -63,7 +63,7 @@ Read [configuration](/docs/configuration).
 
 Build your first site.
 
-Read [configuration](https://foldocs.vercel.app/docs/configuration).
+Read [configuration](https://effectpress.vercel.app/docs/configuration).
 `)
   })
 
@@ -71,12 +71,12 @@ Read [configuration](https://foldocs.vercel.app/docs/configuration).
     expect(
       makeLandingMarkdown(
         {
-          title: 'Foldocs',
+          title: 'Effectpress',
           tagline: 'Docs powered by Effect.',
-          baseUrl: 'https://foldocs.vercel.app',
+          baseUrl: 'https://effectpress.vercel.app',
         },
         '/docs',
       ),
-    ).toContain('[Read the documentation](https://foldocs.vercel.app/docs)')
+    ).toContain('[Read the documentation](https://effectpress.vercel.app/docs)')
   })
 })

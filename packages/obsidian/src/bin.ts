@@ -5,7 +5,7 @@ import { generateVault } from './index.js'
 const [input, output] = process.argv.slice(2)
 if (input === undefined || output === undefined) {
   process.stderr.write(
-    'Usage: foldocs-obsidian <vault-directory> <output-directory>\n',
+    'Usage: effectpress-obsidian <vault-directory> <output-directory>\n',
   )
   process.exit(1)
 }

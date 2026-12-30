@@ -1,4 +1,4 @@
-import type { CodeHighlighter } from 'foldocs-mdx'
+import type { CodeHighlighter } from 'effectpress-mdx'
 import { codeToHtml } from 'shiki'
 
 import {
@@ -6,7 +6,7 @@ import {
   transformerTwoslash,
 } from '@shikijs/twoslash'
 
-export interface FoldocsTwoslashOptions extends Omit<
+export interface EffectpressTwoslashOptions extends Omit<
   TransformerTwoslashIndexOptions,
   'explicitTrigger'
 > {
@@ -25,7 +25,7 @@ const typeScriptLanguages = new Set([
 
 /** Build-time Shiki highlighter with compiler-powered type hovers and diagnostics. */
 export const createTwoslashHighlighter = (
-  options: FoldocsTwoslashOptions = {},
+  options: EffectpressTwoslashOptions = {},
 ): CodeHighlighter => {
   const explicitTrigger = options.explicitTrigger ?? true
   const transformer = transformerTwoslash({
@@ -56,4 +56,4 @@ export const createTwoslashHighlighter = (
   }
 }
 
-export type { CodeHighlighter } from 'foldocs-mdx'
+export type { CodeHighlighter } from 'effectpress-mdx'

@@ -1,12 +1,12 @@
 import { Option } from 'effect'
-import type { Html, HtmlBuilder } from 'foldkit/html'
-import { Scene } from 'foldkit/test'
 import {
   type NavigationNode,
   type PageManifestEntry,
   defaultUiTranslations,
-} from 'foldocs-core'
-import type { CompiledPage } from 'foldocs-mdx'
+} from 'effectpress-core'
+import type { CompiledPage } from 'effectpress-mdx'
+import type { Html, HtmlBuilder } from 'foldkit/html'
+import { Scene } from 'foldkit/test'
 import { describe, expect, it } from 'vitest'
 
 import { Dialog } from '@foldkit/ui'
@@ -52,7 +52,7 @@ describe('landing layout', () => {
             sections: ['hero', 'cta'],
             headline: 'Own your docs.',
             description: 'A small and deliberate landing page.',
-            command: 'pnpm create foldocs@latest example',
+            command: 'pnpm create effectpress@latest example',
             footer: {
               author: 'Aniket',
               copyright: '© 2026 Tarkaworks',
@@ -109,7 +109,7 @@ describe('landing layout', () => {
     if (rendered === null) throw new Error('Landing layout was not rendered.')
     const text = Scene.textContent(rendered)
     expect(text).toContain('Own your docs.')
-    expect(text).toContain('pnpm create foldocs@latest example')
+    expect(text).toContain('pnpm create effectpress@latest example')
     expect(text).toContain('Start writing.')
     expect(text).toContain('Built by Aniket.')
     expect(text).toContain('The source code is available on GitHub.')

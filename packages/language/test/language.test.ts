@@ -1,4 +1,4 @@
-import { defaultUiTranslations, resolveConfig } from 'foldocs-core'
+import { defaultUiTranslations, resolveConfig } from 'effectpress-core'
 import { describe, expect, it } from 'vitest'
 
 import { simplifiedChinese, spanish, traditionalChinese } from '../src/index.js'

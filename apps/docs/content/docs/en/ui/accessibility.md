@@ -1,11 +1,11 @@
 ---
 title: Accessibility
-description: Keyboard, focus, motion, and semantic guarantees in Foldocs UI.
+description: Keyboard, focus, motion, and semantic guarantees in Effectpress UI.
 ---
 
 # Accessibility
 
-Foldocs builds its interactive controls from Foldkit Button, Menu, Disclosure,
+Effectpress builds its interactive controls from Foldkit Button, Menu, Disclosure,
 and Dialog components. The generated attributes provide semantic roles,
 expanded state, focus restoration, and outside-click behavior.
 

@@ -10,7 +10,7 @@ The asynchronous `compile` function accepts source text and returns a
 source, and plain text.
 
 ```ts
-import { compile } from 'foldocs-mdx/compiler'
+import { compile } from 'effectpress-mdx/compiler'
 
 const page = await compile(source, {
   filePath: 'content/docs/en/guides/setup.md',
