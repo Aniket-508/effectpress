@@ -245,4 +245,31 @@ Status: <Status /> today.
     expect(corpus).toContain(`[Jump](${source}#usage)`)
     expect(makePageMarkdown(site, page)).toContain('[Usage](#usage)')
   })
+
+  it('marks unregistered components but not intentionally empty views', async () => {
+    const compiled = await compile('# Title\n\n<Unknown />\n', {
+      highlight: false,
+    })
+    const page = {
+      metadata: {
+        id: 'title.mdx',
+        slug: 'title',
+        url: '/docs/title',
+        file: 'content/docs/title.mdx',
+        frontmatter: compiled.frontmatter,
+        toc: compiled.toc,
+        plainText: compiled.plainText,
+      },
+      compiled,
+    }
+
+    expect(makePageMarkdown({ title: 'Effectpress' }, page)).toContain(
+      '<!-- Unknown: no static content',
+    )
+    expect(
+      makePageMarkdown({ title: 'Effectpress' }, page, {
+        islands: { Unknown: () => h.empty },
+      }),
+    ).not.toContain('Unknown')
+  })
 })

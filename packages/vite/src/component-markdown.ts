@@ -117,7 +117,7 @@ export const componentMarkdownRenderer = (
   page: CompiledPage,
   { components, islands }: ComponentViews,
   bases: LinkBases = {},
-): ((component: BlockComponent | InlineComponent) => string) => {
+): ((component: BlockComponent | InlineComponent) => string | undefined) => {
   const occurrences = islandOccurrences(page.document.blocks)
   return component => {
     const block: Block =
@@ -143,8 +143,15 @@ export const componentMarkdownRenderer = (
         inertHtml,
       ),
     )
-    return String(
+    const markdown = String(
       htmlToMarkdown.processSync({ value: html, data: { ...bases } }),
     ).trim()
+    // Only a registered view can be empty on purpose.
+    const registered =
+      island !== undefined ||
+      (component._tag === 'BlockComponent'
+        ? components?.block?.[component.name]
+        : components?.inline?.[component.name]) !== undefined
+    return markdown.length > 0 || registered ? markdown : undefined
   }
 }
