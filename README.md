@@ -15,6 +15,10 @@
 websites with [Foldkit](https://foldkit.dev/) and
 [Effect](https://effect.website/).
 
+Effectpress runs on Foldkit 0.x. Foldkit's frontend work now continues as
+[Effect UI](https://ui.effect.website/), which Effectpress does not support yet.
+See [Foldkit and Effect UI](https://effectpress.vercel.app/en/docs/effect-ui).
+
 ## Community
 
 The Effectpress community lives on

@@ -16,6 +16,9 @@ start with `pnpm create effectpress`.
 Install `effectpress`, `foldkit`, `@foldkit/ui`, `effect`, and `@effect/platform-browser`. Add
 `@effectpress/vite` and `@foldkit/vite-plugin` as development dependencies.
 
+These are Foldkit 0.x packages. Do not replace them with `effect/ui`; see
+[Foldkit and Effect UI](/en/docs/effect-ui).
+
 ## Required files
 
 Create `effectpress.config.ts`, add the two Vite plugins, mount the generated Foldkit
