@@ -148,7 +148,8 @@ export const componentMarkdownRenderer = (
     ).trim()
     // The placeholder element means no view exists; other views may be empty on
     // purpose, such as items that only their parent renders.
-    const missingView = html.includes(`data-component="${component.name}"`)
+    const missingView =
+      /class="fd-(?:block|inline)-component" data-component=/u.test(html)
     return markdown.length === 0 && missingView ? undefined : markdown
   }
 }
