@@ -21,7 +21,7 @@ const expectNoRuntimeErrors = (page: Page): Array<string> => {
 }
 
 const waitForRuntime = (page: Page) =>
-  page.locator('html[data-foldocs-ready="true"]').waitFor()
+  page.locator('html[data-effectpress-ready="true"]').waitFor()
 
 const expectNoSeriousAccessibilityViolations = async (page: Page) => {
   const result = await new AxeBuilder({ page })
@@ -53,7 +53,7 @@ test('prerendered homepage, localized docs, Markdown, and remote content agree',
   const errors = expectNoRuntimeErrors(page)
   await page.addInitScript(() => {
     const loadingStates: Array<string> = []
-    Object.defineProperty(window, '__foldocsLoadingStates', {
+    Object.defineProperty(window, '__effectpressLoadingStates', {
       value: loadingStates,
       configurable: true,
     })
@@ -80,15 +80,15 @@ test('prerendered homepage, localized docs, Markdown, and remote content agree',
   await expect(page).toHaveURL(/\/en$/u)
   await expect(page.locator('meta[property="og:image"]')).toHaveAttribute(
     'content',
-    'https://foldocs.vercel.app/og/en/home.png',
+    'https://effectpress.vercel.app/og/en/home.png',
   )
   await expect(page.locator('meta[name="twitter:image"]')).toHaveAttribute(
     'content',
-    'https://foldocs.vercel.app/og/en/home.png',
+    'https://effectpress.vercel.app/og/en/home.png',
   )
   await expect(page.locator('meta[property="og:site_name"]')).toHaveAttribute(
     'content',
-    'Foldocs',
+    'Effectpress',
   )
   await expect(page.locator('meta[property="og:locale"]')).toHaveAttribute(
     'content',
@@ -98,7 +98,7 @@ test('prerendered homepage, localized docs, Markdown, and remote content agree',
     'content',
     /max-image-preview:large/u,
   )
-  await expect(page.locator('#foldocs-json-ld')).toHaveCount(1)
+  await expect(page.locator('#effectpress-json-ld')).toHaveCount(1)
   await expect(page.getByRole('heading', { level: 1 })).toContainText(
     'documentation framework',
   )
@@ -107,9 +107,9 @@ test('prerendered homepage, localized docs, Markdown, and remote content agree',
       () =>
         (
           window as Window & {
-            __foldocsLoadingStates: ReadonlyArray<string>
+            __effectpressLoadingStates: ReadonlyArray<string>
           }
-        ).__foldocsLoadingStates,
+        ).__effectpressLoadingStates,
     ),
   ).toEqual([])
 
@@ -120,10 +120,10 @@ test('prerendered homepage, localized docs, Markdown, and remote content agree',
   )
   await expect(page.locator('meta[property="og:image"]')).toHaveAttribute(
     'content',
-    'https://foldocs.vercel.app/og/en/index.png',
+    'https://effectpress.vercel.app/og/en/index.png',
   )
   const jsonLd = JSON.parse(
-    (await page.locator('#foldocs-json-ld').textContent()) ?? '{}',
+    (await page.locator('#effectpress-json-ld').textContent()) ?? '{}',
   ) as { '@graph'?: ReadonlyArray<{ '@type'?: string }> }
   expect(jsonLd['@graph']?.some(node => node['@type'] === 'Article')).toBe(true)
   expect(
@@ -134,9 +134,9 @@ test('prerendered homepage, localized docs, Markdown, and remote content agree',
       () =>
         (
           window as Window & {
-            __foldocsLoadingStates: ReadonlyArray<string>
+            __effectpressLoadingStates: ReadonlyArray<string>
           }
-        ).__foldocsLoadingStates,
+        ).__effectpressLoadingStates,
     ),
   ).toEqual([])
 
@@ -149,9 +149,9 @@ test('prerendered homepage, localized docs, Markdown, and remote content agree',
       () =>
         (
           window as Window & {
-            __foldocsLoadingStates: ReadonlyArray<string>
+            __effectpressLoadingStates: ReadonlyArray<string>
           }
-        ).__foldocsLoadingStates,
+        ).__effectpressLoadingStates,
     ),
   ).toEqual([])
   await page.reload()
@@ -163,14 +163,14 @@ test('prerendered homepage, localized docs, Markdown, and remote content agree',
       () =>
         (
           window as Window & {
-            __foldocsLoadingStates: ReadonlyArray<string>
+            __effectpressLoadingStates: ReadonlyArray<string>
           }
-        ).__foldocsLoadingStates,
+        ).__effectpressLoadingStates,
     ),
   ).toEqual([])
   await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
     'href',
-    'https://foldocs.vercel.app/en/docs',
+    'https://effectpress.vercel.app/en/docs',
   )
 
   await page.locator('.fd-sidebar-link-root[href="/en/docs"]').click()
@@ -183,9 +183,9 @@ test('prerendered homepage, localized docs, Markdown, and remote content agree',
       () =>
         (
           window as Window & {
-            __foldocsLoadingStates: ReadonlyArray<string>
+            __effectpressLoadingStates: ReadonlyArray<string>
           }
-        ).__foldocsLoadingStates,
+        ).__effectpressLoadingStates,
     ),
   ).toEqual([])
 
@@ -199,13 +199,13 @@ test('prerendered homepage, localized docs, Markdown, and remote content agree',
   const staticSource = await staticHtml.text()
   expect(staticSource).toContain('Quick Start')
   expect(staticSource).not.toContain('Loading documentation')
-  expect(staticSource).toContain('id="foldocs-json-ld"')
+  expect(staticSource).toContain('id="effectpress-json-ld"')
   expect(staticSource).toContain('TechArticle')
 
   const robots = await request.get('/robots.txt')
   expect(robots.ok()).toBe(true)
   expect(await robots.text()).toContain(
-    'Sitemap: https://foldocs.vercel.app/sitemap.xml',
+    'Sitemap: https://effectpress.vercel.app/sitemap.xml',
   )
 
   const localizedAsset = await request.get(
@@ -248,7 +248,7 @@ test('landing uses the shared docs header and the footer keeps its attribution',
   await expect(header.locator('#fd-search-trigger')).toBeFocused()
   await expect(
     header.locator('.fd-social-link[aria-label="GitHub"]'),
-  ).toHaveAttribute('href', 'https://github.com/tarkaworks/foldocs')
+  ).toHaveAttribute('href', 'https://github.com/Aniket-508/effectpress')
   await expect(
     header.locator('.fd-social-link[aria-label="npm"]'),
   ).toBeVisible()
@@ -281,7 +281,7 @@ test('landing uses the shared docs header and the footer keeps its attribution',
   )
   await expect(footer.getByRole('link', { name: 'GitHub' })).toHaveAttribute(
     'href',
-    'https://github.com/tarkaworks/foldocs',
+    'https://github.com/Aniket-508/effectpress',
   )
   await expect(footer).toContainText('© 2026 Tarkaworks')
   await expect(
@@ -326,7 +326,7 @@ test('package install blocks convert commands and remember the selected manager'
   await expect(install).toHaveCount(1)
   await expect(install).toHaveAttribute('data-package-manager', 'npm')
   await expect(install.getByRole('tabpanel')).toContainText(
-    'npm install foldocs foldkit effect',
+    'npm install effectpress foldkit effect',
   )
 
   await install.getByRole('tab', { name: 'bun', exact: true }).click()
@@ -335,14 +335,14 @@ test('package install blocks convert commands and remember the selected manager'
     install.getByRole('tab', { name: 'bun', exact: true }),
   ).toHaveAttribute('aria-selected', 'true')
   await expect(install.getByRole('tabpanel')).toContainText(
-    'bun add foldocs foldkit effect',
+    'bun add effectpress foldkit effect',
   )
 
   await page.goto('/en/docs/ui/components/code-blocks')
   const nextInstall = page.locator('[data-component="PackageInstall"]')
   await expect(nextInstall).toHaveAttribute('data-package-manager', 'bun')
   await expect(nextInstall.getByRole('tabpanel')).toContainText(
-    'bun add foldocs foldkit effect',
+    'bun add effectpress foldkit effect',
   )
 
   await page.reload()
@@ -541,9 +541,9 @@ test('Foldkit theme colors and dropdown chevrons stay synchronized', async ({
 }) => {
   const errors = expectNoRuntimeErrors(page)
   await page.addInitScript(() => {
-    localStorage.setItem('foldocs-theme', 'dark')
+    localStorage.setItem('effectpress-theme', 'dark')
     const rootClasses: Array<string> = []
-    Object.defineProperty(window, '__foldocsThemeRootClasses', {
+    Object.defineProperty(window, '__effectpressThemeRootClasses', {
       value: rootClasses,
       configurable: true,
     })
@@ -581,7 +581,7 @@ test('Foldkit theme colors and dropdown chevrons stay synchronized', async ({
   )
   await expect(githubLink).toHaveAttribute(
     'href',
-    'https://github.com/tarkaworks/foldocs',
+    'https://github.com/Aniket-508/effectpress',
   )
   const npmLink = page.locator('.fd-header .fd-social-link[aria-label="npm"]')
   await expect(githubLink).not.toHaveClass(/fd-control/u)
@@ -600,9 +600,9 @@ test('Foldkit theme colors and dropdown chevrons stay synchronized', async ({
     () =>
       (
         window as Window & {
-          __foldocsThemeRootClasses: ReadonlyArray<string>
+          __effectpressThemeRootClasses: ReadonlyArray<string>
         }
-      ).__foldocsThemeRootClasses,
+      ).__effectpressThemeRootClasses,
   )
   expect(initialRootClasses.length).toBeGreaterThan(0)
   expect(
@@ -717,7 +717,7 @@ test('sections, folders, page actions, and pager work together', async ({
   expect(sectionSpacing).toEqual({ first: 8, last: 8 })
   for (const href of [
     '/en/docs',
-    '/en/docs/what-is-foldocs',
+    '/en/docs/what-is-effectpress',
     '/en/docs/comparisons',
     '/en/docs/manual-installation',
     '/en/docs/guides',
@@ -767,10 +767,10 @@ test('sections, folders, page actions, and pager work together', async ({
   await expect(documentationMenu).toHaveCSS('box-shadow', 'none')
   for (const packageName of [
     'Framework',
-    'Foldocs UI',
-    'Foldocs Core',
-    'Foldocs MDX',
-    'Foldocs CLI',
+    'Effectpress UI',
+    'Effectpress Core',
+    'Effectpress MDX',
+    'Effectpress CLI',
     'TypeScript API',
   ]) {
     await expect(
@@ -1094,7 +1094,7 @@ test('sections, folders, page actions, and pager work together', async ({
   ).toHaveAttribute('href', 'https://aniketpawar.com')
   await expect(
     docsFooter.getByRole('link', { name: 'GitHub' }),
-  ).toHaveAttribute('href', 'https://github.com/tarkaworks/foldocs')
+  ).toHaveAttribute('href', 'https://github.com/Aniket-508/effectpress')
   await expect(docsFooter).toContainText('© 2026 Tarkaworks')
   await expect(
     docsFooter.getByRole('link', { name: 'Tarkaworks on X' }),
@@ -1106,7 +1106,9 @@ test('default documentation components render with Foldkit-native behavior', asy
   page,
 }) => {
   const errors = expectNoRuntimeErrors(page)
-  await page.addInitScript(() => localStorage.setItem('foldocs-theme', 'dark'))
+  await page.addInitScript(() =>
+    localStorage.setItem('effectpress-theme', 'dark'),
+  )
   await page.goto('/en/docs/ui/components')
 
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Components')

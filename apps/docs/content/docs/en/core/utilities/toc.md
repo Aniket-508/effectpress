@@ -9,7 +9,7 @@ description: Read normalized headings without parsing rendered HTML.
 React tree, or second Markdown pass is required.
 
 ```ts
-import { compile } from 'foldocs-mdx'
+import { compile } from 'effectpress-mdx'
 
 const page = await compile(source, { filePath })
 

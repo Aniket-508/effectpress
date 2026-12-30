@@ -52,7 +52,7 @@ This island is checked at build time.
     ).rejects.toThrow(/Invalid attributes for island "Aside"/u)
   })
 
-  it('keeps task lists as an explicit Foldocs Markdown extension', async () => {
+  it('keeps task lists as an explicit Effectpress Markdown extension', async () => {
     const page = await compile('# Tasks\n\n- [x] Ship it\n- [ ] Document it', {
       filePath: 'tasks.md',
       highlight: false,
@@ -171,7 +171,7 @@ const program = Effect.succeed(1)
 
   it('expands one package-install block into highlighted manager commands', async () => {
     const page = await compile(
-      '# Install\n\n```package-install\nfoldocs foldkit effect\n```',
+      '# Install\n\n```package-install\neffectpress foldkit effect\n```',
       { filePath: 'install.md', highlight: false },
     )
     const install = page.document.blocks.find(
@@ -183,23 +183,23 @@ const program = Effect.succeed(1)
     expect(install.commands).toEqual([
       {
         manager: 'npm',
-        value: 'npm install foldocs foldkit effect',
+        value: 'npm install effectpress foldkit effect',
       },
       {
         manager: 'pnpm',
-        value: 'pnpm add foldocs foldkit effect',
+        value: 'pnpm add effectpress foldkit effect',
       },
       {
         manager: 'yarn',
-        value: 'yarn add foldocs foldkit effect',
+        value: 'yarn add effectpress foldkit effect',
       },
       {
         manager: 'bun',
-        value: 'bun add foldocs foldkit effect',
+        value: 'bun add effectpress foldkit effect',
       },
     ])
-    expect(page.plainText).toContain('npm install foldocs foldkit effect')
-    expect(page.plainText).not.toContain('pnpm add foldocs')
+    expect(page.plainText).toContain('npm install effectpress foldkit effect')
+    expect(page.plainText).not.toContain('pnpm add effectpress')
   })
 
   it('compiles math, Mermaid, dynamic code, and inline TOC components', async () => {
@@ -224,7 +224,7 @@ const program = Effect.succeed(1)
 
   it('converts npm fences line by line and preserves install flags', async () => {
     const page = await compile(
-      '# Commands\n\n```npm\nnpm install foldocs -D\nnpx create-foldocs docs\n```',
+      '# Commands\n\n```npm\nnpm install effectpress -D\nnpx create-effectpress docs\n```',
       { filePath: 'commands.mdx', highlight: false },
     )
     const install = page.document.blocks.find(
@@ -234,10 +234,10 @@ const program = Effect.succeed(1)
     if (install?._tag !== 'PackageInstall') return
     expect(
       install.commands.find(command => command.manager === 'pnpm')?.value,
-    ).toBe('pnpm add foldocs -D\npnpm dlx create-foldocs docs')
+    ).toBe('pnpm add effectpress -D\npnpm dlx create-effectpress docs')
     expect(
       install.commands.find(command => command.manager === 'bun')?.value,
-    ).toBe('bun add foldocs --dev\nbun x create-foldocs docs')
+    ).toBe('bun add effectpress --dev\nbun x create-effectpress docs')
   })
 
   it('composes remark plugins and emits structured sections and references', async () => {
@@ -328,7 +328,7 @@ const program = Effect.succeed(1)
   })
 
   it('includes Markdown sections and code regions from local files', async () => {
-    const directory = await mkdtemp(path.join(tmpdir(), 'foldocs-include-'))
+    const directory = await mkdtemp(path.join(tmpdir(), 'effectpress-include-'))
     const pagePath = path.join(directory, 'page.mdx')
     await writeFile(
       path.join(directory, 'shared.mdx'),
@@ -351,7 +351,7 @@ const program = Effect.succeed(1)
 
   it('leaves include examples inside fenced code untouched', async () => {
     const directory = await mkdtemp(
-      path.join(tmpdir(), 'foldocs-include-docs-'),
+      path.join(tmpdir(), 'effectpress-include-docs-'),
     )
     const page = await compile(
       '# Includes\n\n```mdx\n<include>./missing.mdx</include>\n```',

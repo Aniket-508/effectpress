@@ -30,7 +30,7 @@ const methods = [
   'head',
   'trace',
 ] as const
-const generatedManifestName = '.foldocs-openapi.json'
+const generatedManifestName = '.effectpress-openapi.json'
 
 const isObject = (value: unknown): value is JsonObject =>
   typeof value === 'object' && value !== null && !Array.isArray(value)
@@ -582,7 +582,7 @@ export const generateFilesOnly = async (
     baseUrl: options.baseUrl ?? path.basename(path.resolve(options.output)),
   })
 
-/** Generates a managed Foldocs content directory from an OpenAPI document. */
+/** Generates a managed Effectpress content directory from an OpenAPI document. */
 export const generateFiles = async (
   options: GenerateFilesOptions,
 ): Promise<ReadonlyArray<GeneratedOpenApiFile>> => {

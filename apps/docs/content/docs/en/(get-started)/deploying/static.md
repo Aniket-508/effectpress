@@ -1,6 +1,6 @@
 ---
 title: Static hosting
-description: Deploy Foldocs to object storage, a CDN, or any directory-index host.
+description: Deploy Effectpress to object storage, a CDN, or any directory-index host.
 ---
 
 # Static hosting

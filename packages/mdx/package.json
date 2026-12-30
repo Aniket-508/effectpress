@@ -1,11 +1,11 @@
 {
-  "name": "foldocs-mdx",
-  "version": "0.1.1",
-  "description": "Compile Markdown and deterministic MDX into typed, serializable Foldocs documents.",
+  "name": "effectpress-mdx",
+  "version": "0.0.0",
+  "description": "Compile Markdown and deterministic MDX into typed, serializable Effectpress documents.",
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "https://github.com/tarkaworks/foldocs",
+    "url": "https://github.com/Aniket-508/effectpress",
     "directory": "packages/mdx"
   },
   "type": "module",
@@ -34,7 +34,7 @@
   },
   "dependencies": {
     "@foldkit/markdown": "0.2.1",
-    "@foldocs/content": "workspace:*",
+    "@effectpress/content": "workspace:*",
     "@shikijs/transformers": "^4.4.1",
     "@types/mdast": "^4.0.4",
     "effect": "4.0.0-beta.102",

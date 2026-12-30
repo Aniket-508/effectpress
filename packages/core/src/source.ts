@@ -1,4 +1,4 @@
-import type { PageMetadata } from '@foldocs/content'
+import type { PageMetadata } from '@effectpress/content'
 
 import type { PageManifest, PageManifestEntry } from './manifest.js'
 import {

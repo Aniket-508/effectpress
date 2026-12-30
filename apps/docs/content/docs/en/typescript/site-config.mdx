@@ -1,7 +1,7 @@
 ---
 title: 'SiteConfig'
 description: 'Variable SiteConfig.'
-order: 71
+order: 61
 tags:
   - TypeScript
   - 'Variable'
@@ -34,4 +34,5 @@ export declare const SiteConfig: S.Struct<{
   /** Custom SVG markup keyed by the icon names used in page frontmatter/meta.json. */
   readonly icons: S.optionalKey<S.$Record<S.String, S.String>>
 }>
+export type SiteConfig = typeof SiteConfig.Type
 ```

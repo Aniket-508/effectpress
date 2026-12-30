@@ -7,7 +7,7 @@ description: Define page metadata once and reuse it across navigation, SEO, and 
 
 ## Metadata boundary
 
-Frontmatter is parsed by Foldocs before the Markdown body enters the official
+Frontmatter is parsed by Effectpress before the Markdown body enters the official
 Foldkit parser. Source lines are preserved so compiler errors still point at the
 correct location.
 

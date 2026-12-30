@@ -1,6 +1,6 @@
 ---
 title: Configuration
-description: Decode and resolve a Foldocs application configuration.
+description: Decode and resolve a Effectpress application configuration.
 ---
 
 # Configuration
@@ -10,7 +10,7 @@ settings with Effect Schema. Resolution supplies defaults so the running
 program does not branch on partially defined configuration.
 
 ```ts
-import { defineConfig } from 'foldocs'
+import { defineConfig } from 'effectpress'
 
 export default defineConfig({
   site: {
@@ -32,13 +32,13 @@ The resolved `seo` configuration controls the page-title template, author,
 publisher, Twitter accounts, crawler directives, and JSON-LD. Production pages
 receive route-specific canonical URLs, locale alternates, Open Graph and Twitter
 images, Schema.org `WebSite`, `WebPage`, `Article`/`TechArticle`, `ImageObject`, and
-`BreadcrumbList` nodes. Foldocs also emits `robots.txt` and sitemap `lastmod`
+`BreadcrumbList` nodes. Effectpress also emits `robots.txt` and sitemap `lastmod`
 values when `site.baseUrl` and `sitemap` are enabled.
 
 ## Site icons
 
 `site.icons` maps frontmatter or `meta.json` icon names to trusted SVG strings.
-Without an override, Foldocs resolves supported names from its tree-shaken
+Without an override, Effectpress resolves supported names from its tree-shaken
 Lucide registry.
 
 ## Resolved values
@@ -55,9 +55,8 @@ silently reach production.
 
 ## Full reference
 
-This page covers the settings authors reach for most often. For the complete,
-generated shape of every field, its type, and its default, read the
-[`FoldocsConfig`](/en/docs/typescript/foldocs-config) and
-[`ResolvedFoldocsConfig`](/en/docs/typescript/resolved-foldocs-config)
-reference pages, generated directly from `packages/core/src/config.ts` on
-every build.
+This page covers the settings authors reach for most often. The generated
+[`EffectpressConfig`](/en/docs/typescript/effectpress-config) and
+[`ResolvedEffectpressConfig`](/en/docs/typescript/resolved-effectpress-config)
+pages list every field and its type. They are rebuilt from the source on every
+docs build.

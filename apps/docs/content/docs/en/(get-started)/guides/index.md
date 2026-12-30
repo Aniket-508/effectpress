@@ -1,6 +1,6 @@
 ---
 title: Guides
-description: Practical recipes for adapting Foldocs to a production application.
+description: Practical recipes for adapting Effectpress to a production application.
 icon: book
 index: true
 ---

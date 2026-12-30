@@ -1,17 +1,17 @@
-# Foldocs MDX
+# Effectpress MDX
 
-Compile Markdown and deterministic MDX into typed, serializable Foldocs documents.
+Compile Markdown and deterministic MDX into typed, serializable Effectpress documents.
 
 ## Installation
 
 ```bash
-pnpm add foldocs-mdx effect
+pnpm add effectpress-mdx effect
 ```
 
 ## Usage
 
 ```ts
-import { compile } from 'foldocs-mdx'
+import { compile } from 'effectpress-mdx'
 
 const page = await compile('# Hello')
 ```
@@ -20,8 +20,8 @@ The compiler includes frontmatter, GFM, directives, math, Shiki highlighting, ty
 
 ## Documentation
 
-[Read the Foldocs documentation](https://foldocs.vercel.app/en/docs/mdx).
+[Read the Effectpress documentation](https://effectpress.vercel.app/en/docs/mdx).
 
 ## License
 
-[MIT](https://github.com/tarkaworks/foldocs/blob/main/LICENSE)
+[MIT](https://github.com/Aniket-508/effectpress/blob/main/LICENSE)

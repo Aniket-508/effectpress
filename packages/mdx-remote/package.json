@@ -1,11 +1,11 @@
 {
-  "name": "@foldocs/mdx-remote",
-  "version": "0.1.0",
+  "name": "@effectpress/mdx-remote",
+  "version": "0.0.0",
   "description": "Load validated Markdown and MDX files from remote JSON endpoints at build time.",
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "https://github.com/tarkaworks/foldocs",
+    "url": "https://github.com/Aniket-508/effectpress",
     "directory": "packages/mdx-remote"
   },
   "type": "module",
@@ -25,7 +25,7 @@
     "test": "vitest run --passWithNoTests"
   },
   "dependencies": {
-    "@foldocs/content": "workspace:*",
+    "@effectpress/content": "workspace:*",
     "effect": "4.0.0-beta.102"
   },
   "peerDependencies": {

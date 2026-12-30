@@ -2,13 +2,13 @@
   "$schema": "https://unpkg.com/knip@6/schema.json",
   "workspaces": {
     ".": {
-      "entry": ["alchemy.run.ts", "e2e/**/*.ts", "scripts/*.{ts,mts}"],
-      "project": ["e2e/**/*.ts", "scripts/**/*.{ts,mts}"]
+      "entry": ["alchemy.run.ts", "e2e/**/*.ts"],
+      "project": ["e2e/**/*.ts"]
     },
     "apps/docs": {
-      "entry": ["foldocs.config.ts"],
+      "entry": ["effectpress.config.ts"],
       "ignore": ["public/**"],
-      "ignoreDependencies": ["@foldocs/tailwind", "foldocs-core"]
+      "ignoreDependencies": ["@effectpress/tailwind", "effectpress-core"]
     },
     "packages/*": {
       "entry": ["src/index.ts"]
@@ -34,7 +34,7 @@
     "packages/typescript": {
       "entry": ["src/index.ts", "src/bin.ts"]
     },
-    "packages/create-foldocs": {
+    "packages/create-effectpress": {
       "entry": ["src/index.ts", "src/bin.ts"],
       "ignore": ["template/**"]
     },

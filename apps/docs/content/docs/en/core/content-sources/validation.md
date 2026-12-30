@@ -22,6 +22,6 @@ The Vite integration rejects:
 
 ## Repository checks
 
-Run `pnpm foldocs check` to compile the corpus and validate local links and
+Run `pnpm effectpress check` to compile the corpus and validate local links and
 heading fragments. Use the same command in CI so remote and local sources are
 checked before the static build is published.

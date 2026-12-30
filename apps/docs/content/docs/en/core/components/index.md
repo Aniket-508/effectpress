@@ -6,16 +6,16 @@ index: true
 
 # Headless components
 
-Fumadocs exposes React hooks and components from its Core package. Foldocs keeps
+Fumadocs exposes React hooks and components from its Core package. Effectpress keeps
 the same responsibilities headless but expresses them through pure Core helpers,
 Foldkit views, and explicit application messages.
 
-| Capability          | Foldocs API                                           |
+| Capability          | Effectpress API                                       |
 | ------------------- | ----------------------------------------------------- |
-| Breadcrumb context  | `navigationContextForUrl` from `foldocs-core`         |
-| Documentation shell | `docsLayout` from `foldocs-ui`                        |
-| Landing shell       | `landingLayout` from `foldocs-ui`                     |
-| Markdown links      | `renderMarkdown` from `foldocs-ui`                    |
+| Breadcrumb context  | `navigationContextForUrl` from `effectpress-core`     |
+| Documentation shell | `docsLayout` from `effectpress-ui`                    |
+| Landing shell       | `landingLayout` from `effectpress-ui`                 |
+| Markdown links      | `renderMarkdown` from `effectpress-ui`                |
 | Table of contents   | `CompiledPage.toc` plus `DocsLayoutActions.selectToc` |
 
 There are no React providers or hooks. State stays in the Effect/Foldkit
@@ -23,6 +23,6 @@ program, and view functions remain deterministic.
 
 ## Package boundary
 
-`foldocs-core` derives serializable navigation state. `foldocs-ui` turns that
-state into Foldkit HTML. The `foldocs` runtime owns browser effects such as
+`effectpress-core` derives serializable navigation state. `effectpress-ui` turns that
+state into Foldkit HTML. The `effectpress` runtime owns browser effects such as
 scrolling, intersection observation, clipboard access, and URL navigation.

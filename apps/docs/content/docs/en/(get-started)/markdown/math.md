@@ -8,7 +8,7 @@ tags:
 
 # Math
 
-Foldocs supports mathematical notation without additional packages or compiler
+Effectpress supports mathematical notation without additional packages or compiler
 configuration. The MDX pipeline recognizes math syntax, renders it with KaTeX,
 and keeps accessible MathML in the generated static HTML.
 

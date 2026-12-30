@@ -12,17 +12,17 @@ import {
   preview,
 } from './index.js'
 
-const help = `foldocs
+const help = `effectpress
 
 Usage:
-  foldocs check [root] [--content <directory>] [--base-path <path>]
+  effectpress check [root] [--content <directory>] [--base-path <path>]
                    [--locales <en,es>] [--fallback-locale <locale>]
-  foldocs customize [theme|layout|mdx-components|all] [root]
+  effectpress customize [theme|layout|mdx-components|all] [root]
                     [--output <directory>] [--force]
-  foldocs add <callout|cards|files|tabs|accordion|steps|type-table|graph|story>...
+  effectpress add <callout|cards|files|tabs|accordion|steps|type-table|graph|story>...
               [--output <file>] [--force]
-  foldocs tree <directory> [output.mdx|output.tsx] [--hidden]
-  foldocs preview [directory|file] [--host <host>] [--port <port>]
+  effectpress tree <directory> [output.mdx|output.tsx] [--hidden]
+  effectpress preview [directory|file] [--host <host>] [--port <port>]
 
 Commands:
   check  Compile every page and report duplicate routes and broken local links
@@ -140,7 +140,7 @@ if (args[0] === 'preview') {
         ? {}
         : { port: Number.parseInt(portValue, 10) }),
     })
-    process.stdout.write(`Foldocs preview: ${server.url}\n`)
+    process.stdout.write(`Effectpress preview: ${server.url}\n`)
     await new Promise<void>(() => undefined)
   } catch (error) {
     process.stderr.write(

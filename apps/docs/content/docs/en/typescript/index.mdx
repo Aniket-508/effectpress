@@ -12,21 +12,17 @@ Generated TypeScript API reference.
 
 Variable · Variable BannerConfig.
 
-## [BannerConfig](/en/docs/typescript/banner-config-config)
-
-Type alias · Type alias BannerConfig.
-
 ## [buildNavigation](/en/docs/typescript/build-navigation)
 
 Variable · Variable buildNavigation.
 
 ## [buildSeoJsonLd](/en/docs/typescript/build-seo-json-ld)
 
-Variable · Builds the Schema.org graph embedded into every prerendered Foldocs route.
+Variable · Builds the Schema.org graph embedded into every prerendered Effectpress route.
 
 ## [createDocsProgram](/en/docs/typescript/create-docs-program)
 
-Variable · Creates the complete Foldkit program used by generated Foldocs sites.
+Variable · Creates the complete Foldkit program used by generated Effectpress sites.
 The returned schemas can be passed directly to `Runtime.makeApplication`.
 
 ## [defaultLandingSections](/en/docs/typescript/default-landing-sections)
@@ -39,7 +35,7 @@ Variable · Variable defaultUiTranslations.
 
 ## [defineConfig](/en/docs/typescript/define-config)
 
-Variable · Identity helper that gives `foldocs.config.ts` authors type-checking and autocomplete.
+Variable · Identity helper that gives `effectpress.config.ts` authors type-checking and autocomplete.
 
 ## [defineOgTemplate](/en/docs/typescript/define-og-template)
 
@@ -47,23 +43,19 @@ Variable · Variable defineOgTemplate.
 
 ## [DocsProgramOptions](/en/docs/typescript/docs-program-options)
 
-Interface · Options accepted by `createDocsProgram`, built from the resolved config and `virtual:foldocs`.
+Interface · Options accepted by `createDocsProgram`, built from the resolved config and `virtual:effectpress`.
+
+## [EffectpressConfig](/en/docs/typescript/effectpress-config)
+
+Interface · The author-facing site configuration accepted by `defineConfig`.
 
 ## [FeedbackConfig](/en/docs/typescript/feedback-config)
 
 Variable · Variable FeedbackConfig.
 
-## [FeedbackConfig](/en/docs/typescript/feedback-config-config)
-
-Type alias · Type alias FeedbackConfig.
-
 ## [flattenNavigation](/en/docs/typescript/flatten-navigation)
 
 Variable · Variable flattenNavigation.
-
-## [FoldocsConfig](/en/docs/typescript/foldocs-config)
-
-Interface · The author-facing site configuration accepted by `defineConfig`.
 
 ## [formatSeoTitle](/en/docs/typescript/format-seo-title)
 
@@ -73,10 +65,6 @@ Variable · Variable formatSeoTitle.
 
 Variable · Variable I18nConfig.
 
-## [I18nConfig](/en/docs/typescript/i18n-config-config)
-
-Type alias · Type alias I18nConfig.
-
 ## [interpolateTranslation](/en/docs/typescript/interpolate-translation)
 
 Variable · Variable interpolateTranslation.
@@ -85,41 +73,21 @@ Variable · Variable interpolateTranslation.
 
 Variable · Variable LandingConfig.
 
-## [LandingConfig](/en/docs/typescript/landing-config-config)
-
-Type alias · Type alias LandingConfig.
-
 ## [LandingFooterConfig](/en/docs/typescript/landing-footer-config)
 
 Variable · Variable LandingFooterConfig.
-
-## [LandingFooterConfig](/en/docs/typescript/landing-footer-config-config)
-
-Type alias · Type alias LandingFooterConfig.
 
 ## [LandingSection](/en/docs/typescript/landing-section)
 
 Variable · Variable LandingSection.
 
-## [LandingSection](/en/docs/typescript/landing-section-config)
-
-Type alias · Type alias LandingSection.
-
 ## [LayoutPreset](/en/docs/typescript/layout-preset)
 
 Variable · Variable LayoutPreset.
 
-## [LayoutPreset](/en/docs/typescript/layout-preset-config)
-
-Type alias · Type alias LayoutPreset.
-
 ## [LocaleConfig](/en/docs/typescript/locale-config)
 
 Variable · Variable LocaleConfig.
-
-## [LocaleConfig](/en/docs/typescript/locale-config-config)
-
-Type alias · Type alias LocaleConfig.
 
 ## [localeDefinition](/en/docs/typescript/locale-definition)
 
@@ -221,11 +189,11 @@ Interface · Interface PreloadedDocsPage.
 
 ## [resolveConfig](/en/docs/typescript/resolve-config)
 
-Variable · Validates a `FoldocsConfig` and fills in every default, producing the config the build consumes.
+Variable · Validates a `EffectpressConfig` and fills in every default, producing the config the build consumes.
 
-## [ResolvedFoldocsConfig](/en/docs/typescript/resolved-foldocs-config)
+## [ResolvedEffectpressConfig](/en/docs/typescript/resolved-effectpress-config)
 
-Interface · `FoldocsConfig` after defaults are applied; consumed by `@foldocs/vite` and `foldocs`.
+Interface · `EffectpressConfig` after defaults are applied; consumed by `@effectpress/vite` and `effectpress`.
 
 ## [ResolvedI18nConfig](/en/docs/typescript/resolved-i18n-config)
 
@@ -267,17 +235,9 @@ Interface · Interface SeoBreadcrumb.
 
 Variable · Variable SeoConfig.
 
-## [SeoConfig](/en/docs/typescript/seo-config-config)
-
-Type alias · Type alias SeoConfig.
-
 ## [SeoEntityConfig](/en/docs/typescript/seo-entity-config)
 
 Variable · Variable SeoEntityConfig.
-
-## [SeoEntityConfig](/en/docs/typescript/seo-entity-config-config)
-
-Type alias · Type alias SeoEntityConfig.
 
 ## [SeoJsonLdInput](/en/docs/typescript/seo-json-ld-input)
 
@@ -291,10 +251,6 @@ Variable · Serializes JSON-LD without allowing metadata to terminate the script
 
 Variable · Variable SiteConfig.
 
-## [SiteConfig](/en/docs/typescript/site-config-config)
-
-Type alias · Type alias SiteConfig.
-
 ## [stripLocalePrefix](/en/docs/typescript/strip-locale-prefix)
 
 Variable · Variable stripLocalePrefix.
@@ -302,7 +258,3 @@ Variable · Variable stripLocalePrefix.
 ## [UiTranslations](/en/docs/typescript/ui-translations)
 
 Variable · Variable UiTranslations.
-
-## [UiTranslations](/en/docs/typescript/ui-translations-config)
-
-Type alias · Type alias UiTranslations.

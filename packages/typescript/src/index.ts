@@ -67,7 +67,7 @@ export interface GenerateTypeTableOptions {
   readonly tsconfig?: string
 }
 
-const generatedManifestName = '.foldocs-typescript.json'
+const generatedManifestName = '.effectpress-typescript.json'
 
 const slugify = (value: string): string =>
   value
@@ -167,6 +167,58 @@ const compilerOptions = (
   }
 }
 
+const maxInlineReturnTypeLines = 60
+
+/**
+ * Replaces a very long inferred object return type, which buries the callable
+ * signature and floods search and Markdown output.
+ */
+const declarationSignature = (
+  node: ts.Statement,
+  source: ts.SourceFile,
+): string => {
+  const signature = node.getFullText(source).trim()
+  const callable = ts.isVariableStatement(node)
+    ? node.declarationList.declarations[0]?.type
+    : node
+  if (
+    callable === undefined ||
+    !(ts.isFunctionTypeNode(callable) || ts.isFunctionDeclaration(callable)) ||
+    callable.type === undefined ||
+    !ts.isTypeLiteralNode(callable.type)
+  )
+    return signature
+  const returnType = callable.type.getText(source)
+  const lines = returnType.split('\n').length
+  return lines <= maxInlineReturnTypeLines
+    ? signature
+    : signature.replace(
+        returnType,
+        () => `object /* inferred type omitted: ${String(lines)} lines */`,
+      )
+}
+
+/** Joins a value and the type exported under the same name into one entry. */
+const mergeCompanionTypes = (
+  declarations: ReadonlyArray<ApiDeclaration>,
+): ReadonlyArray<ApiDeclaration> => {
+  const merged = new Map<string, ApiDeclaration>()
+  for (const declaration of declarations) {
+    const key = `${declaration.module}:${declaration.name}`
+    const value = merged.get(key)
+    merged.set(
+      key,
+      value?.kind === 'Variable' && declaration.kind === 'Type alias'
+        ? {
+            ...value,
+            signature: `${value.signature}\n${declaration.signature}`,
+          }
+        : declaration,
+    )
+  }
+  return [...merged.values()]
+}
+
 export const extractTypeScriptApi = (
   input: string | ReadonlyArray<string>,
   options: Pick<TypeScriptGenerationOptions, 'tsconfig'> = {},
@@ -218,14 +270,16 @@ export const extractTypeScriptApi = (
         kind,
         module: path.basename(filename, '.d.ts'),
         description: descriptionFor(node, `${kind} ${name}.`),
-        signature: node.getFullText(source).trim(),
+        signature: declarationSignature(node, source),
       })
     }
   }
-  return result.sort((left, right) => left.name.localeCompare(right.name))
+  return mergeCompanionTypes(result).toSorted((left, right) =>
+    left.name.localeCompare(right.name),
+  )
 }
 
-/** Extract object-like properties for Foldocs' inline AutoTypeTable component. */
+/** Extract object-like properties for Effectpress' inline AutoTypeTable component. */
 export const generateTypeTable = (
   input: string,
   exportName: string,

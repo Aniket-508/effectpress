@@ -6,14 +6,14 @@ index: true
 
 # OpenAPI
 
-`@foldocs/openapi` accepts a JSON object, local file, URL, or serialized OpenAPI
-document and turns operations into normal Foldocs pages. Generated files use the
+`@effectpress/openapi` accepts a JSON object, local file, URL, or serialized OpenAPI
+document and turns operations into normal Effectpress pages. Generated files use the
 same navigation, search, Markdown, and static output pipeline as authored pages.
 
 ## Install
 
 ```bash
-pnpm add -D @foldocs/openapi
+pnpm add -D @effectpress/openapi
 ```
 
 ## Generation modes

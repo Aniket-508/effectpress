@@ -1,11 +1,11 @@
-# Foldocs Search Algolia
+# Effectpress Search Algolia
 
-Algolia search and index synchronization adapter for Foldocs.
+Algolia search and index synchronization adapter for Effectpress.
 
 ## Installation
 
 ```bash
-pnpm add @foldocs/search-algolia @foldocs/search effect
+pnpm add @effectpress/search-algolia @effectpress/search effect
 ```
 
 ## Usage
@@ -14,8 +14,8 @@ Exports `createAlgoliaSearchClient()`, `createAlgoliaSearchIndexer()`, and `sync
 
 ## Documentation
 
-[Read the Foldocs documentation](https://foldocs.vercel.app/en/docs/search/algolia).
+[Read the Effectpress documentation](https://effectpress.vercel.app/en/docs/search/algolia).
 
 ## License
 
-[MIT](https://github.com/tarkaworks/foldocs/blob/main/LICENSE)
+[MIT](https://github.com/Aniket-508/effectpress/blob/main/LICENSE)

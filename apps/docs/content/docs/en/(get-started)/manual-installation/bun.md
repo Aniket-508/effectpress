@@ -1,6 +1,6 @@
 ---
 title: Install with bun
-description: Install Foldocs in an existing Foldkit application with Bun.
+description: Install Effectpress in an existing Foldkit application with Bun.
 ---
 
 # Install with bun
@@ -10,7 +10,7 @@ description: Install Foldocs in an existing Foldkit application with Bun.
 Install runtime packages:
 
 ```sh
-bun add foldocs foldkit effect @effect/platform-browser
+bun add effectpress foldkit effect @effect/platform-browser
 ```
 
 ## Build packages
@@ -18,9 +18,9 @@ bun add foldocs foldkit effect @effect/platform-browser
 Install the build integrations:
 
 ```sh
-bun add --dev @foldocs/vite @foldkit/vite-plugin vite typescript
+bun add --dev @effectpress/vite @foldkit/vite-plugin vite typescript
 ```
 
 ## Start Vite
 
-Run `bunx vite` after adding the Foldocs and Foldkit plugins to `vite.config.ts`.
+Run `bunx vite` after adding the Effectpress and Foldkit plugins to `vite.config.ts`.

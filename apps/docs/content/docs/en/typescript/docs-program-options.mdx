@@ -1,7 +1,7 @@
 ---
 title: 'DocsProgramOptions'
-description: 'Options accepted by `createDocsProgram`, built from the resolved config and `virtual:foldocs`.'
-order: 11
+description: 'Options accepted by `createDocsProgram`, built from the resolved config and `virtual:effectpress`.'
+order: 10
 tags:
   - TypeScript
   - 'Interface'
@@ -9,12 +9,12 @@ tags:
 
 # DocsProgramOptions
 
-Options accepted by `createDocsProgram`, built from the resolved config and `virtual:foldocs`.
+Options accepted by `createDocsProgram`, built from the resolved config and `virtual:effectpress`.
 
 **Interface** · `index`
 
 ```ts twoslash
-/** Options accepted by `createDocsProgram`, built from the resolved config and `virtual:foldocs`. */
+/** Options accepted by `createDocsProgram`, built from the resolved config and `virtual:effectpress`. */
 export interface DocsProgramOptions {
   readonly manifest: PageManifest<CompiledPageType>
   readonly navigation?: ReadonlyArray<NavigationNode>
@@ -41,9 +41,9 @@ export interface DocsProgramOptions {
   readonly islands?: MarkdownIslands
   /** Presentational Foldkit renderers for deterministic MDX component nodes. */
   readonly components?: MdxComponents
-  /** Per-locale JSON indexes emitted by the Foldocs Vite plugin. */
+  /** Per-locale JSON indexes emitted by the Effectpress Vite plugin. */
   readonly searchIndexUrls?: Readonly<Record<string, string>>
-  /** Per-locale landing social images emitted by the Foldocs Vite plugin. */
+  /** Per-locale landing social images emitted by the Effectpress Vite plugin. */
   readonly landingSocialImages?: Readonly<Record<string, string>>
   /**
    * Page module loaded before the Foldkit runtime starts. Production entry

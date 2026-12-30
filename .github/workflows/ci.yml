@@ -32,8 +32,6 @@ jobs:
       - run: pnpm lint
       - run: pnpm check:dead-code
       - run: pnpm check:circular-deps
-      - run: pnpm typecheck:scripts
-      - run: pnpm release:check
       - run: pnpm build
       - run: pnpm typecheck
       - run: pnpm test

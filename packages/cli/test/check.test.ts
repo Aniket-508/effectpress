@@ -12,9 +12,9 @@ import {
   preview,
 } from '../src/index.js'
 
-describe('foldocs check', () => {
+describe('effectpress check', () => {
   it('reports broken local documentation links', async () => {
-    const root = await fs.mkdtemp(path.join(os.tmpdir(), 'foldocs-check-'))
+    const root = await fs.mkdtemp(path.join(os.tmpdir(), 'effectpress-check-'))
     const content = path.join(root, 'content/docs')
     await fs.mkdir(content, { recursive: true })
     await fs.writeFile(
@@ -28,7 +28,7 @@ describe('foldocs check', () => {
   })
 
   it('accepts valid page and heading links', async () => {
-    const root = await fs.mkdtemp(path.join(os.tmpdir(), 'foldocs-check-'))
+    const root = await fs.mkdtemp(path.join(os.tmpdir(), 'effectpress-check-'))
     const content = path.join(root, 'content/docs')
     await fs.mkdir(content, { recursive: true })
     await fs.writeFile(
@@ -45,7 +45,7 @@ describe('foldocs check', () => {
   })
 
   it('validates locale routes, route groups, and fallback documents', async () => {
-    const root = await fs.mkdtemp(path.join(os.tmpdir(), 'foldocs-check-'))
+    const root = await fs.mkdtemp(path.join(os.tmpdir(), 'effectpress-check-'))
     const content = path.join(root, 'content/docs')
     await fs.mkdir(path.join(content, 'en/(get-started)'), {
       recursive: true,
@@ -78,9 +78,11 @@ describe('foldocs check', () => {
   })
 })
 
-describe('foldocs customize', () => {
+describe('effectpress customize', () => {
   it('copies project-owned UI sources and wires CSS imports', async () => {
-    const root = await fs.mkdtemp(path.join(os.tmpdir(), 'foldocs-customize-'))
+    const root = await fs.mkdtemp(
+      path.join(os.tmpdir(), 'effectpress-customize-'),
+    )
     await fs.mkdir(path.join(root, 'src'), { recursive: true })
     await fs.writeFile(
       path.join(root, 'src/styles.css'),
@@ -95,19 +97,21 @@ describe('foldocs customize', () => {
     )
 
     expect(result.files).toEqual([
-      'src/foldocs/theme.css',
-      'src/foldocs/layout.css',
-      'src/foldocs/mdx-components.ts',
+      'src/effectpress/theme.css',
+      'src/effectpress/layout.css',
+      'src/effectpress/mdx-components.ts',
     ])
     const styles = await fs.readFile(path.join(root, 'src/styles.css'), 'utf8')
-    expect(styles).toContain('@import "./foldocs/theme.css";')
-    expect(styles).toContain('@import "./foldocs/layout.css";')
+    expect(styles).toContain('@import "./effectpress/theme.css";')
+    expect(styles).toContain('@import "./effectpress/layout.css";')
   })
 })
 
-describe('foldocs authoring commands', () => {
+describe('effectpress authoring commands', () => {
   it('generates file trees and installs project-owned components', async () => {
-    const root = await fs.mkdtemp(path.join(os.tmpdir(), 'foldocs-authoring-'))
+    const root = await fs.mkdtemp(
+      path.join(os.tmpdir(), 'effectpress-authoring-'),
+    )
     const source = path.join(root, 'example')
     await fs.mkdir(path.join(source, 'src'), { recursive: true })
     await fs.writeFile(path.join(source, 'src/index.ts'), 'export {}\n')
@@ -126,7 +130,9 @@ describe('foldocs authoring commands', () => {
   })
 
   it('previews Markdown and reflects edits without restarting', async () => {
-    const root = await fs.mkdtemp(path.join(os.tmpdir(), 'foldocs-preview-'))
+    const root = await fs.mkdtemp(
+      path.join(os.tmpdir(), 'effectpress-preview-'),
+    )
     const file = path.join(root, 'index.md')
     await fs.writeFile(file, '# First\n\nPreview content.')
     const server = await preview({ input: file })

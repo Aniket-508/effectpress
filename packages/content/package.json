@@ -1,11 +1,11 @@
 {
-  "name": "@foldocs/content",
-  "version": "0.1.1",
-  "description": "Typed content contracts, collections, and build-time source adapters for Foldocs.",
+  "name": "@effectpress/content",
+  "version": "0.0.0",
+  "description": "Typed content contracts, collections, and build-time source adapters for Effectpress.",
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "https://github.com/tarkaworks/foldocs",
+    "url": "https://github.com/Aniket-508/effectpress",
     "directory": "packages/content"
   },
   "type": "module",

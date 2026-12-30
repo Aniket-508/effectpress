@@ -20,7 +20,7 @@ export type {
   JsonObject,
 } from './types.js'
 
-const manifestName = '.foldocs-asyncapi.json'
+const manifestName = '.effectpress-asyncapi.json'
 
 const isObject = (value: unknown): value is JsonObject =>
   typeof value === 'object' && value !== null && !Array.isArray(value)

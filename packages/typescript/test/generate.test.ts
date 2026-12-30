@@ -1,10 +1,11 @@
-import { compile } from 'foldocs-mdx'
+import { compile } from 'effectpress-mdx'
 import { mkdtemp, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { describe, expect, it } from 'vitest'
 
 import {
+  extractTypeScriptApi,
   generateFilesOnly,
   generateTypeTable,
   transpileTypeScript,
@@ -12,7 +13,7 @@ import {
 
 describe('TypeScript API generator', () => {
   it('emits documented, compilable pages from declarations', async () => {
-    const directory = await mkdtemp(path.join(tmpdir(), 'foldocs-ts-'))
+    const directory = await mkdtemp(path.join(tmpdir(), 'effectpress-ts-'))
     const input = path.join(directory, 'api.ts')
     await writeFile(
       input,
@@ -43,8 +44,35 @@ export interface Options { readonly loud?: boolean }
       ).resolves.toBeDefined()
   }, 30_000)
 
+  it('joins companion types and omits very long inferred return types', async () => {
+    const directory = await mkdtemp(path.join(tmpdir(), 'effectpress-ts-'))
+    const input = path.join(directory, 'api.ts')
+    const members = Array.from(
+      { length: 80 },
+      (_, index) => `field${String(index)}: ${String(index)}`,
+    ).join(',\n')
+    await writeFile(
+      input,
+      `export const Level = { low: 1 }
+export type Level = typeof Level
+export const createProgram = (name: string) => ({ name, ${members} })
+`,
+    )
+
+    const declarations = extractTypeScriptApi(input)
+
+    expect(declarations.map(({ name }) => name)).toEqual([
+      'createProgram',
+      'Level',
+    ])
+    expect(declarations[0]?.signature).toContain(
+      '(name: string) => object /* inferred type omitted:',
+    )
+    expect(declarations[1]?.signature).toContain('type Level = typeof Level')
+  }, 30_000)
+
   it('extracts inline type-table properties', async () => {
-    const directory = await mkdtemp(path.join(tmpdir(), 'foldocs-table-'))
+    const directory = await mkdtemp(path.join(tmpdir(), 'effectpress-table-'))
     const input = path.join(directory, 'options.ts')
     await writeFile(
       input,

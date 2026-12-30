@@ -5,7 +5,7 @@ description: Understand the deterministic reference generated for every OpenAPI 
 
 # OpenAPI operation pages
 
-Each HTTP operation becomes a normal Foldocs page. Generated output is Markdown
+Each HTTP operation becomes a normal Effectpress page. Generated output is Markdown
 or deterministic MDX rather than a client-only API viewer, so it participates in
 prerendering, search, `.md` routes, LLM files, and static deployment.
 
