@@ -42,6 +42,21 @@ defineConfig({
 `0.0.0` placeholder. Set `frontmatter: false` to omit the block and the header
 stamp.
 
+## Discovery
+
+Agents that land on a page's HTML can find both outputs without knowing these
+conventions. Each page head links its Markdown version:
+
+```html
+<link
+  rel="alternate"
+  type="text/markdown"
+  href="https://docs.example.com/docs/intro.md"
+/>
+```
+
+`robots.txt` names the corpus in a comment when `site.baseUrl` is set.
+
 ## Protect private output
 
 Disable `markdown` or `llms` only when policy requires it. If documentation is
