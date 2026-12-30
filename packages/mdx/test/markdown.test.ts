@@ -122,7 +122,11 @@ effectpress foldkit effect
       `# Title
 
 <Files>
-  <File name="env.ts">Read [the guide](/guide).</File>
+  <File name="env.ts">
+
+  Read [the guide](/guide).
+
+  </File>
 </Files>
 `,
     )
