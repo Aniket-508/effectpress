@@ -6,7 +6,7 @@
       "project": ["e2e/**/*.ts"]
     },
     "apps/docs": {
-      "entry": ["effectpress.config.ts"],
+      "entry": ["effectpress.config.ts", "api/*.ts"],
       "ignore": ["public/**"],
       "ignoreDependencies": [
         "@effectpress/typescript",
