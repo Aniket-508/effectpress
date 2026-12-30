@@ -1,4 +1,5 @@
 import { compile } from 'effectpress-mdx'
+import { inertHtml as h } from 'foldkit/html'
 import { describe, expect, it } from 'vitest'
 
 import {
@@ -78,5 +79,187 @@ Read [configuration](https://effectpress.vercel.app/docs/configuration).
         '/docs',
       ),
     ).toContain('[Read the documentation](https://effectpress.vercel.app/docs)')
+  })
+
+  it('exports what childless components and islands render', async () => {
+    const compiled = await compile(
+      `# Title
+
+<WithChildren>CHILD_TEXT</WithChildren>
+
+<SelfClosing />
+
+<SelfClosing />
+
+Status: <Status /> today.
+`,
+      { highlight: false },
+    )
+    const markdown = makePageMarkdown(
+      { title: 'Effectpress', baseUrl: 'https://example.com' },
+      {
+        metadata: {
+          id: 'title.mdx',
+          slug: 'title',
+          url: '/docs/title',
+          file: 'content/docs/title.mdx',
+          frontmatter: compiled.frontmatter,
+          toc: compiled.toc,
+          plainText: compiled.plainText,
+        },
+        compiled,
+      },
+      {
+        islands: {
+          SelfClosing: (_attributes, _content, index) =>
+            h.table(
+              [],
+              [
+                h.thead(
+                  [],
+                  [h.tr([], [h.th([], ['Island']), h.th([], ['Link'])])],
+                ),
+                h.tbody(
+                  [],
+                  [
+                    h.tr(
+                      [],
+                      [
+                        h.td([], [`OUTPUT_${String(index)}`]),
+                        h.td([], [h.a([h.Href('/docs')], ['Docs'])]),
+                      ],
+                    ),
+                  ],
+                ),
+              ],
+            ),
+        },
+        components: { inline: { Status: () => h.strong([], ['healthy']) } },
+      },
+    )
+
+    expect(markdown).toContain('CHILD_TEXT')
+    expect(markdown).toMatch(
+      /\| OUTPUT_0\s*\| \[Docs\]\(https:\/\/example\.com\/docs\) \|/u,
+    )
+    expect(markdown).toContain('OUTPUT_1')
+    expect(markdown).toContain('Status: **healthy** today.')
+  })
+
+  it('exports text a view places in a textarea', async () => {
+    const compiled = await compile('# Title\n\n<Editor />\n', {
+      highlight: false,
+    })
+    const page = {
+      metadata: {
+        id: 'title.mdx',
+        slug: 'title',
+        url: '/docs/title',
+        file: 'content/docs/title.mdx',
+        frontmatter: compiled.frontmatter,
+        toc: compiled.toc,
+        plainText: compiled.plainText,
+      },
+      compiled,
+    }
+    const site = { title: 'Effectpress', baseUrl: 'https://example.com' }
+
+    expect(
+      makePageMarkdown(site, page, {
+        islands: {
+          Editor: () => h.textarea([h.Value('{\n  "name": "Ada"\n}')], []),
+        },
+      }),
+    ).toContain('```\n{\n  "name": "Ada"\n}\n```')
+  })
+
+  it('points fragment links at their page when pages are concatenated', async () => {
+    const compiled = await compile(
+      '# Title\n\n<InlineTOC />\n\n[Jump](#usage)\n\n## Usage\n',
+      { highlight: false },
+    )
+    const page = {
+      metadata: {
+        id: 'title.mdx',
+        slug: 'title',
+        url: '/docs/title',
+        file: 'content/docs/title.mdx',
+        frontmatter: compiled.frontmatter,
+        toc: compiled.toc,
+        plainText: compiled.plainText,
+      },
+      compiled,
+    }
+    const site = { title: 'Effectpress', baseUrl: 'https://example.com' }
+    const source = 'https://example.com/docs/title'
+
+    const corpus = makePageMarkdown(site, page, {}, source)
+    expect(corpus).toContain(`[Usage](${source}#usage)`)
+    expect(corpus).toContain(`[Jump](${source}#usage)`)
+    expect(makePageMarkdown(site, page)).toContain('[Usage](#usage)')
+  })
+
+  it('marks unregistered components but not intentionally empty views', async () => {
+    const compiled = await compile('# Title\n\n<Unknown />\n', {
+      highlight: false,
+    })
+    const page = {
+      metadata: {
+        id: 'title.mdx',
+        slug: 'title',
+        url: '/docs/title',
+        file: 'content/docs/title.mdx',
+        frontmatter: compiled.frontmatter,
+        toc: compiled.toc,
+        plainText: compiled.plainText,
+      },
+      compiled,
+    }
+
+    expect(makePageMarkdown({ title: 'Effectpress' }, page)).toContain(
+      '<!-- Unknown: no static content',
+    )
+    expect(
+      makePageMarkdown({ title: 'Effectpress' }, page, {
+        islands: { Unknown: () => h.empty },
+      }),
+    ).not.toContain('Unknown')
+    expect(
+      makePageMarkdown({ title: 'Effectpress' }, page, {
+        islands: {
+          Unknown: () => h.div([h.DataAttribute('component', 'Unknown')], []),
+        },
+      }),
+    ).not.toContain('Unknown')
+  })
+
+  it('exports property rows rendered by their parent type table', async () => {
+    const compiled = await compile(
+      `# Title
+
+<TypeTable>
+  <TypeTableItem name="retries" type="number" description="Attempts." />
+</TypeTable>
+`,
+      { highlight: false },
+    )
+    const markdown = makePageMarkdown(
+      { title: 'Effectpress' },
+      {
+        metadata: {
+          id: 'title.mdx',
+          slug: 'title',
+          url: '/docs/title',
+          file: 'content/docs/title.mdx',
+          frontmatter: compiled.frontmatter,
+          toc: compiled.toc,
+          plainText: compiled.plainText,
+        },
+        compiled,
+      },
+    )
+
+    expect(markdown).toContain('retries')
+    expect(markdown).not.toContain('<!--')
   })
 })

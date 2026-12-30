@@ -38,6 +38,7 @@ import {
 } from '@effectpress/content'
 import { generateTypeTable, transpileTypeScript } from '@effectpress/typescript'
 
+import type { ComponentViews } from './component-markdown.js'
 import {
   isMarkdownPreferred,
   makeLandingMarkdown,
@@ -763,6 +764,7 @@ const makeLlmsIndex = (
 const makeLlmsFull = (
   config: ResolvedEffectpressConfig,
   pages: ReadonlyArray<DiscoveredPage>,
+  views: ComponentViews,
 ): string =>
   `${[
     `# ${config.site.title}`,
@@ -774,7 +776,7 @@ const makeLlmsFull = (
         config.site.baseUrl === undefined
           ? page.metadata.url
           : absoluteUrl(config.site.baseUrl, page.metadata.url)
-      return `Source: ${source}\n\n${makePageMarkdown(config.site, page).trim()}`
+      return `Source: ${source}\n\n${makePageMarkdown(config.site, page, views, source).trim()}`
     }),
   ]
     .filter((value): value is string => value !== undefined)
@@ -1248,7 +1250,7 @@ export const effectpress = (options: EffectpressPluginOptions): Plugin => {
             )
           : page === undefined
             ? undefined
-            : makePageMarkdown(config.site, page)
+            : makePageMarkdown(config.site, page, options)
       if (markdown === undefined) {
         next()
         return
@@ -1646,7 +1648,7 @@ export const effectpress = (options: EffectpressPluginOptions): Plugin => {
           this.emitFile({
             type: 'asset',
             fileName: markdownAssetPath(page.metadata.url),
-            source: makePageMarkdown(config.site, page),
+            source: makePageMarkdown(config.site, page, options),
           })
         }
         const landingLocales = config.i18n.enabled
@@ -1701,7 +1703,7 @@ export const effectpress = (options: EffectpressPluginOptions): Plugin => {
           this.emitFile({
             type: 'asset',
             fileName: `${directory}llms-full.txt`,
-            source: makeLlmsFull(config, localizedPages),
+            source: makeLlmsFull(config, localizedPages, options),
           })
         }
         if (config.i18n.enabled) {
@@ -1720,7 +1722,7 @@ export const effectpress = (options: EffectpressPluginOptions): Plugin => {
           this.emitFile({
             type: 'asset',
             fileName: 'llms-full.txt',
-            source: makeLlmsFull(config, defaultPages),
+            source: makeLlmsFull(config, defaultPages, options),
           })
         }
       }

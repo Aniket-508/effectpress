@@ -3,15 +3,48 @@ import type {
   BlockComponent,
   Document,
   Inline,
+  InlineComponent,
   TableRow,
 } from './ast.js'
 
 export interface MarkdownSerializeOptions {
   /** Production origin used to make root-relative links agent-friendly. */
   readonly baseUrl?: string
+  /** Page URL prepended to `#fragment` links when pages are concatenated. */
+  readonly fragmentBase?: string | undefined
+  /**
+   * Renders a component that has no Markdown children, so output produced by
+   * its view is exported too. Return `undefined` when no view is available.
+   */
+  readonly renderComponent?: (
+    component: BlockComponent | InlineComponent,
+  ) => string | undefined
 }
 
-const resolveUrl = (value: string, baseUrl?: string): string => {
+const renderChildless = (
+  component: BlockComponent | InlineComponent,
+  options: MarkdownSerializeOptions,
+): string => {
+  const rendered = options.renderComponent?.(component)?.trim()
+  if (rendered !== undefined && rendered.length > 0) return rendered
+  const { title, label, value, caption } = component.attributes
+  const name = title ?? label ?? caption
+  if (name !== undefined && value !== undefined) return `${name}: ${value}`
+  const fallback = name ?? value
+  if (fallback !== undefined) return fallback
+  if (rendered !== undefined) return ''
+  // A comment opening a paragraph would turn its whole line into raw HTML.
+  return component._tag === 'InlineComponent'
+    ? `\`<${component.name} />\``
+    : `<!-- ${component.name}: no static content available for Markdown export -->`
+}
+
+const resolveUrl = (
+  value: string,
+  { baseUrl, fragmentBase }: MarkdownSerializeOptions,
+): string => {
+  if (fragmentBase !== undefined && value.startsWith('#'))
+    return `${fragmentBase}${value}`
   if (baseUrl === undefined || !value.startsWith('/')) return value
   return new URL(
     value.replace(/^\//u, ''),
@@ -49,24 +82,18 @@ const renderInline = (
         inline.title === undefined
           ? ''
           : ` \"${inline.title.replaceAll('"', '\\"')}\"`
-      return `[${renderInlines(inline.content, options)}](${resolveUrl(inline.url, options.baseUrl)}${title})`
+      return `[${renderInlines(inline.content, options)}](${resolveUrl(inline.url, options)}${title})`
     }
     case 'Image': {
       const title =
         inline.title === undefined
           ? ''
           : ` \"${inline.title.replaceAll('"', '\\"')}\"`
-      return `![${inline.alt}](${resolveUrl(inline.url, options.baseUrl)}${title})`
+      return `![${inline.alt}](${resolveUrl(inline.url, options)}${title})`
     }
     case 'InlineComponent': {
       const content = renderInlines(inline.content, options)
-      if (content.length > 0) return content
-      return (
-        inline.attributes.label ??
-        inline.attributes.title ??
-        inline.attributes.value ??
-        ''
-      )
+      return content.length > 0 ? content : renderChildless(inline, options)
     }
   }
 }
@@ -82,6 +109,13 @@ const indent = (value: string, prefix: string): string =>
     .map(line => (line.length === 0 ? line : `${prefix}${line}`))
     .join('\n')
 
+/** Blank lines keep their marker, since an unquoted one would end the quote. */
+const quote = (value: string): string =>
+  value
+    .split('\n')
+    .map(line => (line.length === 0 ? '>' : `> ${line}`))
+    .join('\n')
+
 const tableRow = (row: TableRow, options: MarkdownSerializeOptions): string =>
   `| ${row.cells
     .map(cell =>
@@ -91,17 +125,39 @@ const tableRow = (row: TableRow, options: MarkdownSerializeOptions): string =>
     )
     .join(' | ')} |`
 
+const renderFileTree = (
+  component: BlockComponent,
+  options: MarkdownSerializeOptions,
+): string => {
+  if (component.name === 'File') {
+    const notes = renderBlocks(component.blocks, options)
+    return `- ${inlineCode(component.attributes.name ?? 'File')}${
+      notes.length === 0 ? '' : `\n\n${indent(notes, '  ')}`
+    }`
+  }
+  const entries = component.blocks
+    .map(block => renderBlock(block, options).trim())
+    .filter(value => value.length > 0)
+    .join('\n')
+  if (component.name === 'Files') return entries
+  const folder = `- ${inlineCode(`${component.attributes.name ?? 'Folder'}/`)}`
+  return entries.length === 0 ? folder : `${folder}\n${indent(entries, '  ')}`
+}
+
 const renderComponent = (
   component: BlockComponent,
   options: MarkdownSerializeOptions,
 ): string => {
+  if (['Files', 'Folder', 'File'].includes(component.name))
+    return renderFileTree(component, options)
+
   const body = renderBlocks(component.blocks, options)
   const title = component.attributes.title
 
   if (component.name === 'Callout' || component.name === 'Note') {
     const kind = (component.attributes.type ?? 'NOTE').toUpperCase()
     const header = `> [!${kind}]${title === undefined ? '' : ` ${title}`}`
-    return body.length === 0 ? header : `${header}\n${indent(body, '> ')}`
+    return body.length === 0 ? header : `${header}\n${quote(body)}`
   }
 
   if (component.name === 'Card' && title !== undefined) {
@@ -109,13 +165,15 @@ const renderComponent = (
     const heading =
       href === undefined
         ? `### ${title}`
-        : `### [${title}](${resolveUrl(href, options.baseUrl)})`
+        : `### [${title}](${resolveUrl(href, options)})`
     return body.length === 0 ? heading : `${heading}\n\n${body}`
   }
 
-  if (title !== undefined && body.length > 0) return `**${title}**\n\n${body}`
-  if (title !== undefined) return `**${title}**`
-  return body
+  if (component.name === 'MdxModule') return ''
+
+  if (body.length > 0)
+    return title === undefined ? body : `**${title}**\n\n${body}`
+  return renderChildless(component, options)
 }
 
 const renderBlock = (
@@ -171,7 +229,7 @@ const renderBlock = (
         })
         .join('\n')
     case 'Blockquote':
-      return indent(renderBlocks(block.blocks, options), '> ')
+      return quote(renderBlocks(block.blocks, options))
     case 'ThematicBreak':
       return '---'
     case 'Table': {

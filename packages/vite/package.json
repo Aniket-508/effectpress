@@ -35,7 +35,12 @@
     "effectpress-core": "workspace:*",
     "effectpress-mdx": "workspace:*",
     "effectpress-ui": "workspace:*",
-    "takumi-js": "^2.5.4"
+    "rehype-parse": "^9.0.1",
+    "rehype-remark": "^10.0.1",
+    "remark-gfm": "^4.0.1",
+    "remark-stringify": "^11.0.0",
+    "takumi-js": "^2.5.4",
+    "unified": "^11.0.5"
   },
   "peerDependencies": {
     "@foldkit/ui": "^0.137.0 || ^0.138.0",
