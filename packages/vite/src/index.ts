@@ -824,6 +824,7 @@ export const makeLlmsFull = (
           views,
         ),
         fragmentBase: source,
+        fencedFrontmatter: true,
       }).trim()}`
     }),
   ]

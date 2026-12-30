@@ -22,6 +22,11 @@ export interface PageMarkdownOptions extends ComponentViews {
   readonly fragmentBase?: string | undefined
   /** Emits a provenance frontmatter block (url, locale, breadcrumbs, version, ...). Default: `false`. */
   readonly frontmatter?: boolean
+  /**
+   * Emits provenance as a fenced YAML block, for pages placed inside a larger
+   * document where `---` would no longer be parsed as frontmatter.
+   */
+  readonly fencedFrontmatter?: boolean
   /** Ancestor navigation labels, in display order, for the frontmatter block. */
   readonly breadcrumbs?: ReadonlyArray<string>
   /** Product version stamped into the frontmatter block. */
@@ -66,7 +71,9 @@ const pageMarkdownFrontmatter = (
       ? []
       : [`version: ${yamlScalar(options.version)}`]),
   ]
-  return `---\n${lines.join('\n')}\n---\n`
+  const [open, close] =
+    options.fencedFrontmatter === true ? ['```yaml', '```'] : ['---', '---']
+  return `${open}\n${lines.join('\n')}\n${close}\n`
 }
 
 const trimPath = (pathname: string): string => {
