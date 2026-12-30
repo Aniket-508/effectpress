@@ -224,6 +224,13 @@ Status: <Status /> today.
         islands: { Unknown: () => h.empty },
       }),
     ).not.toContain('Unknown')
+    expect(
+      makePageMarkdown({ title: 'Effectpress' }, page, {
+        islands: {
+          Unknown: () => h.div([h.DataAttribute('component', 'Unknown')], []),
+        },
+      }),
+    ).not.toContain('Unknown')
   })
 
   it('exports property rows rendered by their parent type table', async () => {
