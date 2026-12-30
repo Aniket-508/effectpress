@@ -47,7 +47,17 @@ const htmlToMarkdown = unified()
   })
   .use(rehypeRemark)
   .use(remarkGfm)
-  .use(remarkStringify, { bullet: '-', rule: '-' })
+  .use(remarkStringify, {
+    bullet: '-',
+    rule: '-',
+    handlers: {
+      // Underscores inside a word never open emphasis in GFM.
+      text: (node: { readonly value: string }, _parent, state, info) =>
+        state
+          .safe(node.value, info)
+          .replace(/(?<=[\p{L}\p{N}])\\_(?=[\p{L}\p{N}])/gu, '_'),
+    },
+  })
 
 /** Matches the per-name index the page view passes to each island. */
 const islandOccurrences = (
