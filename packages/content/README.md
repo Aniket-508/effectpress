@@ -1,17 +1,17 @@
-# Foldocs Content
+# Effectpress Content
 
-Typed content contracts, collections, and build-time source adapters for Foldocs.
+Typed content contracts, collections, and build-time source adapters for Effectpress.
 
 ## Installation
 
 ```bash
-pnpm add @foldocs/content effect
+pnpm add @effectpress/content effect
 ```
 
 ## Usage
 
 ```ts
-import { defineContentAdapter } from '@foldocs/content'
+import { defineContentAdapter } from '@effectpress/content'
 
 export const source = defineContentAdapter('example', async () => [
   { path: 'guide.md', source: '# Guide' },
@@ -20,8 +20,8 @@ export const source = defineContentAdapter('example', async () => [
 
 ## Documentation
 
-[Read the Foldocs documentation](https://foldocs.vercel.app/en/docs/core/content-sources).
+[Read the Effectpress documentation](https://effectpress.vercel.app/en/docs/core/content-sources).
 
 ## License
 
-[MIT](https://github.com/tarkaworks/foldocs/blob/main/LICENSE)
+[MIT](https://github.com/Aniket-508/effectpress/blob/main/LICENSE)

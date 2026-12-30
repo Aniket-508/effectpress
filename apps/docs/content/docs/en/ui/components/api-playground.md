@@ -5,7 +5,7 @@ description: Send generated OpenAPI examples and inspect responses inline.
 
 # API playground
 
-`@foldocs/openapi` emits this component automatically. It is also available to
+`@effectpress/openapi` emits this component automatically. It is also available to
 hand-authored pages:
 
 ```mdx

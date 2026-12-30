@@ -3,7 +3,7 @@
 import { generateFiles } from './index.js'
 
 const usage =
-  'Usage: foldocs-asyncapi <input.yaml|input.json|url> <content-output-directory> [public-base-url]'
+  'Usage: effectpress-asyncapi <input.yaml|input.json|url> <content-output-directory> [public-base-url]'
 const [input, output, baseUrl] = process.argv.slice(2)
 
 if (input === undefined || output === undefined) {

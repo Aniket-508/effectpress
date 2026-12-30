@@ -6,7 +6,7 @@ index: true
 
 # Utilities
 
-Foldocs Core exports small helpers used by the application runtime and available
+Effectpress Core exports small helpers used by the application runtime and available
 to integrations.
 
 ## Locale routing

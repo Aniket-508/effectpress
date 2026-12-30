@@ -5,13 +5,13 @@ description: Query static or runtime content through a framework-independent API
 
 # Source loaders
 
-`foldocs-core/source` exposes the headless source API used by routers, custom
+`effectpress-core/source` exposes the headless source API used by routers, custom
 layouts, tests, and non-Vite applications.
 
 ## Static loader
 
 ```ts
-import { defineStaticSource, loader } from 'foldocs-core/source'
+import { defineStaticSource, loader } from 'effectpress-core/source'
 
 const source = defineStaticSource(files)
 const docs = loader({ source, baseUrl: '/docs' })
@@ -29,7 +29,7 @@ tree without coupling the source to Foldkit.
 ## Dynamic loader
 
 ```ts
-import { dynamicLoader } from 'foldocs-core/source'
+import { dynamicLoader } from 'effectpress-core/source'
 
 const docs = dynamicLoader({ files: loadFromDatabase })
 await docs.get()

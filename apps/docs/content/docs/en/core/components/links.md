@@ -6,7 +6,7 @@ description: Render internal routes, external destinations, and heading fragment
 # Links
 
 The Markdown view distinguishes documentation routes from external URLs.
-Internal links use the Foldocs navigation action so the current manifest entry,
+Internal links use the Effectpress navigation action so the current manifest entry,
 sidebar, pager, and table of contents update together.
 
 ## External destinations
@@ -18,7 +18,7 @@ than executing navigation during view construction.
 ## Heading fragments
 
 Links such as `[Configuration](#configuration)` target the stable IDs generated
-by the compiler. `foldocs check` validates fragments against the compiled table
+by the compiler. `effectpress check` validates fragments against the compiled table
 of contents before deployment.
 
 ## Custom Markdown views

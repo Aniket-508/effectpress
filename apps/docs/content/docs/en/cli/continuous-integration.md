@@ -10,7 +10,7 @@ file and link errors.
 
 ```yaml
 - run: pnpm install --frozen-lockfile
-- run: pnpm foldocs check --locales en,es --fallback-locale en
+- run: pnpm effectpress check --locales en,es --fallback-locale en
 - run: pnpm typecheck
 - run: pnpm test
 - run: pnpm build

@@ -32,7 +32,7 @@ export interface GeneratePythonFilesOptions extends PythonGenerationOptions {
   readonly output: string
 }
 
-const generatedManifestName = '.foldocs-python.json'
+const generatedManifestName = '.effectpress-python.json'
 
 const extractor = String.raw`
 import ast, json, pathlib, sys

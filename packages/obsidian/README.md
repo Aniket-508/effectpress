@@ -1,25 +1,25 @@
-# Foldocs Obsidian
+# Effectpress Obsidian
 
-Convert an Obsidian vault into deterministic Foldocs Markdown pages.
+Convert an Obsidian vault into deterministic Effectpress Markdown pages.
 
 ## Installation
 
 ```bash
-pnpm add -D @foldocs/obsidian
+pnpm add -D @effectpress/obsidian
 ```
 
 ## Usage
 
 ```bash
-pnpm foldocs-obsidian path/to/vault content/docs/en
+pnpm effectpress-obsidian path/to/vault content/docs/en
 ```
 
 Wikilinks, embeds, callouts, comments, and block IDs are converted during generation.
 
 ## Documentation
 
-[Read the Foldocs documentation](https://foldocs.vercel.app/en/docs/integrations/content/obsidian).
+[Read the Effectpress documentation](https://effectpress.vercel.app/en/docs/integrations/content/obsidian).
 
 ## License
 
-[MIT](https://github.com/tarkaworks/foldocs/blob/main/LICENSE)
+[MIT](https://github.com/Aniket-508/effectpress/blob/main/LICENSE)

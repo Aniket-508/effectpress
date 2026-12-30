@@ -9,10 +9,10 @@ Use `add` when the built-in component works but your design requires owning its
 renderer.
 
 ```bash
-pnpm foldocs add callout cards files
+pnpm effectpress add callout cards files
 ```
 
-The command writes `src/foldocs/installed-components.ts`. Pass its
+The command writes `src/effectpress/installed-components.ts`. Pass its
 `installedMdxComponents` registry to `createDocsProgram`, then edit normal
 Foldkit views in your application.
 
@@ -24,5 +24,5 @@ Foldkit views in your application.
 
 ## Built-ins remain the default
 
-Installing is optional. Foldocs renders the complete built-in component set
+Installing is optional. Effectpress renders the complete built-in component set
 without generating project files; `add` is an ownership and customization tool.

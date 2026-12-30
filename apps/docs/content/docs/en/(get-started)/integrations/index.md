@@ -8,7 +8,7 @@ index: true
 
 ## Build-time boundaries
 
-Foldocs integrations are build-time boundaries. They produce ordinary Markdown,
+Effectpress integrations are build-time boundaries. They produce ordinary Markdown,
 deterministic MDX, assets, or validated content files that enter the same compiler
 as local documentation.
 

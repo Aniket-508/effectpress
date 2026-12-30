@@ -10,7 +10,7 @@ import {
   createSearchIndexer,
   excerpt,
   syncSearchDocuments,
-} from '@foldocs/search'
+} from '@effectpress/search'
 
 export interface TrieveHit {
   readonly id: string

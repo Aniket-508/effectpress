@@ -1,6 +1,6 @@
 ---
 title: Vercel
-description: Publish Foldocs static output on Vercel without purchasing a custom domain.
+description: Publish Effectpress static output on Vercel without purchasing a custom domain.
 ---
 
 # Vercel
@@ -10,7 +10,7 @@ description: Publish Foldocs static output on Vercel without purchasing a custom
 Select Vercel when creating the application:
 
 ```sh
-pnpm create foldocs@latest my-docs --deployment vercel
+pnpm create effectpress@latest my-docs --deployment vercel
 ```
 
 This adds a minimal `vercel.json` that declares `dist` as the static output
@@ -29,7 +29,7 @@ build command and publish `dist`.
 
 No serverless function is required. Keep clean URLs enabled and avoid a catch-all
 rewrite to `/index.html`; Vercel can serve the directory-index files emitted by
-Foldocs directly.
+Effectpress directly.
 
 ## Canonical origin
 

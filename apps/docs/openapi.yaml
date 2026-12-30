@@ -1,8 +1,8 @@
 openapi: 3.1.0
 info:
-  title: Foldocs API
+  title: Effectpress API
   version: 1.0.0
-  description: Example endpoints rendered by the separate @foldocs/openapi package.
+  description: Example endpoints rendered by the separate @effectpress/openapi package.
 servers:
   - url: https://api.example.com
 paths:

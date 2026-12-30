@@ -1,13 +1,13 @@
 ---
 title: Markdown rendering
-description: Render Foldocs AST nodes with Foldkit Markdown views and project components.
+description: Render Effectpress AST nodes with Foldkit Markdown views and project components.
 ---
 
 # Markdown rendering
 
-`renderMarkdown` accepts Foldocs' deterministic document AST and a Foldkit HTML
+`renderMarkdown` accepts Effectpress' deterministic document AST and a Foldkit HTML
 builder. Standard text, emphasis, lists, and blockquotes reuse official
-`@foldkit/markdown` views; Foldocs enriches code blocks, tables, headings, page
+`@foldkit/markdown` views; Effectpress enriches code blocks, tables, headings, page
 links, and documentation components.
 
 ## Options
@@ -17,8 +17,8 @@ components, and copy-code messages. Unknown components render a safe semantic
 fallback instead of evaluating arbitrary JavaScript.
 
 ```ts
+import type { MdxComponents } from 'effectpress-ui'
 import { inertHtml as h } from 'foldkit/html'
-import type { MdxComponents } from 'foldocs-ui'
 
 export const components: MdxComponents = {
   inline: {
@@ -29,7 +29,7 @@ export const components: MdxComponents = {
 
 ## Agent output
 
-The same AST is serialized by `foldocs-mdx` for `.md` routes and LLM corpus
+The same AST is serialized by `effectpress-mdx` for `.md` routes and LLM corpus
 files, keeping browser content and agent-readable content aligned.
 
 ## Default components

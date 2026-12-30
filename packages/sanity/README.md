@@ -1,11 +1,11 @@
-# Foldocs Sanity
+# Effectpress Sanity
 
-Build-time Sanity content source adapter for Foldocs.
+Build-time Sanity content source adapter for Effectpress.
 
 ## Installation
 
 ```bash
-pnpm add @foldocs/sanity @foldocs/content
+pnpm add @effectpress/sanity @effectpress/content
 ```
 
 ## Usage
@@ -14,8 +14,8 @@ Use `createSanityContentSource()` to map a typed GROQ result into deterministic 
 
 ## Documentation
 
-[Read the Foldocs documentation](https://foldocs.vercel.app/en/docs/integrations/content/sanity).
+[Read the Effectpress documentation](https://effectpress.vercel.app/en/docs/integrations/content/sanity).
 
 ## License
 
-[MIT](https://github.com/tarkaworks/foldocs/blob/main/LICENSE)
+[MIT](https://github.com/Aniket-508/effectpress/blob/main/LICENSE)

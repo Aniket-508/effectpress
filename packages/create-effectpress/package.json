@@ -1,0 +1,34 @@
+{
+  "name": "create-effectpress",
+  "version": "0.0.0",
+  "description": "Create a complete Foldkit-native documentation application with Effectpress.",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Aniket-508/effectpress",
+    "directory": "packages/create-effectpress"
+  },
+  "type": "module",
+  "files": [
+    "dist",
+    "template"
+  ],
+  "bin": "./dist/bin.js",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run --passWithNoTests"
+  },
+  "dependencies": {
+    "effect": "4.0.0-beta.102"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}

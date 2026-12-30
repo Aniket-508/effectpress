@@ -1,18 +1,18 @@
 ---
-title: Foldocs MDX
+title: Effectpress MDX
 description: Compile Markdown and deterministic MDX into a portable typed document.
 icon: album
 ---
 
-# Foldocs MDX
+# Effectpress MDX
 
-`foldocs-mdx` converts authored content into a typed AST that can be rendered by
+`effectpress-mdx` converts authored content into a typed AST that can be rendered by
 Foldkit, indexed for search, serialized for LLMs, and prerendered without a React
 runtime.
 
 ## Introduction
 
-Foldocs MDX is the content-processing layer of Foldocs. It accepts local or
+Effectpress MDX is the content-processing layer of Effectpress. It accepts local or
 adapter-provided Markdown and deterministic MDX, validates every page at build
 time, and produces serializable data rather than framework-specific component
 modules.
@@ -24,7 +24,7 @@ the configured content directory; additional sources implement the small
 `ContentAdapter` contract.
 
 ```ts
-import { defineConfig } from 'foldocs'
+import { defineConfig } from 'effectpress'
 
 export default defineConfig({
   site: { title: 'Acme Docs' },
@@ -38,7 +38,7 @@ static output. Continue with [content sources](/en/docs/mdx/content-sources) or
 
 ## Pipeline
 
-1. Decode frontmatter with `@foldocs/content`.
+1. Decode frontmatter with `@effectpress/content`.
 2. Parse `.md` through official `@foldkit/markdown` support when configured.
 3. Normalize Markdown and deterministic MDX into tagged block and inline nodes.
 4. Generate heading identifiers, table-of-contents entries, and plain text.
@@ -53,7 +53,7 @@ The browser never needs to parse source Markdown.
 - [Standalone compilation](/en/docs/mdx/runtime-compilation) compiles a document
   directly in Node.js or Bun.
 
-Foldocs is built specifically for Foldkit and Vite, so it does not include a
+Effectpress is built specifically for Foldkit and Vite, so it does not include a
 Next.js adapter or a React collection macro.
 
 ## Built-in properties

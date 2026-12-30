@@ -1,11 +1,11 @@
 {
-  "name": "@foldocs/ai",
-  "version": "0.1.0",
-  "description": "Effect-native, provider-neutral AI client and server helpers for Foldocs.",
+  "name": "@effectpress/ai",
+  "version": "0.0.0",
+  "description": "Effect-native, provider-neutral AI client and server helpers for Effectpress.",
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "https://github.com/tarkaworks/foldocs",
+    "url": "https://github.com/Aniket-508/effectpress",
     "directory": "packages/ai"
   },
   "type": "module",

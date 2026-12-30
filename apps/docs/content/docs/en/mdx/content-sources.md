@@ -5,7 +5,7 @@ description: Combine local Markdown and typed build-time adapters in one documen
 
 # Content sources
 
-Foldocs treats the local content directory and remote providers as inputs to one
+Effectpress treats the local content directory and remote providers as inputs to one
 page collection. It does not generate multiple collection entry folders or
 framework-specific component modules.
 
@@ -26,7 +26,7 @@ the shared Effect schemas.
 ## Adapter content
 
 ```ts
-import { defineContentAdapter } from '@foldocs/content'
+import { defineContentAdapter } from '@effectpress/content'
 
 const releases = defineContentAdapter('releases', async () => [
   {

@@ -1,6 +1,6 @@
 ---
 title: Markdown
-description: Author typed Markdown with FoldKit's official parser and Foldocs enrichment.
+description: Author typed Markdown with FoldKit's official parser and Effectpress enrichment.
 index: true
 ---
 
@@ -8,13 +8,13 @@ index: true
 
 ## Standard Markdown
 
-Use `.md` for most documentation. Foldocs delegates parsing and schema validation
+Use `.md` for most documentation. Effectpress delegates parsing and schema validation
 to `@foldkit/markdown`, then enriches its typed document with the metadata needed
 for documentation routes, search, highlighted code, and static output.
 
 The supported vocabulary includes CommonMark paragraphs, headings, emphasis,
 links, images, lists, blockquotes, thematic breaks, fenced code, GFM tables,
-strikethrough, and block island directives. Foldocs additionally preserves GFM
+strikethrough, and block island directives. Effectpress additionally preserves GFM
 task lists as an explicit extension.
 
 ## Deterministic MDX

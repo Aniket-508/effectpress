@@ -22,7 +22,7 @@ Claude, Scira AI, Cursor, and Grok.
 Keep the API key in a serverless function, Worker, or application server:
 
 ```ts
-import { createAiHandler, openAiCompatible } from '@foldocs/ai'
+import { createAiHandler, openAiCompatible } from '@effectpress/ai'
 
 export default createAiHandler({
   provider: openAiCompatible({

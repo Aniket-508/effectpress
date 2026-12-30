@@ -1,6 +1,6 @@
 ---
 title: Comparisons
-description: Decide when Foldocs is a better fit than a React-first documentation stack.
+description: Decide when Effectpress is a better fit than a React-first documentation stack.
 icon: scale
 ---
 
@@ -8,13 +8,13 @@ icon: scale
 
 ## Shared documentation experience
 
-Foldocs shares the authoring experience people expect from Fumadocs: filesystem
+Effectpress shares the authoring experience people expect from Fumadocs: filesystem
 content, ordered page trees, polished layouts, local or hosted search, Markdown
 endpoints, and LLM output. Its architectural boundary is different.
 
 ## Architectural differences
 
-| Concern             | Foldocs                             | React-first docs frameworks           |
+| Concern             | Effectpress                         | React-first docs frameworks           |
 | ------------------- | ----------------------------------- | ------------------------------------- |
 | Application runtime | Foldkit and Effect                  | React and framework-specific runtime  |
 | Standard Markdown   | `@foldkit/markdown` typed AST       | Unified/MDX pipelines                 |
@@ -24,7 +24,7 @@ endpoints, and LLM output. Its architectural boundary is different.
 
 ## Choose the right stack
 
-Choose Foldocs when the documentation belongs beside a Foldkit application, when
+Choose Effectpress when the documentation belongs beside a Foldkit application, when
 Effect is already part of the system, or when deterministic content and static
 deployment are important. Choose another stack when React component compatibility
 is a primary requirement.
