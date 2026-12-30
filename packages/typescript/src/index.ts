@@ -167,6 +167,27 @@ const compilerOptions = (
   }
 }
 
+/** Whether the author wrote the return type, rather than leaving it inferred. */
+const hasExplicitReturnType = (
+  source: ts.SourceFile | undefined,
+  name: string,
+): boolean =>
+  (source?.statements ?? []).some(node => {
+    if (ts.isFunctionDeclaration(node))
+      return node.name?.text === name && node.type !== undefined
+    if (!ts.isVariableStatement(node)) return false
+    return node.declarationList.declarations.some(
+      ({ name: binding, type, initializer }) =>
+        ts.isIdentifier(binding) &&
+        binding.text === name &&
+        (type !== undefined ||
+          (initializer !== undefined &&
+            (ts.isArrowFunction(initializer) ||
+              ts.isFunctionExpression(initializer)) &&
+            initializer.type !== undefined)),
+    )
+  })
+
 const maxInlineReturnTypeLines = 60
 
 /**
@@ -176,8 +197,10 @@ const maxInlineReturnTypeLines = 60
 const declarationSignature = (
   node: ts.Statement,
   source: ts.SourceFile,
+  explicitReturnType: boolean,
 ): string => {
   const signature = node.getFullText(source).trim()
+  if (explicitReturnType) return signature
   const callable = ts.isVariableStatement(node)
     ? node.declarationList.declarations[0]?.type
     : node
@@ -198,25 +221,26 @@ const declarationSignature = (
       )
 }
 
-/** Joins a value and the type exported under the same name into one entry. */
-const mergeCompanionTypes = (
+const typeOnlyKinds = new Set(['Interface', 'Type alias'])
+
+/**
+ * Joins the declarations one module exports under one name: overloads, merged
+ * interfaces, and a value with its companion type.
+ */
+const mergeDeclarations = (
   declarations: ReadonlyArray<ApiDeclaration>,
-): ReadonlyArray<ApiDeclaration> => {
-  const merged = new Map<string, ApiDeclaration>()
-  for (const declaration of declarations) {
-    const key = `${declaration.module}:${declaration.name}`
-    const value = merged.get(key)
-    merged.set(
-      key,
-      value?.kind === 'Variable' && declaration.kind === 'Type alias'
-        ? {
-            ...value,
-            signature: `${value.signature}\n${declaration.signature}`,
-          }
-        : declaration,
-    )
+): ApiDeclaration => {
+  const primary =
+    declarations.find(({ kind }) => !typeOnlyKinds.has(kind)) ??
+    declarations[0]!
+  const documented = [primary, ...declarations].find(
+    ({ description, kind, name }) => description !== `${kind} ${name}.`,
+  )
+  return {
+    ...primary,
+    description: (documented ?? primary).description,
+    signature: declarations.map(({ signature }) => signature).join('\n'),
   }
-  return [...merged.values()]
 }
 
 export const extractTypeScriptApi = (
@@ -227,7 +251,10 @@ export const extractTypeScriptApi = (
     path.resolve(file),
   )
   const config = compilerOptions(options.tsconfig)
-  const declarations = new Map<string, string>()
+  const declarations = new Map<
+    string,
+    { readonly content: string; readonly original: ts.SourceFile | undefined }
+  >()
   const program = ts.createProgram({
     rootNames: [...new Set([...config.files, ...roots])],
     options: config.options,
@@ -245,13 +272,18 @@ export const extractTypeScriptApi = (
     )
   program.emit(
     undefined,
-    (filename, content) => declarations.set(filename, content),
+    (filename, content, _writeByteOrderMark, _onError, sourceFiles) =>
+      declarations.set(filename, {
+        content,
+        // The emitted tree already has inferred types filled in.
+        original: program.getSourceFile(sourceFiles?.[0]?.fileName ?? ''),
+      }),
     undefined,
     true,
   )
 
   const result: ApiDeclaration[] = []
-  for (const [filename, content] of declarations) {
+  for (const [filename, { content, original }] of declarations) {
     if (!filename.endsWith('.d.ts')) continue
     const source = ts.createSourceFile(
       filename,
@@ -260,23 +292,29 @@ export const extractTypeScriptApi = (
       true,
       ts.ScriptKind.TS,
     )
+    const byName = new Map<string, ApiDeclaration[]>()
     for (const node of source.statements) {
       if (!isExported(node)) continue
       const name = declarationName(node)
       if (name === undefined) continue
       const kind = declarationKind(node)
-      result.push({
+      const group = byName.get(name) ?? []
+      byName.set(name, group)
+      group.push({
         name,
         kind,
         module: path.basename(filename, '.d.ts'),
         description: descriptionFor(node, `${kind} ${name}.`),
-        signature: declarationSignature(node, source),
+        signature: declarationSignature(
+          node,
+          source,
+          hasExplicitReturnType(original, name),
+        ),
       })
     }
+    result.push(...[...byName.values()].map(mergeDeclarations))
   }
-  return mergeCompanionTypes(result).toSorted((left, right) =>
-    left.name.localeCompare(right.name),
-  )
+  return result.toSorted((left, right) => left.name.localeCompare(right.name))
 }
 
 /** Extract object-like properties for Effectpress' inline AutoTypeTable component. */
@@ -385,12 +423,14 @@ export const generateTypeScriptApiFiles = (
   const title = options.title ?? 'TypeScript API'
   const description =
     options.description ?? 'Generated TypeScript API reference.'
-  const seen = new Map<string, number>()
+  const seen = new Set<string>()
   const pages = declarations.map((declaration, index) => {
     const base = slugify(declaration.name)
-    const count = (seen.get(base) ?? 0) + 1
-    seen.set(base, count)
-    const slug = count === 1 ? base : `${base}-${slugify(declaration.module)}`
+    const qualified = `${base}-${slugify(declaration.module)}`
+    let slug = seen.has(base) ? qualified : base
+    for (let suffix = 2; seen.has(slug); suffix += 1)
+      slug = `${qualified}-${String(suffix)}`
+    seen.add(slug)
     return { declaration, slug, file: pageFor(declaration, slug, index + 2) }
   })
   const baseUrl = options.baseUrl?.replace(/\/+$/u, '') ?? ''

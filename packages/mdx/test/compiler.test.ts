@@ -363,4 +363,15 @@ const program = Effect.succeed(1)
 
     expect(page.plainText).toContain('<include>./missing.mdx</include>')
   })
+
+  it('falls back to Shiki when a custom highlighter fails', async () => {
+    const page = await compile(
+      '# Page\n\n```ts twoslash\nconst value: Missing = 1\n```\n',
+      {
+        filePath: 'fallback.md',
+        highlightCode: () => Promise.reject(new Error('Unresolved type')),
+      },
+    )
+    expect(JSON.stringify(page)).toContain('data-line=')
+  })
 })

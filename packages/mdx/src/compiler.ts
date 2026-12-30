@@ -484,14 +484,16 @@ const normalizeCodeBlock = async (
   const tab = codeMetaValue(meta, 'tab')
   if (options.highlight !== false) {
     try {
-      const custom = await options.highlightCode?.({
-        value,
-        language: language ?? 'text',
-        ...(meta === undefined ? {} : { meta }),
-        ...(options.filePath === undefined
-          ? {}
-          : { filePath: options.filePath }),
-      })
+      const custom = await Promise.resolve(
+        options.highlightCode?.({
+          value,
+          language: language ?? 'text',
+          ...(meta === undefined ? {} : { meta }),
+          ...(options.filePath === undefined
+            ? {}
+            : { filePath: options.filePath }),
+        }),
+      ).catch(() => undefined)
       highlightedHtml = withCodeLineNumbers(
         custom ??
           (await codeToHtml(value, {
