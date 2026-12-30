@@ -109,6 +109,13 @@ const indent = (value: string, prefix: string): string =>
     .map(line => (line.length === 0 ? line : `${prefix}${line}`))
     .join('\n')
 
+/** Blank lines keep their marker, since an unquoted one would end the quote. */
+const quote = (value: string): string =>
+  value
+    .split('\n')
+    .map(line => (line.length === 0 ? '>' : `> ${line}`))
+    .join('\n')
+
 const tableRow = (row: TableRow, options: MarkdownSerializeOptions): string =>
   `| ${row.cells
     .map(cell =>
@@ -150,7 +157,7 @@ const renderComponent = (
   if (component.name === 'Callout' || component.name === 'Note') {
     const kind = (component.attributes.type ?? 'NOTE').toUpperCase()
     const header = `> [!${kind}]${title === undefined ? '' : ` ${title}`}`
-    return body.length === 0 ? header : `${header}\n${indent(body, '> ')}`
+    return body.length === 0 ? header : `${header}\n${quote(body)}`
   }
 
   if (component.name === 'Card' && title !== undefined) {
@@ -222,7 +229,7 @@ const renderBlock = (
         })
         .join('\n')
     case 'Blockquote':
-      return indent(renderBlocks(block.blocks, options), '> ')
+      return quote(renderBlocks(block.blocks, options))
     case 'ThematicBreak':
       return '---'
     case 'Table': {

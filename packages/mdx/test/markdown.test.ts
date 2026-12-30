@@ -135,4 +135,27 @@ effectpress foldkit effect
       '- `env.ts`\n\n  Read [the guide](/guide).',
     )
   })
+
+  it('keeps paragraphs of one quote or callout together', async () => {
+    const page = await compile(
+      `# Title
+
+> First.
+>
+> Second.
+
+<Callout type="tip">
+
+Third.
+
+Fourth.
+
+</Callout>
+`,
+    )
+
+    const markdown = documentToMarkdown(page.document)
+    expect(markdown).toContain('> First.\n>\n> Second.')
+    expect(markdown).toContain('> [!TIP]\n> Third.\n>\n> Fourth.')
+  })
 })
