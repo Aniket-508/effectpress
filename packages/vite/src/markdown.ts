@@ -46,15 +46,16 @@ const pageMarkdownFrontmatter = (
           metadata.url.replace(/^\//u, ''),
           `${site.baseUrl.replace(/\/+$/u, '')}/`,
         ).toString()
+  const contentLocale = metadata.sourceLocale ?? metadata.locale
   const lines = [
     `url: ${yamlScalar(url)}`,
     `title: ${yamlScalar(metadata.frontmatter.title)}`,
     ...(metadata.frontmatter.description === undefined
       ? []
       : [`description: ${yamlScalar(metadata.frontmatter.description)}`]),
-    ...(metadata.locale === undefined
+    ...(contentLocale === undefined
       ? []
-      : [`locale: ${yamlScalar(metadata.locale)}`]),
+      : [`locale: ${yamlScalar(contentLocale)}`]),
     ...(options.breadcrumbs === undefined || options.breadcrumbs.length === 0
       ? []
       : [`breadcrumbs: ${yamlSequence(options.breadcrumbs)}`]),
