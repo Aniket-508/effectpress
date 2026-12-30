@@ -22,8 +22,10 @@ view of pages grouped by top-level navigation section), and `get_site_info`.
 Set `EFFECTPRESS_MCP_MANIFEST_PATH` when the manifest is not served at
 `/agent-readability.json`.
 
-This package is private to the Effectpress monorepo. `ai.mcp` discovery can point
-at a separately deployed Streamable HTTP implementation.
+`createMcpHandler` serves the same tools over Streamable HTTP. Mount it at the
+route configured in `ai.mcp`.
+
+This package is private to the Effectpress monorepo.
 
 ## Documentation
 

@@ -239,10 +239,9 @@ const mcpUrl = (config: ResolvedEffectpressConfig): string =>
   absolute(config, config.ai.mcp.route)
 
 const mcpTools = [
-  ['list_pages', 'List all documentation pages with titles and URLs.'],
+  ['search_docs', 'Search the documentation with ranked full-text search.'],
   ['get_page', 'Get a documentation page as Markdown.'],
-  ['search_pages', 'Search page titles and descriptions.'],
-  ['get_navigation', 'Get the documentation navigation structure.'],
+  ['list_sections', 'List documentation sections and their pages.'],
   ['get_site_info', 'Get site metadata and available tools.'],
 ] as const
 
