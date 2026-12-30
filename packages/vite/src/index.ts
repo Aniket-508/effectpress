@@ -776,7 +776,7 @@ const makeLlmsFull = (
         config.site.baseUrl === undefined
           ? page.metadata.url
           : absoluteUrl(config.site.baseUrl, page.metadata.url)
-      return `Source: ${source}\n\n${makePageMarkdown(config.site, page, views).trim()}`
+      return `Source: ${source}\n\n${makePageMarkdown(config.site, page, views, source).trim()}`
     }),
   ]
     .filter((value): value is string => value !== undefined)

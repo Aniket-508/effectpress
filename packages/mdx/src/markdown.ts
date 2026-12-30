@@ -10,6 +10,8 @@ import type {
 export interface MarkdownSerializeOptions {
   /** Production origin used to make root-relative links agent-friendly. */
   readonly baseUrl?: string
+  /** Page URL prepended to `#fragment` links when pages are concatenated. */
+  readonly fragmentBase?: string | undefined
   /**
    * Renders a component that has no Markdown children, so output produced by
    * its view is exported too. Return `undefined` when no view is available.
@@ -37,7 +39,12 @@ const renderChildless = (
     : `<!-- ${component.name}: no static content available for Markdown export -->`
 }
 
-const resolveUrl = (value: string, baseUrl?: string): string => {
+const resolveUrl = (
+  value: string,
+  { baseUrl, fragmentBase }: MarkdownSerializeOptions,
+): string => {
+  if (fragmentBase !== undefined && value.startsWith('#'))
+    return `${fragmentBase}${value}`
   if (baseUrl === undefined || !value.startsWith('/')) return value
   return new URL(
     value.replace(/^\//u, ''),
@@ -75,14 +82,14 @@ const renderInline = (
         inline.title === undefined
           ? ''
           : ` \"${inline.title.replaceAll('"', '\\"')}\"`
-      return `[${renderInlines(inline.content, options)}](${resolveUrl(inline.url, options.baseUrl)}${title})`
+      return `[${renderInlines(inline.content, options)}](${resolveUrl(inline.url, options)}${title})`
     }
     case 'Image': {
       const title =
         inline.title === undefined
           ? ''
           : ` \"${inline.title.replaceAll('"', '\\"')}\"`
-      return `![${inline.alt}](${resolveUrl(inline.url, options.baseUrl)}${title})`
+      return `![${inline.alt}](${resolveUrl(inline.url, options)}${title})`
     }
     case 'InlineComponent': {
       const content = renderInlines(inline.content, options)
@@ -144,7 +151,7 @@ const renderComponent = (
     const heading =
       href === undefined
         ? `### ${title}`
-        : `### [${title}](${resolveUrl(href, options.baseUrl)})`
+        : `### [${title}](${resolveUrl(href, options)})`
     return body.length === 0 ? heading : `${heading}\n\n${body}`
   }
 

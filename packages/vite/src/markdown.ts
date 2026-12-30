@@ -74,10 +74,15 @@ export const makePageMarkdown = (
   site: SiteConfig,
   { metadata, compiled }: MarkdownPage,
   views: ComponentViews = {},
+  fragmentBase?: string,
 ): string => {
   const body = documentToMarkdown(withoutLeadingTitle(compiled), {
     ...(site.baseUrl === undefined ? {} : { baseUrl: site.baseUrl }),
-    renderComponent: componentMarkdownRenderer(compiled, views, site.baseUrl),
+    fragmentBase,
+    renderComponent: componentMarkdownRenderer(compiled, views, {
+      baseUrl: site.baseUrl,
+      fragmentBase,
+    }),
   }).trim()
   return `${[
     `# ${metadata.frontmatter.title}`,

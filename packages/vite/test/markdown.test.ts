@@ -172,4 +172,30 @@ Status: <Status /> today.
       }),
     ).toContain('```\n{\n  "name": "Ada"\n}\n```')
   })
+
+  it('points fragment links at their page when pages are concatenated', async () => {
+    const compiled = await compile(
+      '# Title\n\n<InlineTOC />\n\n[Jump](#usage)\n\n## Usage\n',
+      { highlight: false },
+    )
+    const page = {
+      metadata: {
+        id: 'title.mdx',
+        slug: 'title',
+        url: '/docs/title',
+        file: 'content/docs/title.mdx',
+        frontmatter: compiled.frontmatter,
+        toc: compiled.toc,
+        plainText: compiled.plainText,
+      },
+      compiled,
+    }
+    const site = { title: 'Effectpress', baseUrl: 'https://example.com' }
+    const source = 'https://example.com/docs/title'
+
+    const corpus = makePageMarkdown(site, page, {}, source)
+    expect(corpus).toContain(`[Usage](${source}#usage)`)
+    expect(corpus).toContain(`[Jump](${source}#usage)`)
+    expect(makePageMarkdown(site, page)).toContain('[Usage](#usage)')
+  })
 })

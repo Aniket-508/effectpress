@@ -50,23 +50,31 @@ const textareasToCode = (node: HtmlNode): void => {
   node.children?.forEach(textareasToCode)
 }
 
+interface LinkBases {
+  readonly baseUrl?: string | undefined
+  readonly fragmentBase?: string | undefined
+}
+
 const absoluteLinks =
-  (baseUrl: string) =>
+  (bases: LinkBases) =>
   (node: HtmlNode): void => {
+    const { baseUrl, fragmentBase } = bases
     for (const name of ['href', 'src']) {
       const value = node.properties?.[name]
-      if (typeof value === 'string' && /^\/(?!\/)/u.test(value))
+      if (typeof value !== 'string') continue
+      if (fragmentBase !== undefined && value.startsWith('#'))
+        node.properties![name] = `${fragmentBase}${value}`
+      else if (baseUrl !== undefined && /^\/(?!\/)/u.test(value))
         node.properties![name] = `${baseUrl.replace(/\/+$/u, '')}${value}`
     }
-    node.children?.forEach(absoluteLinks(baseUrl))
+    node.children?.forEach(absoluteLinks(bases))
   }
 
 const htmlToMarkdown = unified()
   .use(rehypeParse, { fragment: true })
   .use(() => (tree, file) => {
     textareasToCode(tree as HtmlNode)
-    if (typeof file.data.baseUrl === 'string')
-      absoluteLinks(file.data.baseUrl)(tree as HtmlNode)
+    absoluteLinks(file.data as LinkBases)(tree as HtmlNode)
   })
   .use(rehypeRemark)
   .use(remarkGfm)
@@ -108,7 +116,7 @@ const islandOccurrences = (
 export const componentMarkdownRenderer = (
   page: CompiledPage,
   { components, islands }: ComponentViews,
-  baseUrl?: string,
+  bases: LinkBases = {},
 ): ((component: BlockComponent | InlineComponent) => string) => {
   const occurrences = islandOccurrences(page.document.blocks)
   return component => {
@@ -136,7 +144,7 @@ export const componentMarkdownRenderer = (
       ),
     )
     return String(
-      htmlToMarkdown.processSync({ value: html, data: { baseUrl } }),
+      htmlToMarkdown.processSync({ value: html, data: { ...bases } }),
     ).trim()
   }
 }
