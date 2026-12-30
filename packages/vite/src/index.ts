@@ -732,13 +732,22 @@ const prepareIndexHtml = (
   return `${result.slice(0, insertAt)}\n    ${cleaned.join('\n    ')}${result.slice(insertAt)}`
 }
 
+/** Landing copy comes from site config, so it is always in the default locale. */
 const landingProvenance = (
   config: ResolvedEffectpressConfig,
   url: string,
-  locale: string | undefined,
   version: string | undefined,
 ): LandingProvenance | undefined =>
-  config.llmsFrontmatter ? { url, locale, version } : undefined
+  config.llmsFrontmatter
+    ? {
+        url:
+          url === '/'
+            ? localeHomePath(config.i18n, config.i18n.defaultLocale)
+            : url,
+        locale: config.i18n.defaultLocale,
+        version,
+      }
+    : undefined
 
 /** Resolves the provenance options (see issue #5) for one page's `.md` export. */
 const markdownOptionsFor = (
@@ -1374,13 +1383,7 @@ export const effectpress = (options: EffectpressPluginOptions): Plugin => {
                 pages[0]?.metadata.url ??
                 config.basePath,
               config.landing,
-              landingProvenance(
-                config,
-                pageUrl,
-                landingLocale ??
-                  (config.i18n.enabled ? config.i18n.defaultLocale : undefined),
-                resolvedLlmsVersion,
-              ),
+              landingProvenance(config, pageUrl, resolvedLlmsVersion),
             )
           : page === undefined
             ? undefined
@@ -1839,12 +1842,7 @@ export const effectpress = (options: EffectpressPluginOptions): Plugin => {
                 pages[0]?.metadata.url ??
                 localizedPathname(config.i18n, locale, config.basePath),
               config.landing,
-              landingProvenance(
-                config,
-                landingUrl,
-                config.i18n.enabled ? locale : undefined,
-                resolvedLlmsVersion,
-              ),
+              landingProvenance(config, landingUrl, resolvedLlmsVersion),
             ),
           })
         }
@@ -1860,12 +1858,7 @@ export const effectpress = (options: EffectpressPluginOptions): Plugin => {
                 config.basePath,
               ),
               config.landing,
-              landingProvenance(
-                config,
-                '/',
-                config.i18n.defaultLocale,
-                resolvedLlmsVersion,
-              ),
+              landingProvenance(config, '/', resolvedLlmsVersion),
             ),
           })
         }
