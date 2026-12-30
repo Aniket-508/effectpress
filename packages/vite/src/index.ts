@@ -1652,6 +1652,7 @@ export const effectpress = (options: EffectpressPluginOptions): Plugin => {
       }
       compiledCache.delete(`${context.file}:highlight`)
       compiledCache.delete(`${context.file}:plain`)
+      lastModifiedCache.delete(context.file)
       const virtualModule = context.server.moduleGraph.getModuleById(
         resolvedVirtualModuleId,
       )
