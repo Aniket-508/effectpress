@@ -14,6 +14,8 @@ pnpm add -D @effectpress/typescript
 pnpm effectpress-typescript reference.ts content/docs/en/typescript /en/docs/typescript
 ```
 
+Pass several entry files as a comma-separated list to combine them into one reference.
+
 The package also exports declaration extraction, type-table generation, and TypeScript-to-JavaScript transformation utilities.
 
 ## Documentation

@@ -6,12 +6,12 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "tsc --noEmit && vite build",
+    "build": "tsc --noEmit && pnpm generate:typescript && vite build",
     "typecheck": "tsc --noEmit",
     "check": "effectpress check --locales en,es --fallback-locale en",
     "generate:api": "effectpress-openapi openapi.yaml content/docs/en/api /en/docs/api",
     "generate:events": "effectpress-asyncapi asyncapi.yaml content/docs/en/events /en/docs/events",
-    "generate:typescript": "effectpress-typescript reference.ts content/docs/en/typescript /en/docs/typescript",
+    "generate:typescript": "node ../../packages/typescript/dist/bin.js ../../packages/core/src/seo.ts,../../packages/core/src/navigation.ts,../../packages/effectpress/src/index.ts content/docs/en/typescript /en/docs/typescript && prettier --write content/docs/en/typescript",
     "generate:python": "effectpress-python reference.py content/docs/en/python /en/docs/python",
     "export:epub": "effectpress-epub content/docs/en dist/effectpress.epub Effectpress urn:effectpress:documentation",
     "test": "vitest run --passWithNoTests"
@@ -39,6 +39,7 @@
     "@effectpress/typescript": "workspace:*",
     "@effectpress/vite": "workspace:*",
     "@types/node": "26.1.1",
+    "effectpress-core": "workspace:*",
     "typescript": "6.0.3",
     "vite": "^8.0.16",
     "vitest": "^4.1.9"

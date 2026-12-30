@@ -1,0 +1,64 @@
+---
+title: 'EffectpressConfig'
+description: 'The author-facing site configuration accepted by `defineConfig`.'
+order: 11
+tags:
+  - TypeScript
+  - 'Interface'
+---
+
+# EffectpressConfig
+
+The author-facing site configuration accepted by `defineConfig`.
+
+**Interface** · `config`
+
+```ts twoslash
+/** The author-facing site configuration accepted by `defineConfig`. */
+export interface EffectpressConfig {
+  readonly site: SiteConfig
+  readonly seo?: SeoConfig
+  readonly i18n?: I18nConfig
+  readonly content?: {
+    readonly dir?: string
+    readonly sources?: ReadonlyArray<ContentAdapter>
+    readonly lastModified?: 'git' | 'filesystem' | false
+  }
+  readonly basePath?: string
+  readonly layout?: {
+    readonly preset?: LayoutPreset
+  }
+  readonly landing?: LandingConfig
+  readonly banner?: BannerConfig
+  readonly feedback?: FeedbackConfig
+  readonly llms?:
+    | boolean
+    | {
+        readonly enabled?: boolean
+        /** Emit provenance frontmatter in `.md` output and version/date corpus headers. Default: `true`. */
+        readonly frontmatter?: boolean
+        /** Version stamped into `.md` frontmatter and `llms.txt`/`llms-full.txt` headers. Default: the site's `package.json` version. */
+        readonly version?: string
+      }
+  readonly markdown?: boolean
+  readonly sitemap?: boolean
+  readonly rss?:
+    | boolean
+    | {
+        readonly path?: string
+        readonly title?: string
+        readonly description?: string
+      }
+  readonly og?: boolean | OgImageConfig
+  readonly prerender?: boolean
+  readonly search?: {
+    readonly staticIndex?: boolean
+  }
+  /** Optional embedded assistant backed by a server-side endpoint. */
+  readonly ai?:
+    | false
+    | {
+        readonly endpoint?: string
+      }
+}
+```

@@ -52,3 +52,11 @@ landing defaults, and the active layout preset.
 Configuration decoding reports the field path and expected value before the
 application starts. Invalid locale, URL, layout, or content settings cannot
 silently reach production.
+
+## Full reference
+
+This page covers the settings authors reach for most often. The generated
+[`EffectpressConfig`](/en/docs/typescript/effectpress-config) and
+[`ResolvedEffectpressConfig`](/en/docs/typescript/resolved-effectpress-config)
+pages list every field and its type. They are rebuilt from the source on every
+docs build.

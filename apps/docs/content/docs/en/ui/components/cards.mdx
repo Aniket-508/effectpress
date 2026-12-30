@@ -27,7 +27,13 @@ text links in surrounding prose so the page remains useful outside the visual UI
 
 ## Properties
 
-`Card` accepts `title`, `description`, `href`, and an optional Lucide `icon`.
+| Property      | Type     | Default | Description                                     |
+| ------------- | -------- | ------- | ----------------------------------------------- |
+| `title`       | `string` | —       | Card heading.                                   |
+| `description` | `string` | —       | Supporting text.                                |
+| `href`        | `string` | —       | Destination. Without it the card is not a link. |
+| `icon`        | `string` | —       | Lucide icon name.                               |
+
 Applications can replace an icon name through `site.icons` with a project-owned
 SVG.
 
