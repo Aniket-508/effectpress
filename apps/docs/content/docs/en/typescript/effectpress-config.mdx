@@ -31,7 +31,15 @@ export interface EffectpressConfig {
   readonly landing?: LandingConfig
   readonly banner?: BannerConfig
   readonly feedback?: FeedbackConfig
-  readonly llms?: boolean
+  readonly llms?:
+    | boolean
+    | {
+        readonly enabled?: boolean
+        /** Emit provenance frontmatter in `.md` output and version/date corpus headers. Default: `true`. */
+        readonly frontmatter?: boolean
+        /** Version stamped into `.md` frontmatter and `llms.txt`/`llms-full.txt` headers. Default: the site's `package.json` version. */
+        readonly version?: string
+      }
   readonly markdown?: boolean
   readonly sitemap?: boolean
   readonly rss?:
