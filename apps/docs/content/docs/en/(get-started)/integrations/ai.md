@@ -84,6 +84,29 @@ returns an async iterable of `delta` events followed by one `done` event.
 Providers without it, and endpoints that return plain JSON, still work: the
 answer appears when it is complete.
 
+## Agent-readable Markdown
+
+The same content is published as `.md` routes and through `Accept:
+text/markdown`. Effectpress preserves the meaning of built-in MDX components when
+it downlevels them for agents. Configure `ai.markdownComponents` when a custom
+component needs a project-specific plain-Markdown representation:
+
+```ts
+export default defineConfig({
+  site: { title: 'Acme Docs' },
+  ai: {
+    endpoint: '/api/ai',
+    markdownComponents: {
+      Plan: ({ attributes, children }) =>
+        `### ${attributes.name ?? 'Plan'}\n\n${children}`,
+    },
+  },
+})
+```
+
+Ask AI is optional; WebMCP, discovery manifests, Agent Skills, and content-use
+signals are documented under [Agent readability](/en/docs/core/agent-readability).
+
 ## Security
 
 Never configure provider credentials in the browser client. Apply normal rate

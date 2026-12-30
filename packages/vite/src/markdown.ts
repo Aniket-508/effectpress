@@ -34,6 +34,17 @@ export interface PageMarkdownOptions extends ComponentViews {
   readonly breadcrumbs?: ReadonlyArray<string>
   /** Product version stamped into the frontmatter block. */
   readonly version?: string
+  /** Custom Markdown output per component name, given its attributes and children. */
+  readonly serializers?: Readonly<
+    Record<
+      string,
+      (input: {
+        readonly attributes: Readonly<Record<string, string>>
+        readonly children: string
+        readonly frontmatter: Readonly<Record<string, unknown>>
+      }) => string | null
+    >
+  >
 }
 
 const yamlScalar = (value: string): string => JSON.stringify(value)
@@ -131,6 +142,10 @@ export const makePageMarkdown = (
       baseUrl: site.baseUrl,
       fragmentBase: options.fragmentBase,
     }),
+    ...(options.serializers === undefined
+      ? {}
+      : { components: options.serializers }),
+    frontmatter: metadata.frontmatter,
   }).trim()
   const page = `${[
     `# ${metadata.frontmatter.title}`,

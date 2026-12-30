@@ -14,10 +14,19 @@ pnpm add effectpress-core effect
 import { defineConfig } from 'effectpress-core'
 
 export default defineConfig({
-  site: { title: 'My docs' },
+  site: { title: 'My docs', baseUrl: 'https://docs.example.com' },
   content: { dir: 'content/docs' },
+  seo: {
+    contentSignals: { aiTrain: false },
+  },
+  redirects: [{ from: '/old', to: '/docs/new' }],
 })
 ```
+
+Configuration covers agent-readable outputs, WebMCP, MCP discovery, Agent
+Skills, Web Bot Auth, redirects, SEO, locales, content sources, and UI layout.
+Page feedback is visible by default; configure `feedback.endpoint` for
+submission or use `feedback: false` to opt out.
 
 ## Documentation
 

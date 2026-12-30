@@ -135,7 +135,7 @@ describe('create-effectpress', () => {
     ).resolves.toBeDefined()
     await expect(
       fs.readFile(path.join(result.directory, 'public/favicon.svg'), 'utf8'),
-    ).resolves.toContain('M148.656 50.395')
+    ).resolves.toContain('effectpress-icon-gradient')
     await expect(
       fs.stat(path.join(result.directory, 'public/fonts')),
     ).rejects.toMatchObject({ code: 'ENOENT' })

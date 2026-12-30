@@ -1,7 +1,7 @@
 ---
 title: 'ResolvedSeoConfig'
 description: 'Interface ResolvedSeoConfig.'
-order: 52
+order: 56
 tags:
   - TypeScript
   - 'Interface'
@@ -21,9 +21,18 @@ export interface ResolvedSeoConfig {
   readonly twitterSite?: string
   readonly twitterCreator?: string
   readonly robots: {
+    readonly enabled: boolean
     readonly index: boolean
     readonly follow: boolean
   }
+  readonly contentSignals:
+    | false
+    | {
+        readonly search: boolean
+        readonly aiInput: boolean
+        readonly aiTrain: boolean
+      }
+  readonly agentReadability: boolean
   readonly jsonLd: boolean
 }
 ```

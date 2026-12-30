@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="./apps/docs/public/favicon.svg" alt="Effectpress" width="96" height="96">
+  <img src="./apps/docs/public/favicon.svg" alt="Effectpress" width="80" height="80">
 </p>
 
 <h1 align="center">Effectpress</h1>

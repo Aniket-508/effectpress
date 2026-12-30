@@ -12,12 +12,15 @@ pnpm add -D @effectpress/cli
 
 ```bash
 pnpm effectpress check
+pnpm effectpress audit --json
+pnpm effectpress eval --endpoint "$EFFECTPRESS_AI_ENDPOINT" --output docs-eval.md
 pnpm effectpress add callout tabs
 pnpm effectpress tree
 pnpm effectpress preview
 ```
 
-The command implementations are also exported for programmatic use.
+The command implementations, including `audit`, `eval_`, and
+`formatEvalReport`, are also exported for programmatic use.
 
 ## Documentation
 

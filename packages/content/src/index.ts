@@ -117,3 +117,5 @@ export const decodeContentFile = S.decodeUnknownSync(ContentFile)
 
 export { notion } from './notion.js'
 export type { NotionClientLike, NotionOptions } from './notion.js'
+export { githubReleases } from './github-releases.js'
+export type { GitHubReleasesOptions } from './github-releases.js'

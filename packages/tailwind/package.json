@@ -1,7 +1,7 @@
 {
   "name": "@effectpress/tailwind",
   "version": "0.0.0",
-  "description": "Effectpress theme tokens, component styles, Inter, JetBrains Mono, and KaTeX CSS.",
+  "description": "Tailwind CSS utilities for Effectpress UI.",
   "license": "MIT",
   "repository": {
     "type": "git",
@@ -9,23 +9,42 @@
     "directory": "packages/tailwind"
   },
   "type": "module",
-  "sideEffects": [
-    "*.css"
-  ],
   "files": [
-    "preset.css",
-    "theme.css"
+    "dist"
   ],
   "exports": {
-    "./preset.css": "./preset.css",
-    "./theme.css": "./theme.css"
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./typography": {
+      "types": "./dist/typography/index.d.ts",
+      "import": "./dist/typography/index.js"
+    },
+    "./package.json": "./package.json"
   },
   "publishConfig": {
     "access": "public"
   },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run --passWithNoTests"
+  },
   "dependencies": {
-    "@fontsource-variable/inter": "^5.3.0",
-    "@fontsource-variable/jetbrains-mono": "^5.3.0",
-    "katex": "^0.16.22"
+    "@fastify/deepmerge": "^3.2.1",
+    "postcss-selector-parser": "^7.1.5"
+  },
+  "devDependencies": {
+    "@types/node": "^26.2.0",
+    "tailwindcss": "^4.3.3"
+  },
+  "peerDependencies": {
+    "tailwindcss": "^4.0.0"
+  },
+  "peerDependenciesMeta": {
+    "tailwindcss": {
+      "optional": true
+    }
   }
 }

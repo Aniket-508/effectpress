@@ -346,8 +346,13 @@ const renderRouteBody = (
           : { footer: config.landing.footer }),
         ...(config.banner === undefined ? {} : { banner: config.banner }),
         bannerDismissed: false,
-        ...(config.feedback === undefined ? {} : { feedback: config.feedback }),
+        feedback: config.feedback,
         feedbackStatus: 'idle',
+        feedbackOpinion: 'none',
+        feedbackMessage: '',
+        feedbackSubmissionUrl: '',
+        copiedText: '',
+        mcp: config.ai.mcp,
         ...(config.ai.enabled
           ? {
               ai: {
@@ -371,10 +376,16 @@ const renderRouteBody = (
           selectToc: () => staticMessage,
           selectTheme: () => staticMessage,
           copyMarkdown: staticMessage,
+          copyText: () => staticMessage,
+          exportPdf: staticMessage,
+          exportEpub: staticMessage,
           dismissBanner: staticMessage,
           openImage: () => staticMessage,
           closeImage: staticMessage,
-          submitFeedback: () => staticMessage,
+          selectFeedback: () => staticMessage,
+          updateFeedbackMessage: () => staticMessage,
+          submitFeedback: staticMessage,
+          resetFeedback: staticMessage,
           ...(config.ai.enabled
             ? {
                 openAi: staticMessage,

@@ -6,6 +6,7 @@ import {
   formatSeoTitle,
   openGraphLocale,
   robotsContent,
+  robotsTxt,
   serializeJsonLd,
 } from '../src/seo.js'
 
@@ -22,6 +23,38 @@ describe('SEO metadata', () => {
       author: { type: 'Person', name: 'Ada', url: '/about' },
       publisher: { name: 'Example', url: 'https://example.com' },
     },
+  })
+
+  it('emits and can omit the Content-Signal declaration', () => {
+    const defaults = resolveConfig({ site: { title: 'Docs' } })
+    expect(robotsTxt(defaults.seo)).toContain(
+      'Content-Signal: search=yes, ai-input=yes, ai-train=yes',
+    )
+    const disabled = resolveConfig({
+      site: { title: 'Docs' },
+      seo: { contentSignals: false },
+    })
+    expect(robotsTxt(disabled.seo)).not.toContain('Content-Signal:')
+  })
+
+  it('announces the llms.txt corpus alongside the sitemap', () => {
+    const defaults = resolveConfig({ site: { title: 'Docs' } })
+    const withoutLlms = robotsTxt(
+      defaults.seo,
+      'https://docs.example.com/sitemap.xml',
+    )
+    expect(withoutLlms).not.toContain('llms.txt')
+    const withLlms = robotsTxt(
+      defaults.seo,
+      'https://docs.example.com/sitemap.xml',
+      'https://docs.example.com/llms.txt',
+    )
+    expect(withLlms).toContain(
+      '# Markdown corpus for LLM clients: https://docs.example.com/llms.txt',
+    )
+    expect(withLlms.indexOf('llms.txt')).toBeLessThan(
+      withLlms.indexOf('Sitemap:'),
+    )
   })
 
   it('formats titles, locales, and crawler directives', () => {

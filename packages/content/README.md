@@ -18,6 +18,20 @@ export const source = defineContentAdapter('example', async () => [
 ])
 ```
 
+Load GitHub Releases as changelog pages with the built-in adapter:
+
+```ts
+import { githubReleases } from '@effectpress/content'
+
+export const releases = githubReleases({
+  owner: 'acme',
+  repo: 'sdk',
+  baseDir: 'changelog',
+})
+```
+
+Private repositories read `GITHUB_TOKEN` unless `token` is passed explicitly.
+
 ## Documentation
 
 [Read the Effectpress documentation](https://effectpress.vercel.app/en/docs/core/content-sources).

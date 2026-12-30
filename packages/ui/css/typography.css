@@ -1,0 +1,256 @@
+/*
+ * Effectpress prose typography.
+ *
+ * Prebuilt counterpart to @effectpress/tailwind/typography for applications that
+ * do not compile Tailwind CSS. The scale and low-specificity selectors match
+ * the package plugin so component classes can override prose defaults cleanly.
+ */
+
+.fd-prose {
+  --tw-prose-size: 1;
+  --tw-prose-body: color-mix(in oklab, var(--fd-foreground) 90%, transparent);
+  --tw-prose-headings: var(--fd-foreground);
+  --tw-prose-links: var(--fd-foreground);
+  --tw-prose-bold: var(--fd-foreground);
+  --tw-prose-muted: var(--fd-muted-foreground);
+  --tw-prose-border: var(--fd-border);
+  min-width: 0;
+  color: var(--tw-prose-body);
+  font-size: calc(1rem * var(--tw-prose-size));
+  font-weight: 400;
+  line-height: 1.75;
+}
+
+.fd-prose.fd-prose-sm {
+  --tw-prose-size: 0.875;
+}
+
+.fd-prose.fd-prose-sm
+  :where(
+    dt,
+    strong,
+    blockquote,
+    h1,
+    h2,
+    h3,
+    h4,
+    kbd,
+    thead th,
+    a:not([data-card])
+  ) {
+  font-weight: 450;
+}
+
+.fd-prose :where(p, .fd-paragraph):not(:where(.not-fd-prose, .not-fd-prose *)) {
+  margin-top: 1.25em;
+  margin-bottom: 1.25em;
+  color: inherit;
+  line-height: inherit;
+}
+
+.fd-prose :where(strong):not(:where(.not-fd-prose, .not-fd-prose *)) {
+  color: var(--tw-prose-bold);
+  font-weight: 500;
+}
+
+.fd-prose
+  :where(.fd-heading, h1, h2, h3, h4, h5, h6):not(
+    :where(.not-fd-prose, .not-fd-prose *)
+  ) {
+  position: relative;
+  color: var(--tw-prose-headings);
+  font-weight: 600;
+  letter-spacing: 0;
+}
+
+.fd-prose :where(.fd-h1, h1):not(:where(.not-fd-prose, .not-fd-prose *)) {
+  margin-top: 0;
+  margin-bottom: 0.8889em;
+  font-size: 1.875em;
+  font-weight: 800;
+  line-height: 1.1111;
+}
+
+.fd-prose :where(.fd-h2, h2):not(:where(.not-fd-prose, .not-fd-prose *)) {
+  margin-top: 2em;
+  margin-bottom: 1em;
+  padding: 0;
+  font-size: 1.5em;
+  line-height: 1.3333;
+}
+
+.fd-prose :where(.fd-h3, h3):not(:where(.not-fd-prose, .not-fd-prose *)) {
+  margin-top: 1.6em;
+  margin-bottom: 0.6em;
+  font-size: 1.25em;
+  line-height: 1.6;
+}
+
+.fd-prose :where(.fd-h4, h4):not(:where(.not-fd-prose, .not-fd-prose *)) {
+  margin-top: 1.5em;
+  margin-bottom: 0.5em;
+  font-family: inherit;
+  font-size: 1em;
+  line-height: 1.5;
+}
+
+.fd-prose
+  :where(.fd-h5, .fd-h6, h5, h6):not(:where(.not-fd-prose, .not-fd-prose *)) {
+  margin-top: 1.5em;
+  margin-bottom: 0.5em;
+  font-family: inherit;
+  font-size: 0.875em;
+  line-height: 1.5;
+}
+
+.fd-prose
+  :where(a:not([data-card]), .fd-prose-link):not(
+    :where(.not-fd-prose, .not-fd-prose *)
+  ) {
+  color: var(--tw-prose-links);
+  font-weight: 500;
+  text-decoration: underline;
+  text-decoration-color: var(--fd-primary);
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 3.5px;
+  transition: opacity 150ms ease;
+}
+
+.fd-prose
+  :where(a:not([data-card]), .fd-prose-link):not(
+    :where(.not-fd-prose, .not-fd-prose *)
+  ):hover {
+  opacity: 0.8;
+}
+
+.fd-prose
+  :where(code, .fd-inline-code):not(
+    :where(pre code, .not-fd-prose, .not-fd-prose *)
+  ) {
+  padding: 0.1875rem;
+  border: 1px solid var(--tw-prose-border);
+  border-radius: 0.3125rem;
+  color: var(--fd-foreground);
+  background: var(--fd-muted);
+  font-family: var(--fd-font-mono);
+  font-size: calc(0.8125rem * var(--tw-prose-size));
+  font-weight: 400;
+}
+
+.fd-prose :where(.fd-list, ul, ol):not(:where(.not-fd-prose, .not-fd-prose *)) {
+  margin-top: 1.25em;
+  margin-bottom: 1.25em;
+}
+
+.fd-prose
+  :where(ul, .fd-list:not(.fd-list-ordered)):not(
+    :where(.not-fd-prose, .not-fd-prose *)
+  ) {
+  padding-inline-start: 1rem;
+  list-style-type: disc;
+}
+
+.fd-prose
+  :where(ol, .fd-list-ordered):not(:where(.not-fd-prose, .not-fd-prose *)) {
+  padding-inline-start: 1.625rem;
+  list-style-type: decimal;
+}
+
+.fd-prose :where(li):not(:where(.not-fd-prose, .not-fd-prose *)) {
+  margin-top: 0.5em;
+  margin-bottom: 0.5em;
+}
+
+.fd-prose :where(ol > li):not(:where(.not-fd-prose, .not-fd-prose *))::marker {
+  color: var(--tw-prose-muted);
+  font-weight: 400;
+}
+
+.fd-prose :where(ul > li):not(:where(.not-fd-prose, .not-fd-prose *))::marker {
+  color: var(--tw-prose-muted);
+}
+
+.fd-prose
+  :where(.fd-blockquote, blockquote):not(
+    :where(.not-fd-prose, .not-fd-prose *)
+  ) {
+  margin-top: 1.6em;
+  margin-bottom: 1.6em;
+  padding-inline-start: 1em;
+  border-inline-start: 0.25rem solid var(--tw-prose-border);
+  color: var(--fd-foreground);
+  font-weight: 500;
+  font-style: italic;
+  quotes: '\201c' '\201d' '\2018' '\2019';
+}
+
+.fd-prose
+  :where(.fd-blockquote, blockquote)
+  > :where(p, .fd-paragraph):first-of-type::before {
+  content: open-quote;
+}
+
+.fd-prose
+  :where(.fd-blockquote, blockquote)
+  > :where(p, .fd-paragraph):last-of-type::after {
+  content: close-quote;
+}
+
+.fd-prose :where(.fd-rule, hr):not(:where(.not-fd-prose, .not-fd-prose *)) {
+  margin-top: 3em;
+  margin-bottom: 3em;
+  border: 0;
+  border-top: 1px solid var(--tw-prose-border);
+}
+
+.fd-prose :where(.fd-table-wrap):not(:where(.not-fd-prose, .not-fd-prose *)) {
+  max-width: 100%;
+  margin-top: 2em;
+  margin-bottom: 2em;
+  overflow-x: auto;
+  border: 1px solid var(--tw-prose-border);
+  border-radius: 0.5rem;
+  background: var(--fd-card);
+}
+
+.fd-prose :where(.fd-table, table):not(:where(.not-fd-prose, .not-fd-prose *)) {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: 0.875em;
+  line-height: 1.7143;
+}
+
+.fd-prose :where(th, td):not(:where(.not-fd-prose, .not-fd-prose *)) {
+  padding: 0.625rem;
+  border-inline-start: 1px solid var(--tw-prose-border);
+  border-bottom: 1px solid var(--tw-prose-border);
+  text-align: start;
+  vertical-align: baseline;
+}
+
+.fd-prose :where(th:first-child, td:first-child) {
+  border-inline-start: 0;
+}
+
+.fd-prose :where(tbody tr:last-child td) {
+  border-bottom: 0;
+}
+
+.fd-prose :where(th):not(:where(.not-fd-prose, .not-fd-prose *)) {
+  color: var(--tw-prose-headings);
+  background: var(--fd-muted);
+  font-weight: 600;
+}
+
+.fd-prose > :where(:first-child) {
+  margin-top: 0;
+}
+
+.fd-prose > :where(:last-child) {
+  margin-bottom: 0;
+}
+
+.fd-prose :where(.fd-h2, h2, .fd-h3, h3, .fd-h4, h4) + * {
+  margin-top: 0;
+}

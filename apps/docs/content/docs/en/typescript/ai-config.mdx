@@ -1,0 +1,38 @@
+---
+title: 'AiConfig'
+description: 'Interface AiConfig.'
+order: 2
+tags:
+  - TypeScript
+  - 'Interface'
+---
+
+# AiConfig
+
+Interface AiConfig.
+
+**Interface** · `config`
+
+```ts twoslash
+export interface AiConfig {
+  readonly endpoint?: string
+  /** Plain-Markdown serializers for custom MDX components. */
+  readonly markdownComponents?: Readonly<
+    Record<
+      string,
+      (input: {
+        readonly attributes: Readonly<Record<string, string>>
+        readonly children: string
+        readonly frontmatter: Readonly<Record<string, unknown>>
+      }) => string | null
+    >
+  >
+  /** Register search_docs, get_page, and list_pages with browser model contexts. */
+  readonly webmcp?: boolean
+  /** Directory containing Agent Skills, relative to the project root. */
+  readonly skills?: string
+  /** Public JWKs published through the Web Bot Auth discovery endpoint. */
+  readonly webBotAuth?: WebBotAuthConfig
+  readonly mcp?: McpConfig
+}
+```

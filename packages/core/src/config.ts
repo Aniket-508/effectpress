@@ -28,6 +28,7 @@ export const UiTranslations = S.Struct({
   onThisPage: S.optionalKey(S.String),
   tableOfContents: S.optionalKey(S.String),
   copyPageMarkdown: S.optionalKey(S.String),
+  copyPage: S.optionalKey(S.String),
   loading: S.optionalKey(S.String),
   copiedMarkdown: S.optionalKey(S.String),
   tryCopyAgain: S.optionalKey(S.String),
@@ -41,6 +42,20 @@ export const UiTranslations = S.Struct({
   openInClaude: S.optionalKey(S.String),
   openInCursor: S.optionalKey(S.String),
   openInGrok: S.optionalKey(S.String),
+  openInV0: S.optionalKey(S.String),
+  openInPerplexity: S.optionalKey(S.String),
+  openInGemini: S.optionalKey(S.String),
+  editOnGitHub: S.optionalKey(S.String),
+  openInChat: S.optionalKey(S.String),
+  connectToMcp: S.optionalKey(S.String),
+  copyMcpServerUrl: S.optionalKey(S.String),
+  copyClaudeCodeCommand: S.optionalKey(S.String),
+  copyCodexCommand: S.optionalKey(S.String),
+  addToCursor: S.optionalKey(S.String),
+  addToVsCode: S.optionalKey(S.String),
+  exportPage: S.optionalKey(S.String),
+  exportToPdf: S.optionalKey(S.String),
+  exportToEpub: S.optionalKey(S.String),
   askAiAboutPage: S.optionalKey(S.String),
   askAi: S.optionalKey(S.String),
   closeAi: S.optionalKey(S.String),
@@ -63,6 +78,10 @@ export const UiTranslations = S.Struct({
   notHelpful: S.optionalKey(S.String),
   feedbackThanks: S.optionalKey(S.String),
   feedbackFailed: S.optionalKey(S.String),
+  feedbackPlaceholder: S.optionalKey(S.String),
+  feedbackSubmit: S.optionalKey(S.String),
+  feedbackSubmitAgain: S.optionalKey(S.String),
+  feedbackViewOnGitHub: S.optionalKey(S.String),
   builtWith: S.optionalKey(S.String),
   documentNotFound: S.optionalKey(S.String),
   loadingDocumentation: S.optionalKey(S.String),
@@ -106,6 +125,7 @@ export interface ResolvedUiTranslations {
   readonly onThisPage: string
   readonly tableOfContents: string
   readonly copyPageMarkdown: string
+  readonly copyPage: string
   readonly loading: string
   readonly copiedMarkdown: string
   readonly tryCopyAgain: string
@@ -119,6 +139,20 @@ export interface ResolvedUiTranslations {
   readonly openInClaude: string
   readonly openInCursor: string
   readonly openInGrok: string
+  readonly openInV0: string
+  readonly openInPerplexity: string
+  readonly openInGemini: string
+  readonly editOnGitHub: string
+  readonly openInChat: string
+  readonly connectToMcp: string
+  readonly copyMcpServerUrl: string
+  readonly copyClaudeCodeCommand: string
+  readonly copyCodexCommand: string
+  readonly addToCursor: string
+  readonly addToVsCode: string
+  readonly exportPage: string
+  readonly exportToPdf: string
+  readonly exportToEpub: string
   readonly askAiAboutPage: string
   readonly askAi: string
   readonly closeAi: string
@@ -141,6 +175,10 @@ export interface ResolvedUiTranslations {
   readonly notHelpful: string
   readonly feedbackThanks: string
   readonly feedbackFailed: string
+  readonly feedbackPlaceholder: string
+  readonly feedbackSubmit: string
+  readonly feedbackSubmitAgain: string
+  readonly feedbackViewOnGitHub: string
   readonly builtWith: string
   readonly documentNotFound: string
   readonly loadingDocumentation: string
@@ -182,20 +220,35 @@ export const defaultUiTranslations: ResolvedUiTranslations = {
   skipToContent: 'Skip to content',
   onThisPage: 'On this page',
   tableOfContents: 'Table of contents',
-  copyPageMarkdown: 'Copy page as Markdown',
+  copyPageMarkdown: 'Copy page',
+  copyPage: 'Copy page',
   loading: 'Loading…',
   copiedMarkdown: 'Copied Markdown',
   tryCopyAgain: 'Try Copy Again',
-  copyMarkdown: 'Copy Markdown',
+  copyMarkdown: 'Copy page',
   openPage: 'Open',
   openPageMenu: 'Open page options',
-  openInGitHub: 'Open in GitHub',
+  openInGitHub: 'Edit on GitHub',
   viewAsMarkdown: 'View as Markdown',
   openInSciraAi: 'Open in Scira AI',
   openInChatGPT: 'Open in ChatGPT',
   openInClaude: 'Open in Claude',
   openInCursor: 'Open in Cursor',
   openInGrok: 'Open in Grok',
+  openInV0: 'Open in v0',
+  openInPerplexity: 'Open in Perplexity',
+  openInGemini: 'Open in Gemini',
+  editOnGitHub: 'Edit on GitHub',
+  openInChat: 'Open in Chat',
+  connectToMcp: 'Connect to MCP',
+  copyMcpServerUrl: 'Copy server URL',
+  copyClaudeCodeCommand: 'Copy Claude Code command',
+  copyCodexCommand: 'Copy Codex command',
+  addToCursor: 'Add to Cursor',
+  addToVsCode: 'Add to VS Code',
+  exportPage: 'Export',
+  exportToPdf: 'Export to PDF',
+  exportToEpub: 'Export to EPUB',
   askAiAboutPage: 'Read {url} so I can ask questions about it.',
   askAi: 'Ask AI',
   closeAi: 'Close AI assistant',
@@ -213,11 +266,15 @@ export const defaultUiTranslations: ResolvedUiTranslations = {
   dismissBanner: 'Dismiss announcement',
   imagePreview: 'Image preview',
   closeImagePreview: 'Close image preview',
-  wasThisHelpful: 'Was this page helpful?',
-  helpful: 'Yes',
-  notHelpful: 'No',
-  feedbackThanks: 'Thanks for your feedback.',
+  wasThisHelpful: 'How is this guide?',
+  helpful: 'Good',
+  notHelpful: 'Bad',
+  feedbackThanks: 'Thank you for your feedback!',
   feedbackFailed: 'Feedback could not be sent. Please try again.',
+  feedbackPlaceholder: 'Leave your feedback…',
+  feedbackSubmit: 'Submit',
+  feedbackSubmitAgain: 'Submit again',
+  feedbackViewOnGitHub: 'View on GitHub',
   builtWith: 'Built with Effectpress and Foldkit.',
   documentNotFound: 'Document not found',
   loadingDocumentation: 'Loading documentation…',
@@ -306,10 +363,24 @@ export const SeoConfig = S.Struct({
   twitterCreator: S.optionalKey(S.String),
   robots: S.optionalKey(
     S.Struct({
+      enabled: S.optionalKey(S.Boolean),
       index: S.optionalKey(S.Boolean),
       follow: S.optionalKey(S.Boolean),
     }),
   ),
+  /** robots.txt Content-Signal declarations for search, inference, and training. */
+  contentSignals: S.optionalKey(
+    S.Union([
+      S.Boolean,
+      S.Struct({
+        search: S.optionalKey(S.Boolean),
+        aiInput: S.optionalKey(S.Boolean),
+        aiTrain: S.optionalKey(S.Boolean),
+      }),
+    ]),
+  ),
+  /** Emit agent-readability.json. Enabled by default. */
+  agentReadability: S.optionalKey(S.Boolean),
   jsonLd: S.optionalKey(S.Boolean),
 })
 export type SeoConfig = typeof SeoConfig.Type
@@ -321,10 +392,58 @@ export interface ResolvedSeoConfig {
   readonly twitterSite?: string
   readonly twitterCreator?: string
   readonly robots: {
+    readonly enabled: boolean
     readonly index: boolean
     readonly follow: boolean
   }
+  readonly contentSignals:
+    | false
+    | {
+        readonly search: boolean
+        readonly aiInput: boolean
+        readonly aiTrain: boolean
+      }
+  readonly agentReadability: boolean
   readonly jsonLd: boolean
+}
+
+export interface RedirectConfig {
+  readonly from: string
+  readonly to: string
+  readonly status?: 301 | 302 | 307 | 308
+}
+
+export interface WebBotAuthConfig {
+  readonly keys: ReadonlyArray<Readonly<Record<string, unknown>>>
+}
+
+export interface McpConfig {
+  readonly enabled?: boolean
+  readonly name?: string
+  readonly instructions?: string
+  readonly route?: string
+}
+
+export interface AiConfig {
+  readonly endpoint?: string
+  /** Plain-Markdown serializers for custom MDX components. */
+  readonly markdownComponents?: Readonly<
+    Record<
+      string,
+      (input: {
+        readonly attributes: Readonly<Record<string, string>>
+        readonly children: string
+        readonly frontmatter: Readonly<Record<string, unknown>>
+      }) => string | null
+    >
+  >
+  /** Register search_docs, get_page, and list_pages with browser model contexts. */
+  readonly webmcp?: boolean
+  /** Directory containing Agent Skills, relative to the project root. */
+  readonly skills?: string
+  /** Public JWKs published through the Web Bot Auth discovery endpoint. */
+  readonly webBotAuth?: WebBotAuthConfig
+  readonly mcp?: McpConfig
 }
 
 export const LayoutPreset = S.Literals(['docs', 'notebook', 'flux', 'glass'])
@@ -359,7 +478,7 @@ export const BannerConfig = S.Struct({
 export type BannerConfig = typeof BannerConfig.Type
 
 export const FeedbackConfig = S.Struct({
-  endpoint: S.String,
+  endpoint: S.optionalKey(S.String),
   prompt: S.optionalKey(S.String),
 })
 export type FeedbackConfig = typeof FeedbackConfig.Type
@@ -445,7 +564,7 @@ export interface EffectpressConfig {
   }
   readonly landing?: LandingConfig
   readonly banner?: BannerConfig
-  readonly feedback?: FeedbackConfig
+  readonly feedback?: false | FeedbackConfig
   readonly llms?:
     | boolean
     | {
@@ -470,7 +589,47 @@ export interface EffectpressConfig {
     readonly staticIndex?: boolean
   }
   /** Optional embedded assistant backed by a server-side endpoint. */
-  readonly ai?: false | { readonly endpoint?: string }
+  readonly ai?: false | AiConfig
+  readonly headers?: boolean
+  readonly redirects?: boolean | ReadonlyArray<RedirectConfig>
+  readonly agentManifest?: boolean
+  readonly fonts?: {
+    readonly sans?: string | string[]
+    readonly mono?: string | string[]
+  }
+  readonly frontmatter?: {
+    readonly extend?: (
+      base: Readonly<Record<string, unknown>>,
+    ) => Readonly<Record<string, unknown>>
+  }
+  readonly images?: {
+    readonly optimize?: boolean
+    readonly formats?: ReadonlyArray<'webp' | 'avif' | 'png' | 'jpeg'>
+    readonly sizes?: ReadonlyArray<number>
+  }
+  readonly comments?:
+    | {
+        readonly provider: 'giscus' | 'utterances'
+        readonly repo: string
+        readonly repoId: string
+        readonly category?: string
+        readonly categoryId?: string
+        readonly mapping?: 'url' | 'title' | 'og:title' | 'specific' | 'number'
+        readonly reactions?: boolean
+        readonly inputPosition?: 'top' | 'bottom'
+        readonly theme?:
+          'light' | 'dark' | 'preferred_color_scheme' | 'transparent'
+        readonly lang?: string
+      }
+    | false
+  readonly analytics?:
+    | {
+        readonly provider: 'vercel' | 'plausible' | 'umami' | 'posthog' | 'ga4'
+        readonly domain?: string
+        readonly apiHost?: string
+        readonly measurementId?: string
+      }
+    | false
 }
 
 /** `EffectpressConfig` after defaults are applied; consumed by `@effectpress/vite` and `effectpress`. */
@@ -489,7 +648,7 @@ export interface ResolvedEffectpressConfig {
   }
   readonly landing: ResolvedLandingConfig
   readonly banner?: BannerConfig
-  readonly feedback?: FeedbackConfig
+  readonly feedback: false | FeedbackConfig
   readonly llms: boolean
   readonly llmsFrontmatter: boolean
   readonly llmsVersion?: string
@@ -509,6 +668,56 @@ export interface ResolvedEffectpressConfig {
   readonly ai: {
     readonly enabled: boolean
     readonly endpoint: string
+    readonly markdownComponents: NonNullable<AiConfig['markdownComponents']>
+    readonly webmcp: boolean
+    readonly skills?: string
+    readonly webBotAuth: WebBotAuthConfig
+    readonly mcp: {
+      readonly enabled: boolean
+      readonly name: string
+      readonly instructions?: string
+      readonly route: string
+    }
+  }
+  readonly headers: boolean
+  readonly redirects: {
+    readonly enabled: boolean
+    readonly rules: ReadonlyArray<Required<RedirectConfig>>
+  }
+  readonly agentManifest: boolean
+  readonly fonts: {
+    readonly sans: string[]
+    readonly mono: string[]
+  }
+  readonly frontmatter: {
+    readonly extend?: (
+      base: Readonly<Record<string, unknown>>,
+    ) => Readonly<Record<string, unknown>>
+  }
+  readonly images: {
+    readonly optimize: boolean
+    readonly formats: ReadonlyArray<'webp' | 'avif' | 'png' | 'jpeg'>
+    readonly sizes: ReadonlyArray<number>
+  }
+  readonly comments: {
+    readonly enabled: boolean
+    readonly provider?: 'giscus' | 'utterances'
+    readonly repo?: string
+    readonly repoId?: string
+    readonly category?: string
+    readonly categoryId?: string
+    readonly mapping?: 'url' | 'title' | 'og:title' | 'specific' | 'number'
+    readonly reactions?: boolean
+    readonly inputPosition?: 'top' | 'bottom'
+    readonly theme?: 'light' | 'dark' | 'preferred_color_scheme' | 'transparent'
+    readonly lang?: string
+  }
+  readonly analytics: {
+    readonly enabled: boolean
+    readonly provider?: 'vercel' | 'plausible' | 'umami' | 'posthog' | 'ga4'
+    readonly domain?: string
+    readonly apiHost?: string
+    readonly measurementId?: string
   }
 }
 
@@ -675,6 +884,8 @@ export const resolveSeoConfig = (
   }
   const twitterSite = twitterHandle(seo.twitterSite)
   const twitterCreator = twitterHandle(seo.twitterCreator)
+  const signals =
+    typeof seo.contentSignals === 'object' ? seo.contentSignals : undefined
   return {
     titleTemplate,
     author: seo.author ?? publisher,
@@ -682,10 +893,110 @@ export const resolveSeoConfig = (
     ...(twitterSite === undefined ? {} : { twitterSite }),
     ...(twitterCreator === undefined ? {} : { twitterCreator }),
     robots: {
+      enabled: seo.robots?.enabled ?? true,
       index: seo.robots?.index ?? true,
       follow: seo.robots?.follow ?? true,
     },
+    contentSignals:
+      seo.contentSignals === false
+        ? false
+        : {
+            search: signals?.search ?? true,
+            aiInput: signals?.aiInput ?? true,
+            aiTrain: signals?.aiTrain ?? true,
+          },
+    agentReadability: seo.agentReadability ?? true,
     jsonLd: seo.jsonLd ?? true,
+  }
+}
+
+const normalizeRedirectPath = (value: string, field: 'from' | 'to'): string => {
+  const trimmed = value.trim()
+  if (trimmed.length === 0)
+    throw new TypeError(`Effectpress redirect ${field} must not be empty.`)
+  if (field === 'to' && /^[a-z][a-z0-9+.-]*:\/\//iu.test(trimmed))
+    return trimmed
+  return trimmed.startsWith('/') ? trimmed : `/${trimmed}`
+}
+
+const resolveRedirects = (
+  value: EffectpressConfig['redirects'],
+): ResolvedEffectpressConfig['redirects'] => {
+  if (!Array.isArray(value)) return { enabled: value === true, rules: [] }
+  const from = new Set<string>()
+  const rules = value.map(rule => {
+    const source = normalizeRedirectPath(rule.from, 'from')
+    if (from.has(source))
+      throw new TypeError(
+        `Effectpress redirect source ${source} is duplicated.`,
+      )
+    from.add(source)
+    if (
+      rule.status !== undefined &&
+      !([301, 302, 307, 308] as const).includes(rule.status)
+    )
+      throw new TypeError(
+        `Effectpress redirect ${source} has unsupported status ${String(rule.status)}.`,
+      )
+    return {
+      from: source,
+      to: normalizeRedirectPath(rule.to, 'to'),
+      status: rule.status ?? 301,
+    }
+  })
+  return { enabled: rules.length > 0, rules }
+}
+
+const resolveWebBotAuth = (
+  value: WebBotAuthConfig | undefined,
+): WebBotAuthConfig => {
+  const keys = value?.keys ?? []
+  if (!Array.isArray(keys))
+    throw new TypeError('Effectpress ai.webBotAuth.keys must be an array.')
+  const privateFields = new Set(['d', 'p', 'q', 'dp', 'dq', 'qi', 'oth', 'k'])
+  for (const [index, key] of keys.entries()) {
+    if (typeof key.kty !== 'string' || key.kty.length === 0)
+      throw new TypeError(
+        `Effectpress ai.webBotAuth.keys[${String(index)}] must include a JWK kty.`,
+      )
+    const privateField = Object.keys(key).find(field =>
+      privateFields.has(field),
+    )
+    if (privateField !== undefined)
+      throw new TypeError(
+        `Effectpress ai.webBotAuth.keys[${String(index)}] contains private JWK material (${privateField}).`,
+      )
+  }
+  return { keys }
+}
+
+const resolveSkills = (value: string | undefined): string | undefined => {
+  if (value === undefined) return undefined
+  const directory = value.trim()
+  if (directory.length === 0)
+    throw new TypeError('Effectpress ai.skills must not be empty.')
+  return directory
+}
+
+const resolveMcp = (
+  value: McpConfig | undefined,
+  site: SiteConfig,
+): ResolvedEffectpressConfig['ai']['mcp'] => {
+  const name = (value?.name ?? site.title).trim()
+  if (name.length === 0)
+    throw new TypeError('Effectpress ai.mcp.name must not be empty.')
+  const route = (value?.route ?? '/mcp').trim()
+  if (!route.startsWith('/'))
+    throw new TypeError(
+      'Effectpress ai.mcp.route must be a root-relative path.',
+    )
+  return {
+    enabled: value?.enabled ?? false,
+    name,
+    ...(value?.instructions === undefined
+      ? {}
+      : { instructions: value.instructions }),
+    route,
   }
 }
 
@@ -705,6 +1016,7 @@ export const resolveConfig = (
   config: EffectpressConfig,
 ): ResolvedEffectpressConfig => {
   const site = S.decodeUnknownSync(SiteConfig)(config.site)
+  const seo = resolveSeoConfig(config.seo, site)
   const i18n = resolveI18n(config.i18n, site.locale)
   if (i18n.hideLocale === 'always' && i18n.locales.length > 1)
     throw new TypeError(
@@ -716,9 +1028,13 @@ export const resolveConfig = (
       ? undefined
       : S.decodeUnknownSync(BannerConfig)(config.banner)
   const feedback =
-    config.feedback === undefined
-      ? undefined
-      : S.decodeUnknownSync(FeedbackConfig)(config.feedback)
+    config.feedback === false
+      ? false
+      : config.feedback === undefined
+        ? {}
+        : S.decodeUnknownSync(FeedbackConfig)(config.feedback)
+  const skills =
+    typeof config.ai === 'object' ? resolveSkills(config.ai.skills) : undefined
   const landingSections = landing.sections ?? defaultLandingSections
   if (landingSections.length === 0 || !landingSections.includes('hero'))
     throw new TypeError(
@@ -730,7 +1046,7 @@ export const resolveConfig = (
     )
   return {
     site: { ...site, locale: i18n.defaultLocale },
-    seo: resolveSeoConfig(config.seo, site),
+    seo,
     i18n,
     content: {
       dir: config.content?.dir ?? 'content/docs',
@@ -753,7 +1069,7 @@ export const resolveConfig = (
       ...(landing.footer === undefined ? {} : { footer: landing.footer }),
     },
     ...(banner === undefined ? {} : { banner }),
-    ...(feedback === undefined ? {} : { feedback }),
+    feedback,
     llms:
       typeof config.llms === 'object'
         ? (config.llms.enabled ?? true)
@@ -816,6 +1132,73 @@ export const resolveConfig = (
         typeof config.ai === 'object'
           ? (config.ai.endpoint ?? '/api/ai')
           : '/api/ai',
+      markdownComponents:
+        typeof config.ai === 'object'
+          ? (config.ai.markdownComponents ?? {})
+          : {},
+      webmcp: typeof config.ai === 'object' ? (config.ai.webmcp ?? true) : true,
+      ...(skills === undefined ? {} : { skills }),
+      webBotAuth: resolveWebBotAuth(
+        typeof config.ai === 'object' ? config.ai.webBotAuth : undefined,
+      ),
+      mcp: resolveMcp(
+        typeof config.ai === 'object' ? config.ai.mcp : undefined,
+        site,
+      ),
+    },
+    headers: config.headers ?? false,
+    redirects: resolveRedirects(config.redirects),
+    agentManifest: config.agentManifest ?? seo.agentReadability,
+    fonts: {
+      sans: Array.isArray(config.fonts?.sans)
+        ? config.fonts!.sans!
+        : config.fonts?.sans !== undefined
+          ? [config.fonts!.sans!]
+          : ['Inter', 'sans-serif'],
+      mono: Array.isArray(config.fonts?.mono)
+        ? config.fonts!.mono!
+        : config.fonts?.mono !== undefined
+          ? [config.fonts!.mono!]
+          : ['JetBrains Mono', 'monospace'],
+    },
+    frontmatter: {
+      ...(config.frontmatter?.extend !== undefined
+        ? { extend: config.frontmatter.extend }
+        : {}),
+    },
+    images: {
+      optimize: config.images?.optimize ?? false,
+      formats: config.images?.formats ?? ['webp', 'avif'],
+      sizes: config.images?.sizes ?? [640, 768, 1024, 1280, 1536],
+    },
+    comments: {
+      enabled: config.comments !== false && typeof config.comments === 'object',
+      ...(typeof config.comments === 'object'
+        ? {
+            provider: config.comments.provider,
+            repo: config.comments.repo,
+            repoId: config.comments.repoId,
+            category: config.comments.category,
+            categoryId: config.comments.categoryId,
+            mapping: config.comments.mapping,
+            reactions: config.comments.reactions,
+            inputPosition: config.comments.inputPosition,
+            theme: config.comments.theme,
+            lang: config.comments.lang,
+          }
+        : {}),
+    },
+    analytics: {
+      enabled:
+        config.analytics !== false && typeof config.analytics === 'object',
+      ...(typeof config.analytics === 'object'
+        ? {
+            provider: config.analytics.provider,
+            domain: config.analytics.domain,
+            apiHost: config.analytics.apiHost,
+            measurementId: config.analytics.measurementId,
+          }
+        : {}),
     },
   }
 }

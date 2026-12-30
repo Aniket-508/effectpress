@@ -1,7 +1,9 @@
 [
+  "ai-config.mdx",
   "banner-config.mdx",
   "build-navigation.mdx",
   "build-seo-json-ld.mdx",
+  "content-signal-directive.mdx",
   "create-docs-program.mdx",
   "default-landing-sections.mdx",
   "default-ui-translations.mdx",
@@ -24,6 +26,7 @@
   "locale-from-pathname.mdx",
   "locale-home-path.mdx",
   "localized-pathname.mdx",
+  "mcp-config.mdx",
   "meta.json",
   "navigation-contains-url.mdx",
   "navigation-context-for-url.mdx",
@@ -45,6 +48,7 @@
   "open-graph-locale.mdx",
   "preload-docs-page.mdx",
   "preloaded-docs-page.mdx",
+  "redirect-config.mdx",
   "resolve-config.mdx",
   "resolve-seo-config.mdx",
   "resolved-effectpress-config.mdx",
@@ -55,6 +59,7 @@
   "resolved-seo-config.mdx",
   "resolved-ui-translations.mdx",
   "robots-content.mdx",
+  "robots-txt.mdx",
   "seo-breadcrumb.mdx",
   "seo-config.mdx",
   "seo-entity-config.mdx",
@@ -62,5 +67,6 @@
   "serialize-json-ld.mdx",
   "site-config.mdx",
   "strip-locale-prefix.mdx",
-  "ui-translations.mdx"
+  "ui-translations.mdx",
+  "web-bot-auth-config.mdx"
 ]

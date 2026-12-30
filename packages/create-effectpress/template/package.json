@@ -23,12 +23,12 @@
     "@foldkit/ui": "0.137.0",
     "effect": "4.0.0-beta.102",
     "effectpress": "latest",
+    "effectpress-ui": "latest",
     "foldkit": "0.137.0"
   },
   "devDependencies": {
     "@effectpress/cli": "latest",
     "@effectpress/language": "latest",
-    "@effectpress/tailwind": "latest",
     "@effectpress/twoslash": "latest",
     "@effectpress/vite": "latest",
     "@foldkit/devtools": "0.137.0",
