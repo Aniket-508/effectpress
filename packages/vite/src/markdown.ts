@@ -155,10 +155,17 @@ export const makePageMarkdown = (
 }
 
 /** Markdown representation of Effectpress' built-in `/` landing page. */
+export interface LandingProvenance {
+  readonly url: string
+  readonly locale?: string | undefined
+  readonly version?: string | undefined
+}
+
 export const makeLandingMarkdown = (
   site: SiteConfig,
   docsUrl: string,
   landing?: ResolvedLandingConfig,
+  provenance?: LandingProvenance,
 ): string => {
   const href =
     site.baseUrl === undefined
@@ -175,7 +182,28 @@ export const makeLandingMarkdown = (
   const headline =
     landing?.headline ?? 'The documentation framework for Foldkit.'
   const command = landing?.command ?? 'pnpm create effectpress@latest'
-  return `# ${site.title}
+  const frontmatter =
+    provenance === undefined
+      ? ''
+      : `---\n${[
+          `url: ${yamlScalar(
+            site.baseUrl === undefined
+              ? provenance.url
+              : new URL(
+                  provenance.url.replace(/^\//u, ''),
+                  `${site.baseUrl.replace(/\/+$/u, '')}/`,
+                ).toString(),
+          )}`,
+          `title: ${yamlScalar(site.title)}`,
+          `description: ${yamlScalar(description)}`,
+          ...(provenance.locale === undefined
+            ? []
+            : [`locale: ${yamlScalar(provenance.locale)}`]),
+          ...(provenance.version === undefined
+            ? []
+            : [`version: ${yamlScalar(provenance.version)}`]),
+        ].join('\n')}\n---\n\n`
+  return `${frontmatter}# ${site.title}
 
 > ${description}
 
