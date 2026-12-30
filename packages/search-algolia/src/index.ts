@@ -9,7 +9,7 @@ import {
   createSearchIndexer,
   excerpt,
   syncSearchDocuments,
-} from '@foldocs/search'
+} from '@effectpress/search'
 
 export interface AlgoliaHit {
   readonly objectID: string

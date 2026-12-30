@@ -20,7 +20,7 @@ MDX component.
 
 ## Active headings
 
-The Foldocs runtime observes rendered heading elements and updates
+The Effectpress runtime observes rendered heading elements and updates
 `activeTocId`. `docsLayout` marks the matching link as active and keeps fragment
 navigation inside the application program.
 

@@ -5,13 +5,13 @@ description: Change tokens and components without replacing the documentation ru
 
 # Customize the UI
 
-Start with `foldocs.config.ts`. Site identity, links, landing sections, footer
+Start with `effectpress.config.ts`. Site identity, links, landing sections, footer
 copy, layout preset, and project icons are configuration and survive package
 upgrades without copied source.
 
 ## Theme tokens
 
-Override Foldocs CSS variables after importing the preset. Keep light and dark
+Override Effectpress CSS variables after importing the preset. Keep light and dark
 values together and verify foreground contrast against every surface.
 
 ```css
@@ -23,9 +23,9 @@ values together and verify foreground contrast against every surface.
 
 ## Owned components
 
-Use `foldocs customize` when configuration is no longer enough. The command
+Use `effectpress customize` when configuration is no longer enough. The command
 copies selected theme, layout, or MDX component entry points into the project.
-Run typecheck and visual tests after future Foldocs upgrades because copied
+Run typecheck and visual tests after future Effectpress upgrades because copied
 files no longer receive framework changes automatically.
 
 ## Validate overrides

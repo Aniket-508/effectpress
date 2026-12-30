@@ -8,7 +8,7 @@
     "noEmit": true,
     "skipLibCheck": true,
     "verbatimModuleSyntax": true,
-    "types": ["@foldocs/vite/client", "vite/client"]
+    "types": ["@effectpress/vite/client", "vite/client"]
   },
-  "include": ["src", "content", "foldocs.config.ts", "vite.config.ts"]
+  "include": ["src", "content", "effectpress.config.ts", "vite.config.ts"]
 }

@@ -1,12 +1,12 @@
 ---
 title: Component library
-description: Use the Foldkit-native component set included with every Foldocs application.
+description: Use the Foldkit-native component set included with every Effectpress application.
 icon: library
 ---
 
 # Component library
 
-Foldocs UI includes the documentation primitives used throughout this site. They
+Effectpress UI includes the documentation primitives used throughout this site. They
 compile into semantic Foldkit HTML, inherit theme tokens, and work in prerendered
 output before the client runtime starts.
 

@@ -12,7 +12,7 @@ import {
 describe('SEO metadata', () => {
   const config = resolveConfig({
     site: {
-      title: 'Foldocs',
+      title: 'Effectpress',
       description: 'Documentation framework.',
       baseUrl: 'https://docs.example.com',
       favicon: '/favicon.svg',
@@ -25,10 +25,12 @@ describe('SEO metadata', () => {
   })
 
   it('formats titles, locales, and crawler directives', () => {
-    expect(formatSeoTitle('Quick Start', 'Foldocs', '%s | Foldocs')).toBe(
-      'Quick Start | Foldocs',
-    )
-    expect(formatSeoTitle('Foldocs', 'Foldocs', '%s | Foldocs')).toBe('Foldocs')
+    expect(
+      formatSeoTitle('Quick Start', 'Effectpress', '%s | Effectpress'),
+    ).toBe('Quick Start | Effectpress')
+    expect(
+      formatSeoTitle('Effectpress', 'Effectpress', '%s | Effectpress'),
+    ).toBe('Effectpress')
     expect(openGraphLocale('en')).toBe('en_US')
     expect(robotsContent(config.seo)).toContain('max-image-preview:large')
   })
@@ -47,7 +49,7 @@ describe('SEO metadata', () => {
       lastModified: '2026-08-03T12:00:00.000Z',
       keywords: ['docs', 'foldkit'],
       breadcrumbs: [
-        { name: 'Foldocs', url: '/en' },
+        { name: 'Effectpress', url: '/en' },
         { name: 'Quick Start', url: '/en/docs' },
       ],
     })

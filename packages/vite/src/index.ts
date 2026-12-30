@@ -1,9 +1,9 @@
 import {
-  type FoldocsConfig,
+  type EffectpressConfig,
   type NavigationMeta,
   type NavigationMetaMap,
   type NavigationNode,
-  type ResolvedFoldocsConfig,
+  type ResolvedEffectpressConfig,
   buildNavigation,
   localeDefinition,
   localeFromPathname,
@@ -13,7 +13,7 @@ import {
   openGraphLocale,
   resolveConfig,
   robotsContent,
-} from 'foldocs-core'
+} from 'effectpress-core'
 import {
   type CodeHighlighter,
   type CompileOptions,
@@ -22,10 +22,10 @@ import {
   type MarkdownPluginOptions,
   type ProcessorPlugins,
   compile,
-} from 'foldocs-mdx'
-import type { MarkdownIslands, MdxComponents } from 'foldocs-ui'
+} from 'effectpress-mdx'
+import type { MarkdownIslands, MdxComponents } from 'effectpress-ui'
 import { execFile as execFileCallback } from 'node:child_process'
-import { promises as fs } from 'node:fs'
+import { promises as fs, readFileSync } from 'node:fs'
 import type { IncomingMessage, ServerResponse } from 'node:http'
 import path from 'node:path'
 import { promisify } from 'node:util'
@@ -35,10 +35,12 @@ import {
   type ContentAdapter,
   type PageMetadata,
   decodeContentFile,
-} from '@foldocs/content'
-import { generateTypeTable, transpileTypeScript } from '@foldocs/typescript'
+} from '@effectpress/content'
+import { generateTypeTable, transpileTypeScript } from '@effectpress/typescript'
 
+import type { ComponentViews } from './component-markdown.js'
 import {
+  type PageMarkdownOptions,
   isMarkdownPreferred,
   makeLandingMarkdown,
   makePageMarkdown,
@@ -53,6 +55,7 @@ import {
 } from './prerender.js'
 
 export {
+  type PageMarkdownOptions,
   isMarkdownPreferred,
   makeLandingMarkdown,
   makePageMarkdown,
@@ -66,9 +69,9 @@ export {
   serializeHtml,
 } from './prerender.js'
 
-const virtualModuleId = 'virtual:foldocs'
+const virtualModuleId = 'virtual:effectpress'
 const resolvedVirtualModuleId = `\0${virtualModuleId}`
-const virtualPagePrefix = 'virtual:foldocs/page/'
+const virtualPagePrefix = 'virtual:effectpress/page/'
 const resolvedVirtualPagePrefix = `\0${virtualPagePrefix}`
 const documentPattern = /\.(?:md|mdx)$/iu
 const metaFileName = 'meta.json'
@@ -80,20 +83,20 @@ interface DiscoveredPage {
   readonly compiled: CompiledPage
 }
 
-export interface FoldocsPluginOptions extends FoldocsConfig {
+export interface EffectpressPluginOptions extends EffectpressConfig {
   /** Shared deterministic MDX renderers used for production route HTML. */
   readonly components?: MdxComponents
   /** Typed @foldkit/markdown island views used for production route HTML. */
   readonly islands?: MarkdownIslands
   /** Official @foldkit/markdown options used to validate `.md` islands. */
   readonly markdownOptions?: MarkdownPluginOptions
-  /** Unified Remark plugins composed with the default Foldocs preset. */
+  /** Unified Remark plugins composed with the default Effectpress preset. */
   readonly remarkPlugins?: ProcessorPlugins
   /** Typed transforms applied after parsing and before manifest generation. */
   readonly documentPlugins?: ReadonlyArray<DocumentPlugin>
   /** Reusable Markdown/MDX and code-file include behavior. */
   readonly include?: CompileOptions['include']
-  /** Optional compiler-aware build-time code highlighter such as @foldocs/twoslash. */
+  /** Optional compiler-aware build-time code highlighter such as @effectpress/twoslash. */
   readonly highlightCode?: CodeHighlighter
 }
 
@@ -106,11 +109,11 @@ const assertContentAdapters = (
   for (const adapter of adapters) {
     if (!contentAdapterNamePattern.test(adapter.name))
       throw new TypeError(
-        `Foldocs content source name ${JSON.stringify(adapter.name)} is not URL-safe.`,
+        `Effectpress content source name ${JSON.stringify(adapter.name)} is not URL-safe.`,
       )
     if (names.has(adapter.name))
       throw new TypeError(
-        `Foldocs content source ${adapter.name} is duplicated.`,
+        `Effectpress content source ${adapter.name} is duplicated.`,
       )
     names.add(adapter.name)
   }
@@ -436,7 +439,9 @@ const navigationWithoutPageContent = (
         : node,
   )
 
-const socialImageUrl = (config: ResolvedFoldocsConfig): string | undefined => {
+const socialImageUrl = (
+  config: ResolvedEffectpressConfig,
+): string | undefined => {
   const image =
     config.site.socialImage ??
     (config.og.enabled
@@ -446,7 +451,10 @@ const socialImageUrl = (config: ResolvedFoldocsConfig): string | undefined => {
   return absoluteUrl(config.site.baseUrl, image)
 }
 
-const ogLandingPath = (config: ResolvedFoldocsConfig, locale: string): string =>
+const ogLandingPath = (
+  config: ResolvedEffectpressConfig,
+  locale: string,
+): string =>
   `/${[
     config.og.directory,
     ...(config.i18n.enabled ? [locale] : []),
@@ -454,7 +462,7 @@ const ogLandingPath = (config: ResolvedFoldocsConfig, locale: string): string =>
   ].join('/')}`
 
 const ogImagePath = (
-  config: ResolvedFoldocsConfig,
+  config: ResolvedEffectpressConfig,
   locale: string,
   slug: string,
 ): string =>
@@ -466,11 +474,14 @@ const ogImagePath = (
     .filter(Boolean)
     .join('/')}`
 
-const rssAssetPath = (config: ResolvedFoldocsConfig, locale: string): string =>
+const rssAssetPath = (
+  config: ResolvedEffectpressConfig,
+  locale: string,
+): string =>
   `${config.i18n.enabled && locale !== config.i18n.defaultLocale ? `${locale}/` : ''}${config.rss.path}`
 
 const makeRss = (
-  config: ResolvedFoldocsConfig,
+  config: ResolvedEffectpressConfig,
   pages: ReadonlyArray<DiscoveredPage>,
   locale: string,
 ): string => {
@@ -504,7 +515,7 @@ const makeRss = (
 }
 
 const headTags = (
-  config: ResolvedFoldocsConfig,
+  config: ResolvedEffectpressConfig,
 ): ReadonlyArray<HtmlTagDescriptor> => {
   const { site } = config
   const image = socialImageUrl(config)
@@ -544,7 +555,7 @@ const headTags = (
         ]),
     {
       tag: 'meta',
-      attrs: { name: 'generator', content: 'Foldocs' },
+      attrs: { name: 'generator', content: 'Effectpress' },
       injectTo: 'head' as const,
     },
     {
@@ -719,71 +730,103 @@ const prepareIndexHtml = (
   return `${result.slice(0, insertAt)}\n    ${cleaned.join('\n    ')}${result.slice(insertAt)}`
 }
 
-/** A `.md`-first link line for one navigation-ordered llms.txt entry. */
+/** Resolves the provenance options (see issue #5) for one page's `.md` export. */
+const markdownOptionsFor = (
+  config: ResolvedEffectpressConfig,
+  navigation: ReadonlyArray<NavigationNode>,
+  metadata: PageMetadata,
+  version: string | undefined,
+  { components, islands }: ComponentViews,
+): PageMarkdownOptions => {
+  const breadcrumbs = navigationContextForUrl(navigation, metadata.url)
+  return {
+    components,
+    islands,
+    frontmatter: config.llmsFrontmatter,
+    ...(breadcrumbs === undefined ? {} : { breadcrumbs }),
+    ...(version === undefined ? {} : { version }),
+  }
+}
+
+const llmsFrontmatterStamp = (
+  config: ResolvedEffectpressConfig,
+  version: string | undefined,
+): string | undefined => {
+  if (!config.llmsFrontmatter) return undefined
+  const generated = new Date().toISOString().slice(0, 10)
+  return [
+    `Generated ${generated}.`,
+    version === undefined ? undefined : `Version ${version}.`,
+  ]
+    .filter((value): value is string => value !== undefined)
+    .join(' ')
+}
+
+/** A `llms.txt` entry, linking the Markdown asset whenever one is published. */
 const llmsPageLink = (
-  config: ResolvedFoldocsConfig,
+  config: ResolvedEffectpressConfig,
   metadata: PageMetadata,
 ): string => {
-  const mdHref = `/${markdownAssetPath(metadata.url)}`
+  const pathname = config.markdown
+    ? `/${markdownAssetPath(metadata.url)}`
+    : metadata.url
   const href =
     config.site.baseUrl === undefined
-      ? mdHref
-      : absoluteUrl(config.site.baseUrl, mdHref)
+      ? pathname
+      : absoluteUrl(config.site.baseUrl, pathname)
   const description = metadata.frontmatter.description
   return `- [${metadata.frontmatter.title}](${href})${
     description === undefined ? '' : `: ${description}`
   }`
 }
 
-interface LlmsSection {
-  readonly title: string
-  readonly pages: ReadonlyArray<PageMetadata>
+const navigationPages = (node: NavigationNode): ReadonlyArray<PageMetadata> => {
+  if (node._tag === 'Page') return [node.page]
+  if (node._tag !== 'Folder') return []
+  return [
+    ...(node.index?._tag === 'Page' ? [node.index.page] : []),
+    ...node.children.flatMap(navigationPages),
+  ]
 }
 
-/** Groups pages into navigation-ordered sections, mirroring the site's own sidebar: see issue #6. */
+/**
+ * Groups pages by top-level folder or separator, in sidebar order. Pages the
+ * navigation leaves out fall under "Documentation".
+ */
 const llmsSections = (
   navigation: ReadonlyArray<NavigationNode>,
-  fallbackTitle: string,
-): ReadonlyArray<LlmsSection> => {
-  const collectPages = (node: NavigationNode): ReadonlyArray<PageMetadata> =>
-    node._tag === 'Page'
-      ? [node.page]
-      : node._tag === 'Folder'
-        ? [
-            ...(node.index?._tag === 'Page' ? [node.index.page] : []),
-            ...node.children.flatMap(collectPages),
-          ]
-        : []
-  const sections: Array<{ readonly title: string; pages: PageMetadata[] }> = []
-  let current: { readonly title: string; pages: PageMetadata[] } | undefined
-  const bucket = (
-    title: string,
-  ): { readonly title: string; pages: PageMetadata[] } => {
-    if (current === undefined || current.title !== title) {
-      current = { title, pages: [] }
-      sections.push(current)
+  pages: ReadonlyArray<PageMetadata>,
+): ReadonlyMap<string, ReadonlyArray<PageMetadata>> => {
+  const unplaced = new Map(pages.map(page => [page.url, page]))
+  const sections = new Map<string, Array<PageMetadata>>()
+  const place = (title: string, candidates: ReadonlyArray<PageMetadata>) => {
+    for (const { url } of candidates) {
+      const page = unplaced.get(url)
+      if (page === undefined) continue
+      unplaced.delete(url)
+      const section = sections.get(title)
+      if (section === undefined) sections.set(title, [page])
+      else section.push(page)
     }
-    return current
   }
+  let heading = 'Documentation'
   for (const node of navigation) {
-    if (node._tag === 'Separator') {
-      current = undefined
-      continue
-    }
-    if (node._tag === 'Link') continue
-    if (node._tag === 'Folder') {
-      bucket(node.label).pages.push(...collectPages(node))
-      continue
-    }
-    bucket(fallbackTitle).pages.push(node.page)
+    if (node._tag === 'Separator') heading = node.label
+    else
+      place(
+        node._tag === 'Folder' ? node.label : heading,
+        navigationPages(node),
+      )
   }
-  return sections.filter(section => section.pages.length > 0)
+  place('Documentation', [...unplaced.values()])
+  return sections
 }
 
 export const makeLlmsIndex = (
-  config: ResolvedFoldocsConfig,
+  config: ResolvedEffectpressConfig,
   pages: ReadonlyArray<DiscoveredPage>,
   navigation: ReadonlyArray<NavigationNode>,
+  version: string | undefined,
   locale = config.i18n.defaultLocale,
 ): string => {
   const fullPath = config.i18n.enabled
@@ -794,75 +837,61 @@ export const makeLlmsIndex = (
     config.site.description === undefined
       ? undefined
       : `> ${config.site.description}`,
-    `Every documentation page is available as Markdown by appending \`.md\` to its URL. A single-file concatenation is available at ${
+    llmsFrontmatterStamp(config, version),
+    `${
+      config.markdown
+        ? 'Links point to the Markdown version of each page; remove `.md` for the HTML page. '
+        : ''
+    }A single-file concatenation is available at ${
       config.site.baseUrl === undefined
         ? fullPath
         : absoluteUrl(config.site.baseUrl, fullPath)
     }.`,
   ].filter((line): line is string => line !== undefined)
-  const knownUrls = new Set(pages.map(({ metadata }) => metadata.url))
-  const sections = llmsSections(navigation, 'Documentation').map(section => ({
-    title: section.title,
-    pages: section.pages.filter(page => knownUrls.has(page.url)),
-  }))
-  const orderedUrls = new Set(
-    sections.flatMap(section => section.pages.map(page => page.url)),
+  const metadata = pages.map(page => page.metadata)
+  const isOptional = (page: PageMetadata) =>
+    page.frontmatter.llms === 'optional'
+  const sections = llmsSections(
+    navigation,
+    metadata.filter(page => !isOptional(page)),
   )
-  const remaining = pages
-    .map(({ metadata }) => metadata)
-    .filter(page => !orderedUrls.has(page.url))
-  const allSections =
-    remaining.length === 0
-      ? sections
-      : sections.some(section => section.title === 'Documentation')
-        ? sections.map(section =>
-            section.title === 'Documentation'
-              ? {
-                  title: section.title,
-                  pages: [...section.pages, ...remaining],
-                }
-              : section,
-          )
-        : [...sections, { title: 'Documentation', pages: remaining }]
-  const required = allSections
-    .map(section => ({
-      title: section.title,
-      pages: section.pages.filter(page => page.frontmatter.llms !== 'optional'),
-    }))
-    .filter(section => section.pages.length > 0)
-  const optional = allSections
-    .flatMap(section => section.pages)
-    .filter(page => page.frontmatter.llms === 'optional')
-  const body = [
-    ...required.flatMap(section => [
-      `## ${section.title}`,
-      section.pages.map(page => llmsPageLink(config, page)).join('\n\n'),
-    ]),
-    ...(optional.length === 0
-      ? []
-      : [
-          '## Optional',
-          optional.map(page => llmsPageLink(config, page)).join('\n\n'),
-        ]),
-  ]
+  const body = [...sections, ['Optional', metadata.filter(isOptional)] as const]
+    .filter(([, entries]) => entries.length > 0)
+    .flatMap(([title, entries]) => [
+      `## ${title}`,
+      entries.map(page => llmsPageLink(config, page)).join('\n'),
+    ])
   return `${[...header, ...body].join('\n\n')}\n`
 }
 
-const makeLlmsFull = (
-  config: ResolvedFoldocsConfig,
+export const makeLlmsFull = (
+  config: ResolvedEffectpressConfig,
   pages: ReadonlyArray<DiscoveredPage>,
+  navigation: ReadonlyArray<NavigationNode>,
+  version: string | undefined,
+  views: ComponentViews = {},
 ): string =>
   `${[
     `# ${config.site.title}`,
     config.site.description === undefined
       ? undefined
       : `> ${config.site.description}`,
+    llmsFrontmatterStamp(config, version),
     ...pages.map(page => {
       const source =
         config.site.baseUrl === undefined
           ? page.metadata.url
           : absoluteUrl(config.site.baseUrl, page.metadata.url)
-      return `Source: ${source}\n\n${makePageMarkdown(config.site, page).trim()}`
+      return `Source: ${source}\n\n${makePageMarkdown(config.site, page, {
+        ...markdownOptionsFor(
+          config,
+          navigation,
+          page.metadata,
+          version,
+          views,
+        ),
+        fragmentBase: source,
+      }).trim()}`
     }),
   ]
     .filter((value): value is string => value !== undefined)
@@ -872,7 +901,7 @@ const makeLlmsFull = (
  * Turns a directory of Markdown and deterministic MDX into typed Foldkit page
  * modules and a virtual, lazy-loaded document manifest.
  */
-export const foldocs = (options: FoldocsPluginOptions): Plugin => {
+export const effectpress = (options: EffectpressPluginOptions): Plugin => {
   const config = resolveConfig(options)
   assertContentAdapters(config.content.sources)
   const searchIndexUrls = Object.fromEntries(
@@ -891,6 +920,7 @@ export const foldocs = (options: FoldocsPluginOptions): Plugin => {
   )
   let viteConfig: ResolvedConfig
   let contentRoot = ''
+  let resolvedLlmsVersion = config.llmsVersion
   const compiledCache = new Map<string, Promise<CompiledPage>>()
   const lastModifiedCache = new Map<string, Promise<string | undefined>>()
   const remoteModuleCache = new Map<
@@ -1072,7 +1102,7 @@ export const foldocs = (options: FoldocsPluginOptions): Plugin => {
                 !documentPattern.test(rawPath)
               )
                 throw new TypeError(
-                  `Foldocs content source ${adapter.name} returned invalid path ${JSON.stringify(file.path)}.`,
+                  `Effectpress content source ${adapter.name} returned invalid path ${JSON.stringify(file.path)}.`,
                 )
               const segments = rawPath.split('/')
               const pathLocale = config.i18n.locales.find(
@@ -1091,7 +1121,7 @@ export const foldocs = (options: FoldocsPluginOptions): Plugin => {
                   : config.i18n.defaultLocale)
               if (!config.i18n.locales.some(entry => entry.locale === locale))
                 throw new TypeError(
-                  `Foldocs content source ${adapter.name} returned unknown locale ${JSON.stringify(locale)}.`,
+                  `Effectpress content source ${adapter.name} returned unknown locale ${JSON.stringify(locale)}.`,
                 )
               if (
                 pathLocale !== undefined &&
@@ -1194,7 +1224,7 @@ export const foldocs = (options: FoldocsPluginOptions): Plugin => {
       const existing = routeOwners.get(key)
       if (existing !== undefined)
         throw new TypeError(
-          `Foldocs route ${page.metadata.url} is provided by both ${existing} and ${page.metadata.file}.`,
+          `Effectpress route ${page.metadata.url} is provided by both ${existing} and ${page.metadata.file}.`,
         )
       routeOwners.set(key, page.metadata.file)
     }
@@ -1302,7 +1332,7 @@ export const foldocs = (options: FoldocsPluginOptions): Plugin => {
       next()
       return
     }
-    const pathname = new URL(request.url ?? '/', 'http://foldocs.local')
+    const pathname = new URL(request.url ?? '/', 'http://effectpress.local')
       .pathname
     const explicitPageUrl = pageUrlFromMarkdownPath(pathname)
     const negotiated = isMarkdownPreferred(request.headers.accept)
@@ -1336,7 +1366,19 @@ export const foldocs = (options: FoldocsPluginOptions): Plugin => {
             )
           : page === undefined
             ? undefined
-            : makePageMarkdown(config.site, page)
+            : makePageMarkdown(
+                config.site,
+                page,
+                markdownOptionsFor(
+                  config,
+                  (await discoverNavigationData(pages)).navigations[
+                    page.metadata.locale ?? ''
+                  ] ?? [],
+                  page.metadata,
+                  resolvedLlmsVersion,
+                  options,
+                ),
+              )
       if (markdown === undefined) {
         next()
         return
@@ -1369,7 +1411,7 @@ export const foldocs = (options: FoldocsPluginOptions): Plugin => {
       next()
       return
     }
-    const pathname = new URL(request.url ?? '/', 'http://foldocs.local')
+    const pathname = new URL(request.url ?? '/', 'http://effectpress.local')
       .pathname
     const locale = config.i18n.locales.find(
       ({ locale: candidate }) => searchIndexUrls[candidate] === pathname,
@@ -1409,7 +1451,7 @@ export const foldocs = (options: FoldocsPluginOptions): Plugin => {
     }
     try {
       const pathname = decodeURIComponent(
-        new URL(request.url ?? '/', 'http://foldocs.local').pathname,
+        new URL(request.url ?? '/', 'http://effectpress.local').pathname,
       )
       const locale = localeFromPathname(config.i18n, pathname)
       const prefix = localizedPathname(config.i18n, locale, config.basePath)
@@ -1472,7 +1514,7 @@ export const foldocs = (options: FoldocsPluginOptions): Plugin => {
     }
     try {
       const pathname = decodeURIComponent(
-        new URL(request.url ?? '/', 'http://foldocs.local').pathname,
+        new URL(request.url ?? '/', 'http://effectpress.local').pathname,
       )
       if (
         path.extname(pathname) !== '' ||
@@ -1506,11 +1548,23 @@ export const foldocs = (options: FoldocsPluginOptions): Plugin => {
   }
 
   return {
-    name: 'foldocs',
+    name: 'effectpress',
     enforce: 'pre',
     configResolved(resolved) {
       viteConfig = resolved
       contentRoot = path.resolve(resolved.root, config.content.dir)
+      if (resolvedLlmsVersion === undefined) {
+        try {
+          const packageJson = JSON.parse(
+            readFileSync(path.resolve(resolved.root, 'package.json'), 'utf8'),
+          ) as { readonly version?: string }
+          // Unpublished sites keep the placeholder, which describes no release.
+          resolvedLlmsVersion =
+            packageJson.version === '0.0.0' ? undefined : packageJson.version
+        } catch {
+          resolvedLlmsVersion = undefined
+        }
+      }
     },
     configureServer(server) {
       server.watcher.add(contentRoot)
@@ -1609,7 +1663,7 @@ export const foldocs = (options: FoldocsPluginOptions): Plugin => {
       if (id.startsWith(resolvedVirtualPagePrefix)) {
         const remote = remoteModuleCache.get(id)
         if (remote === undefined)
-          throw new TypeError(`Unknown Foldocs remote page module: ${id}`)
+          throw new TypeError(`Unknown Effectpress remote page module: ${id}`)
         const page = await compile(remote.source, {
           filePath: remote.filePath,
           highlight: true,
@@ -1697,7 +1751,7 @@ export const foldocs = (options: FoldocsPluginOptions): Plugin => {
               path.dirname(existing) === path.dirname(file)
             )
               throw new TypeError(
-                `Foldocs content assets ${existing} and ${file} map to the same public path.`,
+                `Effectpress content assets ${existing} and ${file} map to the same public path.`,
               )
             assets.set(publicPath, file)
           }
@@ -1734,7 +1788,17 @@ export const foldocs = (options: FoldocsPluginOptions): Plugin => {
           this.emitFile({
             type: 'asset',
             fileName: markdownAssetPath(page.metadata.url),
-            source: makePageMarkdown(config.site, page),
+            source: makePageMarkdown(
+              config.site,
+              page,
+              markdownOptionsFor(
+                config,
+                navigations[page.metadata.locale ?? ''] ?? [],
+                page.metadata,
+                resolvedLlmsVersion,
+                options,
+              ),
+            ),
           })
         }
         const landingLocales = config.i18n.enabled
@@ -1785,12 +1849,24 @@ export const foldocs = (options: FoldocsPluginOptions): Plugin => {
           this.emitFile({
             type: 'asset',
             fileName: `${directory}llms.txt`,
-            source: makeLlmsIndex(config, localizedPages, navigation, locale),
+            source: makeLlmsIndex(
+              config,
+              localizedPages,
+              navigation,
+              resolvedLlmsVersion,
+              locale,
+            ),
           })
           this.emitFile({
             type: 'asset',
             fileName: `${directory}llms-full.txt`,
-            source: makeLlmsFull(config, localizedPages),
+            source: makeLlmsFull(
+              config,
+              localizedPages,
+              navigation,
+              resolvedLlmsVersion,
+              options,
+            ),
           })
         }
         if (config.i18n.enabled) {
@@ -1805,20 +1881,27 @@ export const foldocs = (options: FoldocsPluginOptions): Plugin => {
               config,
               defaultPages,
               defaultNavigation,
+              resolvedLlmsVersion,
               config.i18n.defaultLocale,
             ),
           })
           this.emitFile({
             type: 'asset',
             fileName: 'llms-full.txt',
-            source: makeLlmsFull(config, defaultPages),
+            source: makeLlmsFull(
+              config,
+              defaultPages,
+              defaultNavigation,
+              resolvedLlmsVersion,
+              options,
+            ),
           })
         }
       }
       if (config.rss.enabled) {
         if (config.site.baseUrl === undefined) {
           this.warn(
-            'Foldocs skipped RSS because site.baseUrl is not configured.',
+            'Effectpress skipped RSS because site.baseUrl is not configured.',
           )
         } else {
           for (const { locale } of config.i18n.locales) {
@@ -1888,7 +1971,7 @@ export const foldocs = (options: FoldocsPluginOptions): Plugin => {
       if (config.sitemap) {
         if (config.site.baseUrl === undefined) {
           this.warn(
-            'Foldocs skipped sitemap.xml because site.baseUrl is not configured.',
+            'Effectpress skipped sitemap.xml because site.baseUrl is not configured.',
           )
         } else {
           const routeGroups = new Map<
@@ -2013,7 +2096,9 @@ export const foldocs = (options: FoldocsPluginOptions): Plugin => {
           )
         }),
       )
-      this.info(`Foldocs prerendered ${String(uniqueRoutes.size)} HTML routes.`)
+      this.info(
+        `Effectpress prerendered ${String(uniqueRoutes.size)} HTML routes.`,
+      )
     },
   }
 }

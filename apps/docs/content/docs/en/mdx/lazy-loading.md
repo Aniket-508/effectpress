@@ -5,12 +5,12 @@ description: Keep page bodies and search corpora out of the initial browser bund
 
 # Lazy loading
 
-Foldocs enables lazy document loading by default. There is no collection-level
+Effectpress enables lazy document loading by default. There is no collection-level
 `async` or `dynamic` flag to configure.
 
 ## Manifest split
 
-The `virtual:foldocs` manifest eagerly contains serializable route metadata. Each
+The `virtual:effectpress` manifest eagerly contains serializable route metadata. Each
 entry exposes `load()`, which Vite compiles to a dynamic import for that page.
 
 ```ts
@@ -28,7 +28,7 @@ normal static route chunk; provider credentials never reach the client.
 
 ## Prerendered entry
 
-Production HTML already contains the current document. Foldocs preloads only its
+Production HTML already contains the current document. Effectpress preloads only its
 matching page module before starting the Foldkit runtime, then adopts the static
 tree without showing an intermediate loading screen.
 
@@ -39,7 +39,7 @@ locale's search index is fetched only when search is first used.
 
 ## Runtime compilation
 
-Foldocs does not compile author-controlled MDX in the browser. If content truly
+Effectpress does not compile author-controlled MDX in the browser. If content truly
 must be compiled on demand, use the [standalone compiler](/en/docs/mdx/runtime-compilation)
 in a trusted Node.js or Bun environment and validate the resulting
 `CompiledPage` before storage or delivery.

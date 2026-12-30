@@ -9,7 +9,7 @@ import {
   createSearchIndexer,
   excerpt,
   syncSearchDocuments,
-} from '@foldocs/search'
+} from '@effectpress/search'
 
 export interface TypesenseDocument {
   readonly id?: string
@@ -74,7 +74,7 @@ export const createTypesenseSearchIndexer = (
       .collections(options.collectionName)
       .documents()
     await collection.delete({
-      filter_by: options.deleteFilter ?? 'id:!=__foldocs_never__',
+      filter_by: options.deleteFilter ?? 'id:!=__effectpress_never__',
     })
     if (documents.length === 0) return
     assertTypesenseImport(

@@ -25,7 +25,7 @@ const isRemote = (source: string | URL): boolean => {
   return value.startsWith('https://') || value.startsWith('http://')
 }
 
-/** Load the JSON emitted by the Foldocs Vite plugin from disk or an HTTP URL. */
+/** Load the JSON emitted by the Effectpress Vite plugin from disk or an HTTP URL. */
 export const loadSearchDocuments = (
   source: SearchDocumentSource,
   options: Omit<SyncSearchIndexOptions, 'source'> = {},

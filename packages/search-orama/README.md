@@ -1,27 +1,27 @@
-# Foldocs Search Orama
+# Effectpress Search Orama
 
-Zero-configuration local full-text search provider for Foldocs.
+Zero-configuration local full-text search provider for Effectpress.
 
 ## Installation
 
 ```bash
-pnpm add @foldocs/search-orama @foldocs/search effect
+pnpm add @effectpress/search-orama @effectpress/search effect
 ```
 
 ## Usage
 
 ```ts
-import { orama } from '@foldocs/search-orama'
+import { orama } from '@effectpress/search-orama'
 
 const provider = orama()
 ```
 
-This is the default local search implementation used by generated Foldocs applications.
+This is the default local search implementation used by generated Effectpress applications.
 
 ## Documentation
 
-[Read the Foldocs documentation](https://foldocs.vercel.app/en/docs/search/orama).
+[Read the Effectpress documentation](https://effectpress.vercel.app/en/docs/search/orama).
 
 ## License
 
-[MIT](https://github.com/tarkaworks/foldocs/blob/main/LICENSE)
+[MIT](https://github.com/Aniket-508/effectpress/blob/main/LICENSE)

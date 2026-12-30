@@ -1,6 +1,6 @@
 ---
 title: Flux layout
-description: Use a more expressive shell while retaining the Foldocs navigation model.
+description: Use a more expressive shell while retaining the Effectpress navigation model.
 ---
 
 # Flux layout

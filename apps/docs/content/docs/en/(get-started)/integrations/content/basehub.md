@@ -5,13 +5,13 @@ description: Convert BaseHub query results into deterministic documentation file
 
 # BaseHub
 
-`@foldocs/basehub` accepts a project-supplied query function and maps its result
-into the Foldocs content contract.
+`@effectpress/basehub` accepts a project-supplied query function and maps its result
+into the Effectpress content contract.
 
 ## Define the mapping
 
 ```ts
-import { createBaseHubContentSource } from '@foldocs/basehub'
+import { createBaseHubContentSource } from '@effectpress/basehub'
 
 const source = createBaseHubContentSource({
   query: () => client.query({ documentation: { __args: { first: 100 } } }),

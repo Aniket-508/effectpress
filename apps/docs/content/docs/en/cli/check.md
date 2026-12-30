@@ -6,12 +6,12 @@ description: Compile every page and catch route, link, heading, and locale probl
 # Check documentation
 
 ```sh
-pnpm foldocs check \
+pnpm effectpress check \
   --locales en,es \
   --fallback-locale en
 ```
 
-`foldocs check` compiles every `.md` and `.mdx` file, reports duplicate routes,
+`effectpress check` compiles every `.md` and `.mdx` file, reports duplicate routes,
 validates local document links and heading fragments, and understands locale
 fallback.
 

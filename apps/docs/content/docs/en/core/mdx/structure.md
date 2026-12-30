@@ -6,7 +6,7 @@ description: Reuse compiled headings and plain text for search, navigation, and 
 # Document structure
 
 `CompiledPage` contains the normalized document, frontmatter, table of contents,
-original source, and a plain-text projection. Foldocs produces these values once
+original source, and a plain-text projection. Effectpress produces these values once
 instead of running independent Remark plugins for every downstream feature.
 
 ```ts

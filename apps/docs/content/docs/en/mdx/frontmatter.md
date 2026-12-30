@@ -6,12 +6,12 @@ description: Validate author-controlled metadata with the shared Effect schema.
 # Frontmatter
 
 Every page begins with YAML frontmatter decoded by `PageFrontmatter` from
-`@foldocs/content`.
+`@effectpress/content`.
 
 ```yaml
 ---
 title: Configure search
-description: Select and deploy a Foldocs search provider.
+description: Select and deploy a Effectpress search provider.
 icon: search
 label: Search
 order: 4

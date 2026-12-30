@@ -18,7 +18,7 @@ cumulative layout shift.
 
 ## Zoom behavior
 
-The default Markdown view renders eligible images as zoom triggers. The Foldocs
+The default Markdown view renders eligible images as zoom triggers. The Effectpress
 runtime owns the dialog state, Escape handling, backdrop action, and accessible
 label. Custom views may ignore the dimensions or provide their own image
 component.

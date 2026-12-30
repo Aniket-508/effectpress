@@ -1,11 +1,11 @@
 {
-  "name": "@foldocs/openapi",
-  "version": "0.1.0",
-  "description": "Generate searchable Foldocs API reference pages and request playgrounds from OpenAPI documents.",
+  "name": "@effectpress/openapi",
+  "version": "0.0.0",
+  "description": "Generate searchable Effectpress API reference pages and request playgrounds from OpenAPI documents.",
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "https://github.com/tarkaworks/foldocs",
+    "url": "https://github.com/Aniket-508/effectpress",
     "directory": "packages/openapi"
   },
   "type": "module",
@@ -14,7 +14,7 @@
     "dist"
   ],
   "bin": {
-    "foldocs-openapi": "./dist/bin.js"
+    "effectpress-openapi": "./dist/bin.js"
   },
   "exports": {
     ".": {
@@ -31,7 +31,7 @@
     "yaml": "^2.9.0"
   },
   "devDependencies": {
-    "foldocs-mdx": "workspace:*"
+    "effectpress-mdx": "workspace:*"
   },
   "publishConfig": {
     "access": "public"

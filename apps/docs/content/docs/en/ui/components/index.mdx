@@ -6,9 +6,9 @@ index: true
 
 # Components
 
-Foldocs includes opinionated components for the patterns that appear repeatedly
+Effectpress includes opinionated components for the patterns that appear repeatedly
 in product documentation. They compile into deterministic Foldkit HTML and use
-the active Foldocs theme without adding a React runtime.
+the active Effectpress theme without adding a React runtime.
 
 ## Callouts
 
@@ -30,13 +30,13 @@ Pass a Lucide icon name through `icon`, or override that name in `site.icons`.
 
 <Cards>
   <Card
-    title="Foldocs UI"
+    title="Effectpress UI"
     description="Layouts, navigation, and default components."
     icon="blocks"
     href="/en/docs/ui"
   />
   <Card
-    title="Foldocs MDX"
+    title="Effectpress MDX"
     description="Portable Markdown and MDX compilation."
     icon="file-text"
     href="/en/docs/mdx"
@@ -45,7 +45,7 @@ Pass a Lucide icon name through `icon`, or override that name in `site.icons`.
 
 ## Steps
 
-Wrap ordered procedures in `Steps` and `Step`. Foldocs supplies the counter,
+Wrap ordered procedures in `Steps` and `Step`. Effectpress supplies the counter,
 guide line, spacing, and responsive alignment.
 
 <Steps>
@@ -79,14 +79,14 @@ prerendered output before hydration.
   <Tab title="pnpm">
 
 ```bash
-pnpm create foldocs my-docs
+pnpm create effectpress my-docs
 ```
 
   </Tab>
   <Tab title="npm">
 
 ```bash
-npm create foldocs@latest my-docs
+npm create effectpress@latest my-docs
 ```
 
   </Tab>
@@ -120,11 +120,11 @@ Use `Files`, `Folder`, and `File` to explain generated project structure.
       </Folder>
     </Folder>
   </Folder>
-  <File name="foldocs.config.ts" icon="settings" />
+  <File name="effectpress.config.ts" icon="settings" />
 </Files>
 
 ## Component overrides
 
 Project-owned renderers take precedence over the defaults. Register a component
 under the same MDX name when a product needs custom markup or behavior; all
-unmodified components continue to use the Foldocs implementation.
+unmodified components continue to use the Effectpress implementation.

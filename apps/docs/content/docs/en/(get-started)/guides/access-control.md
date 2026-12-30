@@ -5,7 +5,7 @@ description: Protect private documentation without moving authorization into pag
 
 # Access control
 
-Foldocs emits static files, so access control belongs at the hosting edge. Put
+Effectpress emits static files, so access control belongs at the hosting edge. Put
 Cloudflare Access, an authenticated reverse proxy, or an equivalent platform
 policy in front of every HTML, Markdown, search-index, asset, and LLM route.
 

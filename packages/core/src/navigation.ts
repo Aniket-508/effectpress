@@ -1,4 +1,4 @@
-import type { PageMetadata } from '@foldocs/content'
+import type { PageMetadata } from '@effectpress/content'
 
 export interface NavigationPage {
   readonly _tag: 'Page'

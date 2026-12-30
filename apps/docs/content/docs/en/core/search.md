@@ -6,7 +6,7 @@ icon: search
 
 # Search contract
 
-`@foldocs/search` keeps search behavior independent of UI and provider SDKs.
+`@effectpress/search` keeps search behavior independent of UI and provider SDKs.
 
 ## Browser contract
 

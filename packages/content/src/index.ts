@@ -1,6 +1,6 @@
 import { Schema as S } from 'effect'
 
-/** Author-controlled metadata shared by every Foldocs content source. */
+/** Author-controlled metadata shared by every Effectpress content source. */
 export const PageFrontmatter = S.Struct({
   title: S.String,
   description: S.optionalKey(S.String),
@@ -100,7 +100,7 @@ export const ContentFile = S.Struct({
 })
 export type ContentFile = typeof ContentFile.Type
 
-/** Build-time source consumed by the Foldocs Vite plugin. */
+/** Build-time source consumed by the Effectpress Vite plugin. */
 export interface ContentAdapter {
   readonly name: string
   readonly load: () => Promise<ReadonlyArray<ContentFile>>

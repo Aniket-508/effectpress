@@ -5,7 +5,7 @@ description: Define locale names, directions, route parsing, and interface trans
 
 # Locale configuration
 
-Configure locales in `foldocs.config.ts`:
+Configure locales in `effectpress.config.ts`:
 
 ```ts
 i18n: {

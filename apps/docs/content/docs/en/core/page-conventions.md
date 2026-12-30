@@ -5,7 +5,7 @@ description: Map files, route groups, frontmatter, and metadata files to stable 
 
 # Page conventions
 
-Foldocs discovers Markdown and MDX from the configured content directory and
+Effectpress discovers Markdown and MDX from the configured content directory and
 turns every accepted file into a typed manifest entry. Routing remains a build
 concern: the generated application receives canonical URLs instead of reading
 the filesystem in the browser.
@@ -29,7 +29,7 @@ Frontmatter controls the page tree and generated metadata:
 ```yaml
 ---
 title: Deploy to production
-description: Publish a static Foldocs site.
+description: Publish a static Effectpress site.
 label: Deployment
 icon: cloud-upload
 order: 4
@@ -49,7 +49,7 @@ Place `meta.json` inside a directory to configure the folder:
 ```json
 {
   "title": "Manual installation",
-  "description": "Add Foldocs to an existing application",
+  "description": "Add Effectpress to an existing application",
   "icon": "wrench",
   "defaultOpen": false,
   "pages": ["index", "pnpm", "npm", "bun"]
@@ -69,5 +69,5 @@ links, search records, and static output.
 ## Validation
 
 The Vite plugin rejects duplicate URLs, unsafe adapter paths, invalid
-frontmatter, and pages that fail compilation. `foldocs check` additionally
+frontmatter, and pages that fail compilation. `effectpress check` additionally
 validates local links and heading fragments.

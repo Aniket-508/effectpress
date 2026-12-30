@@ -1,11 +1,11 @@
 {
-  "name": "@foldocs/search-typesense",
-  "version": "0.1.0",
-  "description": "Typesense search and collection synchronization adapter for Foldocs.",
+  "name": "@effectpress/search-typesense",
+  "version": "0.0.0",
+  "description": "Typesense search and collection synchronization adapter for Effectpress.",
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "https://github.com/tarkaworks/foldocs",
+    "url": "https://github.com/Aniket-508/effectpress",
     "directory": "packages/search-typesense"
   },
   "type": "module",
@@ -25,7 +25,7 @@
     "test": "vitest run --passWithNoTests"
   },
   "dependencies": {
-    "@foldocs/search": "workspace:*",
+    "@effectpress/search": "workspace:*",
     "effect": "4.0.0-beta.102"
   },
   "peerDependencies": {

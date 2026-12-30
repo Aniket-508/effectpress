@@ -1,0 +1,71 @@
+---
+title: Inicio rápido
+description: Crea una aplicación Effectpress y empieza a escribir documentación.
+icon: rocket
+order: 1
+---
+
+# Inicio rápido
+
+Escribe Markdown o MDX determinista aquí. Los archivos dentro de
+`content/docs/<locale>` generan rutas, navegación, resultados de búsqueda y
+salidas legibles por LLM automáticamente.
+
+<Callout title="Listo desde el primer momento">
+  La interfaz adaptable, la búsqueda local, el tema oscuro, el resaltado de
+  sintaxis, el índice, las rutas `.md`, el sitemap y llms.txt ya están
+  configurados.
+</Callout>
+
+## Ejecutar el servidor de desarrollo
+
+```npm
+npm install
+npm run dev
+```
+
+## Añadir tu primera página
+
+Crea `content/docs/es/concepts/effects.md`. Automáticamente se convierte en
+`/es/docs/concepts/effects` y se incorpora a la navegación, búsqueda, salida
+estática y corpus para LLM.
+
+## Empieza a escribir
+
+<Cards>
+  <Card title="Configuración" href="/es/docs/configuration">
+    Configura la marca, las rutas, la búsqueda y la compilación.
+  </Card>
+</Cards>
+
+## Runtime impulsado por Effect
+
+El sitio generado es una aplicación Foldkit. Su modelo, mensajes, comandos,
+carga de páginas, navegación y búsqueda están tipados e impulsados por Effect.
+
+```ts
+import { createDocsProgram } from 'effectpress'
+import {
+  basePath,
+  i18n,
+  landingSocialImages,
+  manifest,
+  navigations,
+  og,
+  searchIndexUrls,
+  seo,
+  siteConfig,
+} from 'virtual:effectpress'
+
+export const program = createDocsProgram({
+  manifest,
+  basePath,
+  i18n,
+  landingSocialImages,
+  navigations,
+  og,
+  searchIndexUrls,
+  seo,
+  site: siteConfig,
+})
+```

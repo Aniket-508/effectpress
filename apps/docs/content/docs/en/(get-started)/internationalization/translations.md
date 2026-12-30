@@ -7,19 +7,19 @@ description: Translate built-in labels while preserving complete locale defaults
 
 ## Partial UI dictionaries
 
-Each locale may provide partial `ui` strings. Foldocs merges them with the
+Each locale may provide partial `ui` strings. Effectpress merges them with the
 English defaults so newly introduced labels never render empty after an upgrade.
 
 ## Product terminology
 
-The `@foldocs/language` package provides maintained locale helpers for Spanish,
+The `@effectpress/language` package provides maintained locale helpers for Spanish,
 Simplified and Traditional Chinese, French, German, Japanese, Korean,
 Portuguese, and Arabic. You can also
 define project terminology directly when product names or editorial language
 need a custom translation.
 
 ```ts
-import { composeTranslations, french } from '@foldocs/language'
+import { composeTranslations, french } from '@effectpress/language'
 
 const productFrench = {
   ...french(),
