@@ -17,6 +17,11 @@ Builds also emit `llms.txt`, a compact linked index, and `llms-full.txt`, a
 complete corpus. Localized projects receive per-locale versions that respect
 fallback pages and canonical URLs.
 
+`llms.txt` follows the sidebar: each top-level folder or separator becomes a
+section, in `meta.json` order, and links point straight at the `.md` files. Set
+`llms: optional` in a page's frontmatter to move it to the closing `Optional`
+section, which agents may skip when context is limited.
+
 ## Provenance
 
 Each page's Markdown starts with frontmatter naming its canonical URL, title,

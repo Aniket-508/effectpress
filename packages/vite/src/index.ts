@@ -781,9 +781,70 @@ const llmsFrontmatterStamp = (
     .join(' ')
 }
 
+/** A `llms.txt` entry, linking the Markdown asset whenever one is published. */
+const llmsPageLink = (
+  config: ResolvedEffectpressConfig,
+  metadata: PageMetadata,
+): string => {
+  const pathname = config.markdown
+    ? `/${markdownAssetPath(metadata.url)}`
+    : metadata.url
+  const href =
+    config.site.baseUrl === undefined
+      ? pathname
+      : absoluteUrl(config.site.baseUrl, pathname)
+  const description = metadata.frontmatter.description
+  return `- [${metadata.frontmatter.title}](${href})${
+    description === undefined ? '' : `: ${description}`
+  }`
+}
+
+const navigationPages = (node: NavigationNode): ReadonlyArray<PageMetadata> => {
+  if (node._tag === 'Page') return [node.page]
+  if (node._tag !== 'Folder') return []
+  return [
+    ...(node.index?._tag === 'Page' ? [node.index.page] : []),
+    ...node.children.flatMap(navigationPages),
+  ]
+}
+
+/**
+ * Groups pages by top-level folder or separator, in sidebar order. Pages the
+ * navigation leaves out fall under "Documentation".
+ */
+const llmsSections = (
+  navigation: ReadonlyArray<NavigationNode>,
+  pages: ReadonlyArray<PageMetadata>,
+): ReadonlyMap<string, ReadonlyArray<PageMetadata>> => {
+  const unplaced = new Map(pages.map(page => [page.url, page]))
+  const sections = new Map<string, Array<PageMetadata>>()
+  const place = (title: string, candidates: ReadonlyArray<PageMetadata>) => {
+    for (const { url } of candidates) {
+      const page = unplaced.get(url)
+      if (page === undefined) continue
+      unplaced.delete(url)
+      const section = sections.get(title)
+      if (section === undefined) sections.set(title, [page])
+      else section.push(page)
+    }
+  }
+  let heading = 'Documentation'
+  for (const node of navigation) {
+    if (node._tag === 'Separator') heading = node.label
+    else
+      place(
+        node._tag === 'Folder' ? node.label : heading,
+        navigationPages(node),
+      )
+  }
+  place('Documentation', [...unplaced.values()])
+  return sections
+}
+
 export const makeLlmsIndex = (
   config: ResolvedEffectpressConfig,
   pages: ReadonlyArray<DiscoveredPage>,
+  navigation: ReadonlyArray<NavigationNode>,
   version: string | undefined,
   locale = config.i18n.defaultLocale,
 ): string => {
@@ -796,24 +857,30 @@ export const makeLlmsIndex = (
       ? undefined
       : `> ${config.site.description}`,
     llmsFrontmatterStamp(config, version),
-    `Every documentation page is available as Markdown by appending \`.md\` to its URL. A single-file concatenation is available at ${
+    `${
+      config.markdown
+        ? 'Links point to the Markdown version of each page; remove `.md` for the HTML page. '
+        : ''
+    }A single-file concatenation is available at ${
       config.site.baseUrl === undefined
         ? fullPath
         : absoluteUrl(config.site.baseUrl, fullPath)
     }.`,
-    '## Documentation',
   ].filter((line): line is string => line !== undefined)
-  const links = pages.map(({ metadata }) => {
-    const href =
-      config.site.baseUrl === undefined
-        ? metadata.url
-        : absoluteUrl(config.site.baseUrl, metadata.url)
-    const description = metadata.frontmatter.description
-    return `- [${metadata.frontmatter.title}](${href})${
-      description === undefined ? '' : `: ${description}`
-    }`
-  })
-  return `${[...header, ...links].join('\n\n')}\n`
+  const metadata = pages.map(page => page.metadata)
+  const isOptional = (page: PageMetadata) =>
+    page.frontmatter.llms === 'optional'
+  const sections = llmsSections(
+    navigation,
+    metadata.filter(page => !isOptional(page)),
+  )
+  const body = [...sections, ['Optional', metadata.filter(isOptional)] as const]
+    .filter(([, entries]) => entries.length > 0)
+    .flatMap(([title, entries]) => [
+      `## ${title}`,
+      entries.map(page => llmsPageLink(config, page)).join('\n'),
+    ])
+  return `${[...header, ...body].join('\n\n')}\n`
 }
 
 export const makeLlmsFull = (
@@ -1809,6 +1876,7 @@ export const effectpress = (options: EffectpressPluginOptions): Plugin => {
             source: makeLlmsIndex(
               config,
               localizedPages,
+              navigation,
               resolvedLlmsVersion,
               locale,
             ),
@@ -1836,6 +1904,7 @@ export const effectpress = (options: EffectpressPluginOptions): Plugin => {
             source: makeLlmsIndex(
               config,
               defaultPages,
+              defaultNavigation,
               resolvedLlmsVersion,
               config.i18n.defaultLocale,
             ),
