@@ -17,6 +17,65 @@ export interface MarkdownPage {
   readonly compiled: CompiledPage
 }
 
+export interface PageMarkdownOptions extends ComponentViews {
+  /** Page URL prepended to `#fragment` links when pages are concatenated. */
+  readonly fragmentBase?: string | undefined
+  /** Emits a provenance frontmatter block (url, locale, breadcrumbs, version, ...). Default: `false`. */
+  readonly frontmatter?: boolean
+  /**
+   * Emits provenance as a fenced YAML block, for pages placed inside a larger
+   * document where `---` would no longer be parsed as frontmatter.
+   */
+  readonly fencedFrontmatter?: boolean
+  /** Ancestor navigation labels, in display order, for the frontmatter block. */
+  readonly breadcrumbs?: ReadonlyArray<string>
+  /** Product version stamped into the frontmatter block. */
+  readonly version?: string
+}
+
+const yamlScalar = (value: string): string => JSON.stringify(value)
+
+const yamlSequence = (values: ReadonlyArray<string>): string =>
+  `[${values.map(yamlScalar).join(', ')}]`
+
+/** Provenance frontmatter for a generated `.md` asset: see issue #5. */
+const pageMarkdownFrontmatter = (
+  site: SiteConfig,
+  metadata: PageMetadata,
+  options: PageMarkdownOptions,
+): string => {
+  const url =
+    site.baseUrl === undefined
+      ? metadata.url
+      : new URL(
+          metadata.url.replace(/^\//u, ''),
+          `${site.baseUrl.replace(/\/+$/u, '')}/`,
+        ).toString()
+  const contentLocale = metadata.sourceLocale ?? metadata.locale
+  const lines = [
+    `url: ${yamlScalar(url)}`,
+    `title: ${yamlScalar(metadata.frontmatter.title)}`,
+    ...(metadata.frontmatter.description === undefined
+      ? []
+      : [`description: ${yamlScalar(metadata.frontmatter.description)}`]),
+    ...(contentLocale === undefined
+      ? []
+      : [`locale: ${yamlScalar(contentLocale)}`]),
+    ...(options.breadcrumbs === undefined || options.breadcrumbs.length === 0
+      ? []
+      : [`breadcrumbs: ${yamlSequence(options.breadcrumbs)}`]),
+    ...(metadata.lastModified === undefined
+      ? []
+      : [`lastModified: ${yamlScalar(metadata.lastModified)}`]),
+    ...(options.version === undefined
+      ? []
+      : [`version: ${yamlScalar(options.version)}`]),
+  ]
+  const [open, close] =
+    options.fencedFrontmatter === true ? ['```yaml', '```'] : ['---', '---']
+  return `${open}\n${lines.join('\n')}\n${close}\n`
+}
+
 const trimPath = (pathname: string): string => {
   if (pathname === '/') return pathname
   return pathname.replace(/\/+$/u, '')
@@ -73,24 +132,26 @@ const withoutLeadingTitle = (page: CompiledPage): Document => ({
 export const makePageMarkdown = (
   site: SiteConfig,
   { metadata, compiled }: MarkdownPage,
-  views: ComponentViews = {},
-  fragmentBase?: string,
+  options: PageMarkdownOptions = {},
 ): string => {
   const body = documentToMarkdown(withoutLeadingTitle(compiled), {
     ...(site.baseUrl === undefined ? {} : { baseUrl: site.baseUrl }),
-    fragmentBase,
-    renderComponent: componentMarkdownRenderer(compiled, views, {
+    fragmentBase: options.fragmentBase,
+    renderComponent: componentMarkdownRenderer(compiled, options, {
       baseUrl: site.baseUrl,
-      fragmentBase,
+      fragmentBase: options.fragmentBase,
     }),
   }).trim()
-  return `${[
+  const page = `${[
     `# ${metadata.frontmatter.title}`,
     metadata.frontmatter.description,
     body.length === 0 ? undefined : body,
   ]
     .filter((value): value is string => value !== undefined)
     .join('\n\n')}\n`
+  return options.frontmatter === true
+    ? `${pageMarkdownFrontmatter(site, metadata, options)}\n${page}`
+    : page
 }
 
 /** Markdown representation of Effectpress' built-in `/` landing page. */

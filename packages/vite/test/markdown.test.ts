@@ -68,6 +68,53 @@ Read [configuration](https://effectpress.vercel.app/docs/configuration).
 `)
   })
 
+  it('emits provenance frontmatter when requested', async () => {
+    const compiled = await compile(
+      `---
+title: Getting started
+description: Build your first site.
+---
+
+# Getting started
+`,
+      { highlight: false },
+    )
+
+    const markdown = makePageMarkdown(
+      { title: 'Effectpress', baseUrl: 'https://effectpress.vercel.app' },
+      {
+        metadata: {
+          id: 'getting-started.mdx',
+          slug: 'getting-started',
+          url: '/docs/getting-started',
+          file: 'content/docs/getting-started.mdx',
+          locale: 'es',
+          sourceLocale: 'en',
+          lastModified: '2026-08-03',
+          frontmatter: compiled.frontmatter,
+          toc: compiled.toc,
+          plainText: compiled.plainText,
+        },
+        compiled,
+      },
+      {
+        frontmatter: true,
+        breadcrumbs: ['Framework'],
+        version: '0.5.1',
+      },
+    )
+
+    expect(markdown).toMatch(/^---\n/u)
+    expect(markdown).toContain(
+      'url: "https://effectpress.vercel.app/docs/getting-started"',
+    )
+    expect(markdown).toContain('locale: "en"')
+    expect(markdown).toContain('breadcrumbs: ["Framework"]')
+    expect(markdown).toContain('lastModified: "2026-08-03"')
+    expect(markdown).toContain('version: "0.5.1"')
+    expect(markdown).toContain('# Getting started')
+  })
+
   it('represents the generated root landing at index.md', () => {
     expect(
       makeLandingMarkdown(
@@ -193,7 +240,7 @@ Status: <Status /> today.
     const site = { title: 'Effectpress', baseUrl: 'https://example.com' }
     const source = 'https://example.com/docs/title'
 
-    const corpus = makePageMarkdown(site, page, {}, source)
+    const corpus = makePageMarkdown(site, page, { fragmentBase: source })
     expect(corpus).toContain(`[Usage](${source}#usage)`)
     expect(corpus).toContain(`[Jump](${source}#usage)`)
     expect(makePageMarkdown(site, page)).toContain('[Usage](#usage)')
