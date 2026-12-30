@@ -8,7 +8,11 @@
     "apps/docs": {
       "entry": ["effectpress.config.ts"],
       "ignore": ["public/**"],
-      "ignoreDependencies": ["@effectpress/tailwind", "effectpress-core"]
+      "ignoreDependencies": [
+        "@effectpress/tailwind",
+        "@effectpress/typescript",
+        "effectpress-core"
+      ]
     },
     "packages/*": {
       "entry": ["src/index.ts"]
