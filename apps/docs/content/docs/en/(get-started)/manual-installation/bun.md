@@ -10,7 +10,7 @@ description: Install Effectpress in an existing Foldkit application with Bun.
 Install runtime packages:
 
 ```sh
-bun add effectpress foldkit effect @effect/platform-browser
+bun add effectpress foldkit @foldkit/ui effect @effect/platform-browser
 ```
 
 ## Build packages

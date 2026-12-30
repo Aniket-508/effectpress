@@ -35,10 +35,12 @@
     "effectpress-core": "workspace:*",
     "effectpress-mdx": "workspace:*",
     "effectpress-ui": "workspace:*",
-    "takumi-js": "^2.5.4",
-    "vite": "^7.0.0 || ^8.0.0"
+    "takumi-js": "^2.5.4"
   },
   "peerDependencies": {
+    "@foldkit/ui": "^0.137.0 || ^0.138.0",
+    "effect": "4.0.0-beta.102",
+    "foldkit": "^0.137.0 || ^0.138.0",
     "vite": "^7.0.0 || ^8.0.0"
   },
   "publishConfig": {
