@@ -40,6 +40,7 @@ import { generateTypeTable, transpileTypeScript } from '@effectpress/typescript'
 
 import type { ComponentViews } from './component-markdown.js'
 import {
+  type LandingProvenance,
   type PageMarkdownOptions,
   isMarkdownPreferred,
   makeLandingMarkdown,
@@ -55,6 +56,7 @@ import {
 } from './prerender.js'
 
 export {
+  type LandingProvenance,
   type PageMarkdownOptions,
   isMarkdownPreferred,
   makeLandingMarkdown,
@@ -730,6 +732,14 @@ const prepareIndexHtml = (
   return `${result.slice(0, insertAt)}\n    ${cleaned.join('\n    ')}${result.slice(insertAt)}`
 }
 
+const landingProvenance = (
+  config: ResolvedEffectpressConfig,
+  url: string,
+  locale: string | undefined,
+  version: string | undefined,
+): LandingProvenance | undefined =>
+  config.llmsFrontmatter ? { url, locale, version } : undefined
+
 /** Resolves the provenance options (see issue #5) for one page's `.md` export. */
 const markdownOptionsFor = (
   config: ResolvedEffectpressConfig,
@@ -1297,6 +1307,13 @@ export const effectpress = (options: EffectpressPluginOptions): Plugin => {
                 pages[0]?.metadata.url ??
                 config.basePath,
               config.landing,
+              landingProvenance(
+                config,
+                pageUrl,
+                landingLocale ??
+                  (config.i18n.enabled ? config.i18n.defaultLocale : undefined),
+                resolvedLlmsVersion,
+              ),
             )
           : page === undefined
             ? undefined
@@ -1755,6 +1772,12 @@ export const effectpress = (options: EffectpressPluginOptions): Plugin => {
                 pages[0]?.metadata.url ??
                 localizedPathname(config.i18n, locale, config.basePath),
               config.landing,
+              landingProvenance(
+                config,
+                landingUrl,
+                config.i18n.enabled ? locale : undefined,
+                resolvedLlmsVersion,
+              ),
             ),
           })
         }
@@ -1770,6 +1793,12 @@ export const effectpress = (options: EffectpressPluginOptions): Plugin => {
                 config.basePath,
               ),
               config.landing,
+              landingProvenance(
+                config,
+                '/',
+                config.i18n.defaultLocale,
+                resolvedLlmsVersion,
+              ),
             ),
           })
         }
