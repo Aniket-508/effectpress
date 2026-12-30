@@ -9,7 +9,7 @@ index: true
 ## Local default
 
 The generated application uses Orama for browser-local full-text search. During
-production builds Foldocs writes one `search-index.json` per locale; the browser
+production builds Effectpress writes one `search-index.json` per locale; the browser
 fetches the active index only when a search begins.
 
 ## Provider contract

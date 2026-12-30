@@ -16,7 +16,7 @@ build-time dependency of your application.
 ## Configure the adapter
 
 ```ts
-import { defineConfig, notion } from 'foldocs'
+import { defineConfig, notion } from 'effectpress'
 
 import { Client } from '@notionhq/client'
 

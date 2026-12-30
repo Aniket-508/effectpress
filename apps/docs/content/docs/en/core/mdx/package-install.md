@@ -9,11 +9,11 @@ Use the `package-install` language with either package names or one npm command:
 
 ````md
 ```package-install
-foldocs foldkit effect
+effectpress foldkit effect
 ```
 ````
 
-Foldocs compiles the source into npm, pnpm, Yarn, and Bun commands. The UI keeps
+Effectpress compiles the source into npm, pnpm, Yarn, and Bun commands. The UI keeps
 the selected manager synchronized across every install block and remembers the
 choice in the browser.
 
@@ -23,7 +23,7 @@ An npm command retains flags while being converted:
 
 ````md
 ```package-install
-npm install --save-dev @foldocs/vite
+npm install --save-dev @effectpress/vite
 ```
 ````
 

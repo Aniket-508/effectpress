@@ -1,11 +1,11 @@
-# Foldocs Search Trieve
+# Effectpress Search Trieve
 
-Trieve search and ingestion adapter for Foldocs.
+Trieve search and ingestion adapter for Effectpress.
 
 ## Installation
 
 ```bash
-pnpm add @foldocs/search-trieve @foldocs/search effect
+pnpm add @effectpress/search-trieve @effectpress/search effect
 ```
 
 ## Usage
@@ -14,8 +14,8 @@ Exports `createTrieveSearchClient()`, `createTrieveSearchIndexer()`, and `syncTr
 
 ## Documentation
 
-[Read the Foldocs documentation](https://foldocs.vercel.app/en/docs/search/trieve).
+[Read the Effectpress documentation](https://effectpress.vercel.app/en/docs/search/trieve).
 
 ## License
 
-[MIT](https://github.com/tarkaworks/foldocs/blob/main/LICENSE)
+[MIT](https://github.com/Aniket-508/effectpress/blob/main/LICENSE)

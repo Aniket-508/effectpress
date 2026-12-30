@@ -1,19 +1,19 @@
 ---
 title: Vite
-description: Compile Foldocs content and generate a static Foldkit site with the Vite plugin.
+description: Compile Effectpress content and generate a static Foldkit site with the Vite plugin.
 ---
 
 # Vite
 
-`@foldocs/vite` is the production integration for Foldocs MDX. It discovers
+`@effectpress/vite` is the production integration for Effectpress MDX. It discovers
 content, creates typed virtual modules, watches files in development, and emits
 the static documentation site.
 
 ## Installation
 
 ```npm
-npm install foldocs foldkit effect
-npm install --save-dev @foldocs/vite @foldkit/vite-plugin vite typescript
+npm install effectpress foldkit effect
+npm install --save-dev @effectpress/vite @foldkit/vite-plugin vite typescript
 ```
 
 ## Configure Vite
@@ -21,23 +21,23 @@ npm install --save-dev @foldocs/vite @foldkit/vite-plugin vite typescript
 ```ts
 import { defineConfig } from 'vite'
 
+import { effectpress } from '@effectpress/vite'
 import { foldkit } from '@foldkit/vite-plugin'
-import { foldocs } from '@foldocs/vite'
 
-import docs from './foldocs.config.js'
+import docs from './effectpress.config.js'
 
 export default defineConfig({
-  plugins: [foldocs(docs), foldkit()],
+  plugins: [effectpress(docs), foldkit()],
 })
 ```
 
-Keep `foldocs()` before the Foldkit plugin so content modules and prerender hooks
+Keep `effectpress()` before the Foldkit plugin so content modules and prerender hooks
 are available to the application pipeline.
 
 ## Configure the content root
 
 ```ts
-import { defineConfig } from 'foldocs'
+import { defineConfig } from 'effectpress'
 
 export default defineConfig({
   site: { title: 'Acme Docs' },

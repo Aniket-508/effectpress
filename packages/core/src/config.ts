@@ -1,6 +1,6 @@
 import { Schema as S } from 'effect'
 
-import type { ContentAdapter } from '@foldocs/content'
+import type { ContentAdapter } from '@effectpress/content'
 
 export const UiTranslations = S.Struct({
   home: S.optionalKey(S.String),
@@ -218,7 +218,7 @@ export const defaultUiTranslations: ResolvedUiTranslations = {
   notHelpful: 'No',
   feedbackThanks: 'Thanks for your feedback.',
   feedbackFailed: 'Feedback could not be sent. Please try again.',
-  builtWith: 'Built with Foldocs and Foldkit.',
+  builtWith: 'Built with Effectpress and Foldkit.',
   documentNotFound: 'Document not found',
   loadingDocumentation: 'Loading documentation…',
   goToDocumentationHome: 'Go to documentation home',
@@ -429,7 +429,7 @@ export const defineOgTemplate = <Template extends OgImageTemplate>(
   template: Template,
 ): Template => template
 
-export interface FoldocsConfig {
+export interface EffectpressConfig {
   readonly site: SiteConfig
   readonly seo?: SeoConfig
   readonly i18n?: I18nConfig
@@ -464,7 +464,7 @@ export interface FoldocsConfig {
   readonly ai?: false | { readonly endpoint?: string }
 }
 
-export interface ResolvedFoldocsConfig {
+export interface ResolvedEffectpressConfig {
   readonly site: SiteConfig
   readonly seo: ResolvedSeoConfig
   readonly i18n: ResolvedI18nConfig
@@ -530,26 +530,26 @@ const resolveI18n = (
   }
   const decoded = S.decodeUnknownSync(I18nConfig)(value)
   if (decoded.locales.length === 0)
-    throw new TypeError('Foldocs i18n.locales must not be empty.')
+    throw new TypeError('Effectpress i18n.locales must not be empty.')
   const localePattern = /^[a-z0-9]+(?:-[a-z0-9]+)*$/iu
   const localeNames = new Set<string>()
   for (const locale of decoded.locales) {
     if (!localePattern.test(locale.locale))
       throw new TypeError(
-        `Foldocs locale ${JSON.stringify(locale.locale)} is not a valid URL-safe locale.`,
+        `Effectpress locale ${JSON.stringify(locale.locale)} is not a valid URL-safe locale.`,
       )
     if (localeNames.has(locale.locale))
-      throw new TypeError(`Foldocs locale ${locale.locale} is duplicated.`)
+      throw new TypeError(`Effectpress locale ${locale.locale} is duplicated.`)
     localeNames.add(locale.locale)
   }
   if (!localeNames.has(decoded.defaultLocale))
     throw new TypeError(
-      `Foldocs default locale ${decoded.defaultLocale} is not listed in i18n.locales.`,
+      `Effectpress default locale ${decoded.defaultLocale} is not listed in i18n.locales.`,
     )
   const fallbackLocale = decoded.fallbackLocale ?? decoded.defaultLocale
   if (!localeNames.has(fallbackLocale))
     throw new TypeError(
-      `Foldocs fallback locale ${fallbackLocale} is not listed in i18n.locales.`,
+      `Effectpress fallback locale ${fallbackLocale} is not listed in i18n.locales.`,
     )
   return {
     enabled: true,
@@ -630,7 +630,7 @@ export const localeHomePath = (
   locale: string,
 ): string => localizedPathname(i18n, locale, '/')
 
-export const defineConfig = <const Config extends FoldocsConfig>(
+export const defineConfig = <const Config extends EffectpressConfig>(
   config: Config,
 ): Config => config
 
@@ -654,7 +654,7 @@ export const resolveSeoConfig = (
   const seo = S.decodeUnknownSync(SeoConfig)(value ?? {})
   const titleTemplate = seo.titleTemplate ?? `%s | ${site.title}`
   if (!titleTemplate.includes('%s'))
-    throw new TypeError('Foldocs seo.titleTemplate must include `%s`.')
+    throw new TypeError('Effectpress seo.titleTemplate must include `%s`.')
   const publisher = seo.publisher ?? {
     name: site.title,
     ...(site.baseUrl === undefined ? {} : { url: site.baseUrl }),
@@ -683,16 +683,18 @@ const ogDimension = (
 ): number => {
   const resolved = value ?? fallback
   if (!Number.isInteger(resolved) || resolved <= 0)
-    throw new TypeError(`Foldocs og.${name} must be a positive integer.`)
+    throw new TypeError(`Effectpress og.${name} must be a positive integer.`)
   return resolved
 }
 
-export const resolveConfig = (config: FoldocsConfig): ResolvedFoldocsConfig => {
+export const resolveConfig = (
+  config: EffectpressConfig,
+): ResolvedEffectpressConfig => {
   const site = S.decodeUnknownSync(SiteConfig)(config.site)
   const i18n = resolveI18n(config.i18n, site.locale)
   if (i18n.hideLocale === 'always' && i18n.locales.length > 1)
     throw new TypeError(
-      'Foldocs i18n.hideLocale "always" requires a single locale in a static application; use "default-locale" for multilingual static output.',
+      'Effectpress i18n.hideLocale "always" requires a single locale in a static application; use "default-locale" for multilingual static output.',
     )
   const landing = S.decodeUnknownSync(LandingConfig)(config.landing ?? {})
   const banner =
@@ -706,10 +708,12 @@ export const resolveConfig = (config: FoldocsConfig): ResolvedFoldocsConfig => {
   const landingSections = landing.sections ?? defaultLandingSections
   if (landingSections.length === 0 || !landingSections.includes('hero'))
     throw new TypeError(
-      'Foldocs landing.sections must include hero so the page has a primary heading.',
+      'Effectpress landing.sections must include hero so the page has a primary heading.',
     )
   if (new Set(landingSections).size !== landingSections.length)
-    throw new TypeError('Foldocs landing.sections must not contain duplicates.')
+    throw new TypeError(
+      'Effectpress landing.sections must not contain duplicates.',
+    )
   return {
     site: { ...site, locale: i18n.defaultLocale },
     seo: resolveSeoConfig(config.seo, site),
@@ -731,7 +735,7 @@ export const resolveConfig = (config: FoldocsConfig): ResolvedFoldocsConfig => {
       ...(landing.description === undefined
         ? {}
         : { description: landing.description }),
-      command: landing.command ?? 'pnpm create foldocs@latest',
+      command: landing.command ?? 'pnpm create effectpress@latest',
       ...(landing.footer === undefined ? {} : { footer: landing.footer }),
     },
     ...(banner === undefined ? {} : { banner }),

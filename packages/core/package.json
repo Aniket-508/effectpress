@@ -1,11 +1,11 @@
 {
-  "name": "foldocs-core",
-  "version": "0.1.2",
-  "description": "Typed configuration, navigation, manifests, sources, internationalization, and SEO for Foldocs.",
+  "name": "effectpress-core",
+  "version": "0.0.0",
+  "description": "Typed configuration, navigation, manifests, sources, internationalization, and SEO for Effectpress.",
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "https://github.com/tarkaworks/foldocs",
+    "url": "https://github.com/Aniket-508/effectpress",
     "directory": "packages/core"
   },
   "type": "module",
@@ -41,7 +41,7 @@
     "test": "vitest run --passWithNoTests"
   },
   "dependencies": {
-    "@foldocs/content": "workspace:*"
+    "@effectpress/content": "workspace:*"
   },
   "peerDependencies": {
     "effect": "4.0.0-beta.102"

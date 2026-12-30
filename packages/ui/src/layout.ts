@@ -1,11 +1,4 @@
 import { Option } from 'effect'
-import {
-  type Attribute,
-  type ChildAttribute,
-  type Html,
-  type HtmlBuilder,
-  childAttributes,
-} from 'foldkit/html'
 import type {
   BannerConfig,
   FeedbackConfig,
@@ -17,17 +10,27 @@ import type {
   ResolvedLandingConfig,
   ResolvedUiTranslations,
   SiteConfig,
-} from 'foldocs-core'
-import { interpolateTranslation, navigationContextForUrl } from 'foldocs-core'
-import type { CompiledPage } from 'foldocs-mdx'
+} from 'effectpress-core'
+import {
+  interpolateTranslation,
+  navigationContextForUrl,
+} from 'effectpress-core'
+import type { CompiledPage } from 'effectpress-mdx'
+import {
+  type Attribute,
+  type ChildAttribute,
+  type Html,
+  type HtmlBuilder,
+  childAttributes,
+} from 'foldkit/html'
 
+import type { TocItem } from '@effectpress/content'
+import type { SearchResult } from '@effectpress/search'
 import { Button, Dialog, Disclosure, Menu, Tooltip } from '@foldkit/ui'
-import type { TocItem } from '@foldocs/content'
-import type { SearchResult } from '@foldocs/search'
 
 import {
   type IconName,
-  foldocsLogoSvg,
+  effectpressLogoSvg,
   icons,
   navigationIconSvg,
 } from './icons.js'
@@ -38,16 +41,16 @@ export type ThemePreference = 'light' | 'system' | 'dark'
 const LanguageMenu = Menu.create<string>()
 const LayoutTabsMenu = Menu.create<string>()
 const PageOpenMenu = Menu.create<string>()
-export const headerLanguageMenuId = 'foldocs-header-language'
-export const sidebarLanguageMenuId = 'foldocs-sidebar-language'
-export const layoutTabsMenuId = 'foldocs-layout-tabs'
-export const pageOpenMenuId = 'foldocs-page-open'
-export const landingCopyTooltipId = 'foldocs-landing-copy'
+export const headerLanguageMenuId = 'effectpress-header-language'
+export const sidebarLanguageMenuId = 'effectpress-sidebar-language'
+export const layoutTabsMenuId = 'effectpress-layout-tabs'
+export const pageOpenMenuId = 'effectpress-page-open'
+export const landingCopyTooltipId = 'effectpress-landing-copy'
 export const initLandingCopyTooltip = (): Tooltip.Model =>
   Tooltip.init({ id: landingCopyTooltipId, showDelay: 300 })
-export const searchDialogId = 'foldocs-search'
-export const sidebarDialogId = 'foldocs-sidebar-dialog'
-export const aiDialogId = 'foldocs-ai-dialog'
+export const searchDialogId = 'effectpress-search'
+export const sidebarDialogId = 'effectpress-sidebar-dialog'
+export const aiDialogId = 'effectpress-ai-dialog'
 export const LanguageMenuModel = Menu.Model
 export type LanguageMenuModel = Menu.Model
 export const LanguageMenuMessage = Menu.Message
@@ -59,23 +62,23 @@ export type DocsMenuModel = Menu.Model
 export const DocsMenuMessage = Menu.Message
 export type DocsMenuMessage = Menu.Message
 export const initDocsMenu = (id: string): DocsMenuModel => Menu.init({ id })
-export const FoldocsDialogModel = Dialog.Model
-export type FoldocsDialogModel = Dialog.Model
-export const FoldocsDialogMessage = Dialog.Message
-export type FoldocsDialogMessage = Dialog.Message
-export const initSearchDialog = (): FoldocsDialogModel =>
+export const EffectpressDialogModel = Dialog.Model
+export type EffectpressDialogModel = Dialog.Model
+export const EffectpressDialogMessage = Dialog.Message
+export type EffectpressDialogMessage = Dialog.Message
+export const initSearchDialog = (): EffectpressDialogModel =>
   Dialog.init({
     id: searchDialogId,
     isAnimated: true,
     focusSelector: '#fd-search-input',
   })
-export const initSidebarDialog = (): FoldocsDialogModel =>
+export const initSidebarDialog = (): EffectpressDialogModel =>
   Dialog.init({
     id: sidebarDialogId,
     isAnimated: true,
     focusSelector: '#fd-sidebar a[href]',
   })
-export const initAiDialog = (): FoldocsDialogModel =>
+export const initAiDialog = (): EffectpressDialogModel =>
   Dialog.init({
     id: aiDialogId,
     isAnimated: true,
@@ -89,7 +92,9 @@ interface SearchActions<Message> {
   readonly searchKeyDown: (key: string) => Message
   readonly selectSearchResult: (url: string) => Message
   readonly toggleSearchTag: (tag: string) => Message
-  readonly gotSearchDialogMessage?: (message: FoldocsDialogMessage) => Message
+  readonly gotSearchDialogMessage?: (
+    message: EffectpressDialogMessage,
+  ) => Message
 }
 
 interface SearchOptions<Message> {
@@ -102,7 +107,7 @@ interface SearchOptions<Message> {
   readonly availableSearchTags: ReadonlyArray<string>
   readonly selectedSearchTags: ReadonlyArray<string>
   readonly translations: ResolvedUiTranslations
-  readonly searchDialog?: FoldocsDialogModel
+  readonly searchDialog?: EffectpressDialogModel
   readonly actions: SearchActions<Message>
 }
 
@@ -149,8 +154,10 @@ export interface DocsLayoutActions<Message> extends SearchActions<Message> {
   readonly closeAi?: Message
   readonly updateAiInput?: (value: string) => Message
   readonly submitAi?: Message
-  readonly gotAiDialogMessage?: (message: FoldocsDialogMessage) => Message
-  readonly gotSidebarDialogMessage?: (message: FoldocsDialogMessage) => Message
+  readonly gotAiDialogMessage?: (message: EffectpressDialogMessage) => Message
+  readonly gotSidebarDialogMessage?: (
+    message: EffectpressDialogMessage,
+  ) => Message
   readonly gotHeaderLanguageMenuMessage?: (
     message: LanguageMenuMessage,
   ) => Message
@@ -172,7 +179,7 @@ export interface DocsLayoutOptions<Message> extends SearchOptions<Message> {
   readonly previous?: PageManifestEntry<CompiledPage>
   readonly next?: PageManifestEntry<CompiledPage>
   readonly sidebarOpen: boolean
-  readonly sidebarDialog?: FoldocsDialogModel
+  readonly sidebarDialog?: EffectpressDialogModel
   readonly collapsedSidebarGroups: ReadonlyArray<string>
   readonly activeTocId: string
   readonly mobileTocOpen: boolean
@@ -196,7 +203,7 @@ export interface DocsLayoutOptions<Message> extends SearchOptions<Message> {
   readonly feedbackStatus: 'idle' | 'submitting' | 'submitted' | 'error'
   readonly imagePreview?: { readonly url: string; readonly alt: string }
   readonly ai?: DocsAiState
-  readonly aiDialog?: FoldocsDialogModel
+  readonly aiDialog?: EffectpressDialogModel
   readonly copyMarkdownStatus: 'idle' | 'loading' | 'copied' | 'error'
   readonly actions: DocsLayoutActions<Message>
   readonly markdown?: MarkdownViewOptions<Message>
@@ -314,7 +321,7 @@ const brandView = <Message>(
         [
           h.Class('fd-brand-mark'),
           h.AriaHidden(true),
-          h.InnerHTML(foldocsLogoSvg),
+          h.InnerHTML(effectpressLogoSvg),
         ],
         [],
       ),
@@ -419,7 +426,7 @@ const siteFooterView = <Message>(
             [],
             [
               ...(author === undefined
-                ? ['Built with Foldocs. ']
+                ? ['Built with Effectpress. ']
                 : [
                     'Built by ',
                     footer?.authorUrl === undefined
@@ -2467,7 +2474,7 @@ export const landingLayout = <Message>(
                         h.p(
                           [h.Class('fd-landing-lede')],
                           [
-                            'Foldocs gives you the complete documentation architecture, so you can focus on explaining your product.',
+                            'Effectpress gives you the complete documentation architecture, so you can focus on explaining your product.',
                           ],
                         ),
                         h.div(

@@ -25,18 +25,18 @@ import { codeToHtml } from 'shiki'
 import { type PluggableList, unified } from 'unified'
 import { parse as parseYaml } from 'yaml'
 
-import type * as FoldkitMarkdown from '@foldkit/markdown'
-import {
-  type MarkdownPluginOptions,
-  parseMarkdown,
-} from '@foldkit/markdown/vite'
 import {
   type PageFrontmatter as PageFrontmatterType,
   type PageReference,
   type StructuredDataSection,
   type TocItem as TocItemType,
   decodePageFrontmatter,
-} from '@foldocs/content'
+} from '@effectpress/content'
+import type * as FoldkitMarkdown from '@foldkit/markdown'
+import {
+  type MarkdownPluginOptions,
+  parseMarkdown,
+} from '@foldkit/markdown/vite'
 import {
   transformerMetaHighlight,
   transformerMetaWordHighlight,
@@ -98,7 +98,7 @@ export interface CompileOptions {
    * schemas validate directive names and attributes during compilation.
    */
   readonly markdown?: MarkdownPluginOptions
-  /** Unified Remark plugins appended to, or composed around, Foldocs defaults. */
+  /** Unified Remark plugins appended to, or composed around, Effectpress defaults. */
   readonly remarkPlugins?: ProcessorPlugins
   /** Typed post-compile transforms for the serialized Foldkit document. */
   readonly documentPlugins?: ReadonlyArray<DocumentPlugin>
@@ -748,7 +748,7 @@ const normalizeBlock = async (
           )
         if (options.resolveAutoTypeTable === undefined)
           throw new Error(
-            `AutoTypeTable requires a compiler resolver${location(node as NodeWithPosition, filePath)}. Use the @foldocs/vite integration or provide resolveAutoTypeTable.`,
+            `AutoTypeTable requires a compiler resolver${location(node as NodeWithPosition, filePath)}. Use the @effectpress/vite integration or provide resolveAutoTypeTable.`,
           )
         const properties = await options.resolveAutoTypeTable({
           source,
@@ -821,7 +821,7 @@ const normalizeBlock = async (
 }
 
 /**
- * Adapts the official @foldkit/markdown AST into Foldocs' enriched document
+ * Adapts the official @foldkit/markdown AST into Effectpress' enriched document
  * shape. Foldkit remains the parser and validator; this layer only adds the
  * heading ids, highlighted code, and component node names needed by the docs
  * shell, search index, and deterministic MDX compatibility renderer.
@@ -1636,7 +1636,7 @@ export const compile = async (
       await compileFoldkitMarkdown(resolvedSource, root, options),
     )
   } catch (error) {
-    // Foldocs historically supported GFM task lists. Keep that one explicit
+    // Effectpress historically supported GFM task lists. Keep that one explicit
     // extension while all standard `.md` pages use @foldkit/markdown as their
     // parser and schema validator.
     if (isTaskListExtensionError(error)) {

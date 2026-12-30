@@ -8,7 +8,7 @@ description: Produce stable channel and operation pages from an AsyncAPI contrac
 Write generated event documentation into its own directory.
 
 ```ts
-import { generateFiles } from '@foldocs/asyncapi'
+import { generateFiles } from '@effectpress/asyncapi'
 
 await generateFiles({
   input: './asyncapi.json',
@@ -25,5 +25,5 @@ title changes.
 
 ## CI order
 
-Validate the contract, generate files, run `foldocs check`, and build. Never let
+Validate the contract, generate files, run `effectpress check`, and build. Never let
 a failed generator fall back to stale output from a previous deployment.

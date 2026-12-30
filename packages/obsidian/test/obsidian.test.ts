@@ -1,4 +1,4 @@
-import { compile } from 'foldocs-mdx'
+import { compile } from 'effectpress-mdx'
 import { mkdir, mkdtemp, readFile, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
@@ -22,7 +22,7 @@ describe('Obsidian conversion', () => {
   })
 
   it('creates compilable managed MDX and copies attachments', async () => {
-    const root = await mkdtemp(path.join(tmpdir(), 'foldocs-vault-'))
+    const root = await mkdtemp(path.join(tmpdir(), 'effectpress-vault-'))
     const vault = path.join(root, 'vault')
     const output = path.join(root, 'docs')
     await mkdir(vault)

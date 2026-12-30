@@ -1,0 +1,45 @@
+{
+  "name": "effectpress",
+  "version": "0.0.0",
+  "description": "The beautiful and flexible Foldkit documentation framework, powered by Effect.",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Aniket-508/effectpress",
+    "directory": "packages/effectpress"
+  },
+  "type": "module",
+  "sideEffects": false,
+  "files": [
+    "dist"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run --passWithNoTests"
+  },
+  "dependencies": {
+    "@effectpress/ai": "workspace:*",
+    "@effectpress/content": "workspace:*",
+    "@effectpress/search": "workspace:*",
+    "@effectpress/search-orama": "workspace:*",
+    "effectpress-core": "workspace:*",
+    "effectpress-mdx": "workspace:*",
+    "effectpress-ui": "workspace:*",
+    "mermaid": "^11.12.0"
+  },
+  "peerDependencies": {
+    "@foldkit/ui": "^0.137.0 || ^0.138.0",
+    "effect": "4.0.0-beta.102",
+    "foldkit": "^0.137.0 || ^0.138.0"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}

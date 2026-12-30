@@ -7,7 +7,7 @@ description: Organize stable, preview, and archived documentation without changi
 
 ## Content structure
 
-Foldocs treats versions as content structure rather than runtime configuration.
+Effectpress treats versions as content structure rather than runtime configuration.
 Create one root folder per independently navigable version and point each folder
 at its own pages.
 

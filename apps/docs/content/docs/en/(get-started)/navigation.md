@@ -5,7 +5,7 @@ description: Build sidebars, root tabs, route groups, page context, and paginati
 
 # Navigation
 
-Foldocs derives a typed navigation tree from page metadata and directory
+Effectpress derives a typed navigation tree from page metadata and directory
 `meta.json` files. The same tree powers the desktop sidebar, mobile navigation,
 breadcrumbs, previous and next links, and documentation root switcher.
 

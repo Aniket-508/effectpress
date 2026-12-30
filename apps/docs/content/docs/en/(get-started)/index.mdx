@@ -1,30 +1,30 @@
 ---
 title: Quick Start
-description: Create a Foldocs application and start authoring documentation.
+description: Create a Effectpress application and start authoring documentation.
 icon: rocket
 order: 1
 ---
 
 # Quick Start
 
-Foldocs turns Markdown and deterministic MDX into a complete Foldkit documentation
+Effectpress turns Markdown and deterministic MDX into a complete Foldkit documentation
 application with typed content, navigation, full-text search, and AI-readable output.
 
 Every document is also available as processed Markdown by appending `.md` to its
 URL, with copy and view actions generated automatically.
 
 <Callout title="One command, one opinionated stack">
-  Run `pnpm create foldocs my-docs`. There is no framework picker: Foldkit is
-  the application framework and Effect powers the runtime.
+  Run `pnpm create effectpress my-docs`. There is no framework picker: Foldkit
+  is the application framework and Effect powers the runtime.
 </Callout>
 
 ## Automatic installation
 
-Create a complete Foldocs application with Foldkit, Effect, local search, static
+Create a complete Effectpress application with Foldkit, Effect, local search, static
 output, Markdown routes, and LLM files already configured:
 
 ```npm
-npm create foldocs@latest my-docs
+npm create effectpress@latest my-docs
 cd my-docs
 npm run dev
 ```
@@ -45,7 +45,7 @@ npm run dev
 ## Typed all the way down
 
 ```ts
-import { createDocsProgram } from 'foldocs'
+import { createDocsProgram } from 'effectpress'
 import {
   basePath,
   i18n,
@@ -56,7 +56,7 @@ import {
   searchIndexUrls,
   seo,
   siteConfig,
-} from 'virtual:foldocs'
+} from 'virtual:effectpress'
 
 const program = createDocsProgram({
   basePath,

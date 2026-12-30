@@ -1,28 +1,28 @@
-# Foldocs CLI
+# Effectpress CLI
 
-Authoring, validation, customization, tree, component, and preview commands for Foldocs.
+Authoring, validation, customization, tree, component, and preview commands for Effectpress.
 
 ## Installation
 
 ```bash
-pnpm add -D @foldocs/cli
+pnpm add -D @effectpress/cli
 ```
 
 ## Usage
 
 ```bash
-pnpm foldocs check
-pnpm foldocs add callout tabs
-pnpm foldocs tree
-pnpm foldocs preview
+pnpm effectpress check
+pnpm effectpress add callout tabs
+pnpm effectpress tree
+pnpm effectpress preview
 ```
 
 The command implementations are also exported for programmatic use.
 
 ## Documentation
 
-[Read the Foldocs documentation](https://foldocs.vercel.app/en/docs/cli).
+[Read the Effectpress documentation](https://effectpress.vercel.app/en/docs/cli).
 
 ## License
 
-[MIT](https://github.com/tarkaworks/foldocs/blob/main/LICENSE)
+[MIT](https://github.com/Aniket-508/effectpress/blob/main/LICENSE)

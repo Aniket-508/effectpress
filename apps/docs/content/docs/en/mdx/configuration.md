@@ -1,17 +1,17 @@
 ---
 title: Configuration
-description: Configure Foldocs content and extend its deterministic compilation pipeline.
+description: Configure Effectpress content and extend its deterministic compilation pipeline.
 ---
 
 # Configuration
 
-Foldocs separates serializable site configuration from build-time compiler and
+Effectpress separates serializable site configuration from build-time compiler and
 renderer extensions.
 
 ## Site configuration
 
 ```ts
-import { defineConfig } from 'foldocs'
+import { defineConfig } from 'effectpress'
 
 export default defineConfig({
   site: { title: 'Acme Docs' },
@@ -28,7 +28,7 @@ The Vite plugin accepts Remark plugins, typed document transforms, include
 settings, Foldkit Markdown islands, custom component views, and a highlighter.
 
 ```ts
-foldocs({
+effectpress({
   ...docs,
   remarkPlugins: defaults => [...defaults, remarkMyPlugin],
   documentPlugins: [page => ({ ...page, source: normalize(page.source) })],
@@ -40,7 +40,7 @@ foldocs({
 })
 ```
 
-`documentPlugins` operate on Foldocs' serializable document rather than an HTML
+`documentPlugins` operate on Effectpress' serializable document rather than an HTML
 tree. This preserves the same output for the Foldkit UI, static pages, search,
 Markdown routes, and LLM files.
 

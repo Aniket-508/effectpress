@@ -1,25 +1,25 @@
-# Foldocs OpenAPI
+# Effectpress OpenAPI
 
-Generate searchable Foldocs API reference pages and request playgrounds from OpenAPI documents.
+Generate searchable Effectpress API reference pages and request playgrounds from OpenAPI documents.
 
 ## Installation
 
 ```bash
-pnpm add -D @foldocs/openapi
+pnpm add -D @effectpress/openapi
 ```
 
 ## Usage
 
 ```bash
-pnpm foldocs-openapi openapi.yaml content/docs/en/api /en/docs/api
+pnpm effectpress-openapi openapi.yaml content/docs/en/api /en/docs/api
 ```
 
 The package also exports `parseOpenApi()` and `generateOpenApiFiles()` for programmatic generation.
 
 ## Documentation
 
-[Read the Foldocs documentation](https://foldocs.vercel.app/en/docs/integrations/openapi).
+[Read the Effectpress documentation](https://effectpress.vercel.app/en/docs/integrations/openapi).
 
 ## License
 
-[MIT](https://github.com/tarkaworks/foldocs/blob/main/LICENSE)
+[MIT](https://github.com/Aniket-508/effectpress/blob/main/LICENSE)

@@ -27,7 +27,7 @@ export interface GeneratedVaultResult {
   readonly files: ReadonlyArray<string>
 }
 
-const generatedManifestName = '.foldocs-obsidian.json'
+const generatedManifestName = '.effectpress-obsidian.json'
 const markdownPattern = /\.md$/iu
 
 const slugifySegment = (value: string): string =>

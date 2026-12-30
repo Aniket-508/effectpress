@@ -1,16 +1,16 @@
 ---
 title: Trieve
-description: Connect Foldocs search and ingestion to a Trieve dataset.
+description: Connect Effectpress search and ingestion to a Trieve dataset.
 ---
 
 # Trieve
 
-`@foldocs/search-trieve` adapts a Trieve dataset to the common Foldocs search
+`@effectpress/search-trieve` adapts a Trieve dataset to the common Effectpress search
 contracts.
 
 ## APIs
 
-- `createTrieveSearchClient` maps Trieve hits into Foldocs results.
+- `createTrieveSearchClient` maps Trieve hits into Effectpress results.
 - `createTrieveSearchIndexer` prepares build output for ingestion.
 - `syncTrieveSearch` synchronizes the complete documentation corpus.
 

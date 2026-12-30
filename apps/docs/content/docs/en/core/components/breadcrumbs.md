@@ -10,7 +10,7 @@ page URL. It ignores static separators and treats a folder index as the folder
 destination rather than repeating the folder label.
 
 ```ts
-import { navigationContextForUrl } from 'foldocs-core'
+import { navigationContextForUrl } from 'effectpress-core'
 
 const labels = navigationContextForUrl(navigation, currentUrl)
 // ['Guides', 'Deployment']

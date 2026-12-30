@@ -1,17 +1,17 @@
 ---
 title: Algolia
-description: Synchronize Foldocs documents to Algolia and query them in the browser.
+description: Synchronize Effectpress documents to Algolia and query them in the browser.
 ---
 
 # Algolia
 
-`@foldocs/search-algolia` separates browser search from privileged indexing.
+`@effectpress/search-algolia` separates browser search from privileged indexing.
 
 ## APIs
 
 - `createAlgoliaSearchClient` adapts an Algolia search-only client.
 - `createAlgoliaSearchIndexer` prepares records for an index.
-- `syncAlgoliaSearch` replaces the indexed Foldocs corpus deterministically.
+- `syncAlgoliaSearch` replaces the indexed Effectpress corpus deterministically.
 
 ## Record identity
 

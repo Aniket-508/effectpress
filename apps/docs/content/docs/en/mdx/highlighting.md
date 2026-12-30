@@ -21,7 +21,7 @@ always remains available for copy controls, Markdown output, search, and tests.
 
 ## Twoslash
 
-Use `@foldocs/twoslash` for compiler-powered TypeScript hover information. Keep
+Use `@effectpress/twoslash` for compiler-powered TypeScript hover information. Keep
 it opt-in for explicit blocks so ordinary snippets stay fast to build.
 
 ## Trusted markup

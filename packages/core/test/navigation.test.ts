@@ -168,7 +168,7 @@ describe('navigation', () => {
       '': {
         pages: [
           '---[sparkles]Start---',
-          '[GitHub](https://github.com/tarkaworks/foldocs)',
+          '[GitHub](https://github.com/Aniket-508/effectpress)',
           '...guides',
           'z...a',
           '!hidden',
@@ -186,7 +186,7 @@ describe('navigation', () => {
       {
         _tag: 'Link',
         label: 'GitHub',
-        url: 'https://github.com/tarkaworks/foldocs',
+        url: 'https://github.com/Aniket-508/effectpress',
       },
       { _tag: 'Page', label: 'Guide overview' },
       { _tag: 'Page', label: 'Advanced guide' },

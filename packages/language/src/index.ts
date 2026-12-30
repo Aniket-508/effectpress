@@ -1,4 +1,4 @@
-import type { LocaleConfig, UiTranslations } from 'foldocs-core'
+import type { LocaleConfig, UiTranslations } from 'effectpress-core'
 
 export interface LanguagePack extends LocaleConfig {
   readonly ui: UiTranslations
@@ -66,7 +66,7 @@ const spanishUi = {
   pagination: 'Paginación',
   previousPage: 'Anterior',
   nextPage: 'Siguiente',
-  builtWith: 'Creado con Foldocs y Foldkit.',
+  builtWith: 'Creado con Effectpress y Foldkit.',
   documentNotFound: 'Documento no encontrado',
   loadingDocumentation: 'Cargando documentación…',
   goToDocumentationHome: 'Ir al inicio de la documentación',
@@ -124,7 +124,7 @@ const simplifiedChineseUi = {
   pagination: '分页',
   previousPage: '上一页',
   nextPage: '下一页',
-  builtWith: '使用 Foldocs 和 Foldkit 构建。',
+  builtWith: '使用 Effectpress 和 Foldkit 构建。',
   documentNotFound: '未找到文档',
   loadingDocumentation: '正在加载文档…',
   goToDocumentationHome: '返回文档首页',

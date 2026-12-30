@@ -13,7 +13,7 @@ across locales so switcher links can be generated deterministically.
 
 ## Fallback routes
 
-When a translation is missing, Foldocs loads the fallback locale's source into
+When a translation is missing, Effectpress loads the fallback locale's source into
 the requested route. Metadata records both the route locale and source locale,
 which keeps search filtering, navigation, Markdown URLs, and alternate links
 correct.

@@ -67,7 +67,7 @@ export interface GenerateTypeTableOptions {
   readonly tsconfig?: string
 }
 
-const generatedManifestName = '.foldocs-typescript.json'
+const generatedManifestName = '.effectpress-typescript.json'
 
 const slugify = (value: string): string =>
   value
@@ -225,7 +225,7 @@ export const extractTypeScriptApi = (
   return result.sort((left, right) => left.name.localeCompare(right.name))
 }
 
-/** Extract object-like properties for Foldocs' inline AutoTypeTable component. */
+/** Extract object-like properties for Effectpress' inline AutoTypeTable component. */
 export const generateTypeTable = (
   input: string,
   exportName: string,

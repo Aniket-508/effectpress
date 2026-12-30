@@ -5,7 +5,7 @@ import {
   type ContentFile,
   decodeContentFile,
   defineContentAdapter,
-} from '@foldocs/content'
+} from '@effectpress/content'
 
 export class RemoteContentError extends Error {
   readonly _tag = 'RemoteContentError'
@@ -14,7 +14,9 @@ export class RemoteContentError extends Error {
     readonly url: string,
     readonly cause: unknown,
   ) {
-    super(`Unable to load remote Foldocs content from ${url}: ${String(cause)}`)
+    super(
+      `Unable to load remote Effectpress content from ${url}: ${String(cause)}`,
+    )
   }
 }
 

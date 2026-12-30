@@ -1,4 +1,4 @@
-import type { OgImageTemplateContext } from 'foldocs-core'
+import type { OgImageTemplateContext } from 'effectpress-core'
 import { describe, expect, it } from 'vitest'
 
 import { defaultOgImageTemplate, renderOgImage } from '../src/og.js'
@@ -6,9 +6,9 @@ import { defaultOgImageTemplate, renderOgImage } from '../src/og.js'
 const context = {
   kind: 'page',
   site: {
-    title: 'Foldocs',
-    logoText: 'Foldocs',
-    baseUrl: 'https://foldocs.vercel.app',
+    title: 'Effectpress',
+    logoText: 'Effectpress',
+    baseUrl: 'https://effectpress.vercel.app',
   },
   title: 'Quick <Start>',
   description: 'Build documentation with Foldkit & Effect.',
@@ -28,7 +28,7 @@ describe('Open Graph image rendering', () => {
     expect(markup).toContain('Quick &lt;Start&gt;')
     expect(markup).toContain('Foldkit &amp; Effect.')
     expect(markup).toContain('Made by Tarkaworks')
-    expect(markup).not.toContain('foldocs.vercel.app')
+    expect(markup).not.toContain('effectpress.vercel.app')
     expect(markup).not.toContain('transform:rotate')
     expect(markup).not.toContain('border:')
     expect(markup).toContain('right:-74px;bottom:-150px')
@@ -42,7 +42,7 @@ describe('Open Graph image rendering', () => {
       { ...context, width: 600, height: 315 },
       templateContext => {
         received = templateContext
-        return `<div style="width:100%;height:100%;display:flex;background:#1c1a20;color:white;font-family:Inter,sans-serif;align-items:center;justify-content:center;font-size:48px;">Foldocs</div>`
+        return `<div style="width:100%;height:100%;display:flex;background:#1c1a20;color:white;font-family:Inter,sans-serif;align-items:center;justify-content:center;font-size:48px;">Effectpress</div>`
       },
     )
     const png = Buffer.from(image)

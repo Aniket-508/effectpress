@@ -1,18 +1,18 @@
 ---
 title: Orama
-description: Use Foldocs' zero-configuration local full-text search provider.
+description: Use Effectpress' zero-configuration local full-text search provider.
 ---
 
 # Orama
 
-`@foldocs/search-orama` is the default search provider. The production build
+`@effectpress/search-orama` is the default search provider. The production build
 emits a locale-specific JSON index, and the browser loads it only after the first
 search interaction.
 
 ## Configure local search
 
 ```ts
-import { orama } from '@foldocs/search-orama'
+import { orama } from '@effectpress/search-orama'
 
 const search = orama({ tolerance: 1 })
 ```

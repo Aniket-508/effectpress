@@ -17,8 +17,8 @@ describe('EPUB export', () => {
         },
       ],
       {
-        title: 'Foldocs',
-        identifier: 'urn:foldocs:test',
+        title: 'Effectpress',
+        identifier: 'urn:effectpress:test',
         modified: new Date('2026-01-01T00:00:00Z'),
         assets: [
           {
@@ -44,7 +44,7 @@ describe('EPUB export', () => {
   })
 
   it('embeds and rewrites local content attachments', async () => {
-    const root = await mkdtemp(path.join(tmpdir(), 'foldocs-epub-'))
+    const root = await mkdtemp(path.join(tmpdir(), 'effectpress-epub-'))
     const content = path.join(root, 'content')
     const assets = path.join(content, '_assets')
     const output = path.join(root, 'docs.epub')

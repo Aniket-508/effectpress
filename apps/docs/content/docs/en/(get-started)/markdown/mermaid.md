@@ -8,7 +8,7 @@ tags:
 
 # Mermaid
 
-Foldocs recognizes fenced code blocks whose language is `mermaid`. No custom MDX
+Effectpress recognizes fenced code blocks whose language is `mermaid`. No custom MDX
 component or Remark plugin is required.
 
 ## Write a diagram

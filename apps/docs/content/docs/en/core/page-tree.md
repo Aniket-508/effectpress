@@ -1,11 +1,11 @@
 ---
 title: Page tree
-description: Understand the typed separators, pages, folders, and root tabs used by Foldocs.
+description: Understand the typed separators, pages, folders, and root tabs used by Effectpress.
 ---
 
 # Page tree
 
-Foldocs turns filesystem pages and `meta.json` files into a typed
+Effectpress turns filesystem pages and `meta.json` files into a typed
 `ReadonlyArray<NavigationNode>`.
 
 ## Node types

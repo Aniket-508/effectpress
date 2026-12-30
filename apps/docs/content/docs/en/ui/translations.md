@@ -5,16 +5,16 @@ description: Localize navigation, search, page actions, pagination, and accessib
 
 # UI translations
 
-Foldocs keeps interface translations separate from page content. Every locale can
+Effectpress keeps interface translations separate from page content. Every locale can
 override labels while unspecified values fall back to the default English pack.
 
 ## Language packs
 
-`@foldocs/language` includes Spanish, Simplified Chinese, and Traditional Chinese
+`@effectpress/language` includes Spanish, Simplified Chinese, and Traditional Chinese
 packs. A pack combines locale metadata with a complete `UiTranslations` value.
 
 ```ts
-import { spanish } from '@foldocs/language'
+import { spanish } from '@effectpress/language'
 
 const languages = [spanish()]
 ```

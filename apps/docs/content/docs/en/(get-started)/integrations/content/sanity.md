@@ -1,18 +1,18 @@
 ---
 title: Sanity
-description: Map Sanity records into typed Foldocs content files.
+description: Map Sanity records into typed Effectpress content files.
 ---
 
 # Sanity
 
-`@foldocs/sanity` adapts a Sanity client to the `ContentSource` contract. Your
-query remains project-owned; Foldocs only maps returned records into stable paths
+`@effectpress/sanity` adapts a Sanity client to the `ContentSource` contract. Your
+query remains project-owned; Effectpress only maps returned records into stable paths
 and source strings.
 
 ## Configure the adapter
 
 ```ts
-import { createSanityContentSource } from '@foldocs/sanity'
+import { createSanityContentSource } from '@effectpress/sanity'
 
 const source = createSanityContentSource({
   client,

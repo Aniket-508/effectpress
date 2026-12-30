@@ -5,11 +5,11 @@ description: Catch broken local links, duplicate routes, and invalid pages in CI
 
 # Validate links
 
-The Foldocs CLI compiles every page and validates local navigation before the
+The Effectpress CLI compiles every page and validates local navigation before the
 production build.
 
 ```bash
-pnpm foldocs check . --content content/docs --base-path /docs --locales en,es --fallback-locale en
+pnpm effectpress check . --content content/docs --base-path /docs --locales en,es --fallback-locale en
 ```
 
 ## What is checked

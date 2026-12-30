@@ -3,7 +3,7 @@ import {
   type ContentFile,
   decodeContentFile,
   defineContentAdapter,
-} from '@foldocs/content'
+} from '@effectpress/content'
 
 export interface SanityClientLike {
   readonly fetch: <Result>(

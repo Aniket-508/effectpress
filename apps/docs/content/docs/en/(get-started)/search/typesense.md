@@ -1,16 +1,16 @@
 ---
 title: Typesense
-description: Index Foldocs pages in Typesense and query them with a scoped client.
+description: Index Effectpress pages in Typesense and query them with a scoped client.
 ---
 
 # Typesense
 
-`@foldocs/search-typesense` includes an indexer, synchronization helper, and
+`@effectpress/search-typesense` includes an indexer, synchronization helper, and
 browser search adapter.
 
 ## APIs
 
-- `createTypesenseSearchIndexer` converts Foldocs documents into collection data.
+- `createTypesenseSearchIndexer` converts Effectpress documents into collection data.
 - `syncTypesenseSearch` synchronizes the collection.
 - `createTypesenseSearchClient` queries the collection through `SearchClient`.
 

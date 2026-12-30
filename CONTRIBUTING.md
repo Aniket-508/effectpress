@@ -1,20 +1,18 @@
 # Contributing Guide
 
-Thank you for your interest in contributing to Foldocs. This guide explains how
+Thank you for your interest in contributing to Effectpress. This guide explains how
 to propose changes and run the project locally.
 
 ## Guidelines
 
-Foldocs is a [Turborepo](https://turborepo.com/) monorepo managed with
-[pnpm](https://pnpm.io/) and released with
-[Tegami](https://tegami.fuma-nama.dev/).
+Effectpress is a [Turborepo](https://turborepo.com/) monorepo managed with
+[pnpm](https://pnpm.io/).
 
 ### Before submitting
 
 - Search the existing issues and pull requests for related work.
 - Keep each pull request focused and explain the reason for the change.
 - Run `pnpm format` before committing.
-- Add a changelog with `pnpm tegami` when changing a published package.
 - Run `pnpm check` and `pnpm test:e2e` before opening a pull request.
 
 ### New features
@@ -48,8 +46,8 @@ links, and examples before submitting. The documentation source is located in
 Fork the repository, then clone your fork:
 
 ```bash
-git clone https://github.com/<your-username>/foldocs.git
-cd foldocs
+git clone https://github.com/<your-username>/effectpress.git
+cd effectpress
 corepack enable
 pnpm install
 ```
@@ -58,7 +56,7 @@ Build the workspace packages before starting the documentation app:
 
 ```bash
 pnpm build
-pnpm --filter foldocs-docs dev
+pnpm --filter effectpress-docs dev
 ```
 
 The development server does not require additional environment variables.
@@ -87,4 +85,3 @@ pnpm test
 - Link related issues and summarize the user-visible behavior.
 - Include screenshots or recordings for visual changes.
 - Ensure all required checks pass.
-- Do not edit package versions manually; Tegami manages releases.

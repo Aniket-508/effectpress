@@ -5,7 +5,7 @@ description: Compile portable Markdown through official Foldkit Markdown validat
 
 # Markdown files
 
-Standard `.md` pages are parsed and validated through `@foldkit/markdown`. Foldocs
+Standard `.md` pages are parsed and validated through `@foldkit/markdown`. Effectpress
 then normalizes the result into its shared typed AST for rendering, search, and
 agent output.
 

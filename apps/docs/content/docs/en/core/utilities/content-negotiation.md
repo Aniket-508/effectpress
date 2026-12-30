@@ -5,12 +5,12 @@ description: Serve canonical HTML and Markdown representations from static outpu
 
 # Content negotiation
 
-Foldocs always emits explicit `.md` assets, which work on static hosts without
+Effectpress always emits explicit `.md` assets, which work on static hosts without
 request middleware. Development and compatible runtimes can additionally inspect
-the `Accept` header with `isMarkdownPreferred` from `@foldocs/vite`.
+the `Accept` header with `isMarkdownPreferred` from `@effectpress/vite`.
 
 ```ts
-import { isMarkdownPreferred } from '@foldocs/vite'
+import { isMarkdownPreferred } from '@effectpress/vite'
 
 isMarkdownPreferred('text/markdown, text/html;q=0.8')
 // true

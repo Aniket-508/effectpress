@@ -5,14 +5,14 @@ description: Load OpenAPI documents from objects, local files, or remote URLs at
 
 # OpenAPI schema inputs
 
-`@foldocs/openapi` accepts an in-memory document, a filesystem path, a `file:`
+`@effectpress/openapi` accepts an in-memory document, a filesystem path, a `file:`
 URL, or an HTTP URL. Loading and parsing happen in the build process; schemas and
 credentials are not shipped to the browser.
 
 ## Local file
 
 ```ts
-import { generateFiles } from '@foldocs/openapi'
+import { generateFiles } from '@effectpress/openapi'
 
 await generateFiles({
   input: './contracts/openapi.yaml',
@@ -41,7 +41,7 @@ Use `generateOpenApiFiles` when another tool already loaded or transformed the
 schema:
 
 ```ts
-import { generateOpenApiFiles } from '@foldocs/openapi'
+import { generateOpenApiFiles } from '@effectpress/openapi'
 
 const files = generateOpenApiFiles(document, {
   title: 'Acme API',

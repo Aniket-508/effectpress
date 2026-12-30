@@ -1,11 +1,11 @@
 {
-  "name": "@foldocs/obsidian",
-  "version": "0.1.0",
-  "description": "Convert an Obsidian vault into deterministic Foldocs Markdown pages.",
+  "name": "@effectpress/obsidian",
+  "version": "0.0.0",
+  "description": "Convert an Obsidian vault into deterministic Effectpress Markdown pages.",
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "https://github.com/tarkaworks/foldocs",
+    "url": "https://github.com/Aniket-508/effectpress",
     "directory": "packages/obsidian"
   },
   "type": "module",
@@ -14,7 +14,7 @@
     "dist"
   ],
   "bin": {
-    "foldocs-obsidian": "./dist/bin.js"
+    "effectpress-obsidian": "./dist/bin.js"
   },
   "exports": {
     ".": {
@@ -28,7 +28,7 @@
     "test": "vitest run --passWithNoTests"
   },
   "devDependencies": {
-    "foldocs-mdx": "workspace:*"
+    "effectpress-mdx": "workspace:*"
   },
   "publishConfig": {
     "access": "public"

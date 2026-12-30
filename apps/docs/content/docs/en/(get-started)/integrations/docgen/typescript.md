@@ -5,11 +5,11 @@ description: Generate reference pages from exported TypeScript declarations.
 
 # TypeScript
 
-`@foldocs/typescript` extracts public declarations and generates one or more
+`@effectpress/typescript` extracts public declarations and generates one or more
 reference pages.
 
 ```ts
-import { generateFiles } from '@foldocs/typescript'
+import { generateFiles } from '@effectpress/typescript'
 
 await generateFiles({
   input: ['./src/index.ts'],
