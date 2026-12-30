@@ -128,6 +128,20 @@ description: Build your first site.
     ).toContain('[Read the documentation](https://effectpress.vercel.app/docs)')
   })
 
+  it('stamps landing Markdown with provenance', () => {
+    const markdown = makeLandingMarkdown(
+      { title: 'Example', tagline: 'Docs.', baseUrl: 'https://example.com' },
+      '/es/docs',
+      undefined,
+      { url: '/es', locale: 'es', version: '1.2.3' },
+    )
+    expect(
+      markdown.startsWith(
+        '---\nurl: "https://example.com/es"\ntitle: "Example"\ndescription: "Docs."\nlocale: "es"\nversion: "1.2.3"\n---\n\n# Example\n',
+      ),
+    ).toBe(true)
+  })
+
   it('exports what childless components and islands render', async () => {
     const compiled = await compile(
       `# Title
