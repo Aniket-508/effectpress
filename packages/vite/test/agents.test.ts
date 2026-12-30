@@ -162,6 +162,12 @@ describe('agent discovery artifacts', () => {
     expect(JSON.parse(makeMcpServerCard(config)!)).toMatchObject({
       name: 'com.example.docs/acme-docs',
       transport: 'streamable-http',
+      tools: [
+        { name: 'search_docs' },
+        { name: 'get_page' },
+        { name: 'list_sections' },
+        { name: 'get_site_info' },
+      ],
     })
     expect(JSON.parse(makeApiCatalog(config)!)).toMatchObject({
       linkset: [{ anchor: 'https://docs.example.com/mcp' }],
