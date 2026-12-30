@@ -11,9 +11,6 @@ importers:
       '@axe-core/playwright':
         specifier: ^4.12.1
         version: 4.12.1(playwright-core@1.61.1)
-      '@effect/platform-browser':
-        specifier: 4.0.0-beta.102
-        version: 4.0.0-beta.102(effect@4.0.0-beta.102)
       '@foldkit/oxlint-plugin':
         specifier: 0.5.0
         version: 0.5.0(effect@4.0.0-beta.102)
@@ -29,12 +26,6 @@ importers:
       alchemy:
         specifier: 0.93.12
         version: 0.93.12(vite@8.1.5(@types/node@26.1.1)(esbuild@0.28.1)(jiti@2.7.0)(tsx@4.23.4)(yaml@2.9.0))(workerd@1.20260722.1)
-      effect:
-        specifier: 4.0.0-beta.102
-        version: 4.0.0-beta.102
-      foldkit:
-        specifier: 0.137.0
-        version: 0.137.0(@effect/platform-browser@4.0.0-beta.102(effect@4.0.0-beta.102))(effect@4.0.0-beta.102)
       knip:
         specifier: ^6.31.0
         version: 6.31.0
