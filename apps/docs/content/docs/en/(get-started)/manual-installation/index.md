@@ -13,7 +13,7 @@ start with `pnpm create effectpress`.
 
 ## Required packages
 
-Install `effectpress`, `foldkit`, `effect`, and `@effect/platform-browser`. Add
+Install `effectpress`, `foldkit`, `@foldkit/ui`, `effect`, and `@effect/platform-browser`. Add
 `@effectpress/vite` and `@foldkit/vite-plugin` as development dependencies.
 
 ## Required files
