@@ -7,6 +7,11 @@ import {
 
 import type { PageMetadata } from '@effectpress/content'
 
+import {
+  type ComponentViews,
+  componentMarkdownRenderer,
+} from './component-markdown.js'
+
 export interface MarkdownPage {
   readonly metadata: PageMetadata
   readonly compiled: CompiledPage
@@ -68,9 +73,16 @@ const withoutLeadingTitle = (page: CompiledPage): Document => ({
 export const makePageMarkdown = (
   site: SiteConfig,
   { metadata, compiled }: MarkdownPage,
+  views: ComponentViews = {},
+  fragmentBase?: string,
 ): string => {
   const body = documentToMarkdown(withoutLeadingTitle(compiled), {
     ...(site.baseUrl === undefined ? {} : { baseUrl: site.baseUrl }),
+    fragmentBase,
+    renderComponent: componentMarkdownRenderer(compiled, views, {
+      baseUrl: site.baseUrl,
+      fragmentBase,
+    }),
   }).trim()
   return `${[
     `# ${metadata.frontmatter.title}`,

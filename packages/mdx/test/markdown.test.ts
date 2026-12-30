@@ -52,4 +52,110 @@ effectpress foldkit effect
 \`\`\`
 `)
   })
+
+  it('does not silently drop a self-closing island with no static content', async () => {
+    const page = await compile(
+      `# Title
+
+<WithChildren>CHILD_TEXT_OF_ISLAND</WithChildren>
+
+<SelfClosing />
+`,
+    )
+
+    const markdown = documentToMarkdown(page.document)
+    expect(markdown).toContain('CHILD_TEXT_OF_ISLAND')
+    expect(markdown).toContain('SelfClosing')
+  })
+
+  it('falls back to label/value/caption attributes for a childless component', async () => {
+    const page = await compile(
+      `# Title
+
+<Metric label="Uptime" value="99.9%" />
+`,
+    )
+
+    expect(documentToMarkdown(page.document)).toContain('Uptime: 99.9%')
+  })
+
+  it('keeps Markdown after a childless inline component parseable', async () => {
+    const page = await compile(
+      `# Title
+
+<Status /> See [the guide](/guide).
+`,
+    )
+
+    expect(documentToMarkdown(page.document)).toContain(
+      '`<Status />` See [the guide](/guide).',
+    )
+  })
+
+  it('keeps folder nesting in exported file trees', async () => {
+    const page = await compile(
+      `# Title
+
+<Files>
+  <Folder name="content">
+    <Folder name="docs">
+      <File name="index.mdx" />
+    </Folder>
+  </Folder>
+  <File name="effectpress.config.ts" />
+</Files>
+`,
+    )
+
+    expect(documentToMarkdown(page.document)).toContain(
+      [
+        '- `content/`',
+        '  - `docs/`',
+        '    - `index.mdx`',
+        '- `effectpress.config.ts`',
+      ].join('\n'),
+    )
+  })
+
+  it('exports notes written inside a file entry', async () => {
+    const page = await compile(
+      `# Title
+
+<Files>
+  <File name="env.ts">
+
+  Read [the guide](/guide).
+
+  </File>
+</Files>
+`,
+    )
+
+    expect(documentToMarkdown(page.document)).toContain(
+      '- `env.ts`\n\n  Read [the guide](/guide).',
+    )
+  })
+
+  it('keeps paragraphs of one quote or callout together', async () => {
+    const page = await compile(
+      `# Title
+
+> First.
+>
+> Second.
+
+<Callout type="tip">
+
+Third.
+
+Fourth.
+
+</Callout>
+`,
+    )
+
+    const markdown = documentToMarkdown(page.document)
+    expect(markdown).toContain('> First.\n>\n> Second.')
+    expect(markdown).toContain('> [!TIP]\n> Third.\n>\n> Fourth.')
+  })
 })
